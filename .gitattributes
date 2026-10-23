@@ -1,0 +1,7 @@
+# Preserve archived artifact bytes so provenance checksums remain valid.
+archive/** -text
+
+# Binary research artifacts must not be treated as text diffs.
+*.pdf binary
+*.npz binary
+*.png binary

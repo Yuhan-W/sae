@@ -1,0 +1,322 @@
+{
+  "schemaVersion": "2.0.0",
+  "name": "codex-data-visualization-v2",
+  "status": "provisional-theme-palettes",
+  "grammar": {
+    "surface": ["page", "plot", "panel", "border", "grid"],
+    "ink": ["primary", "secondary", "muted", "inverse"],
+    "data": ["emphasis", "secondary", "context", "wash"],
+    "semantic": ["positive", "negative", "warning", "neutral"],
+    "annotation": ["callout", "event", "wash"],
+    "scales": ["categorical", "sequential", "diverging"]
+  },
+  "defaults": {
+    "typography": {
+      "fontFamily": "Inter, Avenir Next, Helvetica Neue, Arial, sans-serif",
+      "monoFamily": "SFMono-Regular, Menlo, Consolas, monospace",
+      "titleSize": 18,
+      "subtitleSize": 12,
+      "axisSize": 10,
+      "labelSize": 10,
+      "captionSize": 9,
+      "weightRegular": 400,
+      "weightMedium": 550,
+      "weightBold": 700
+    },
+    "marks": {
+      "lineWidth": 2.2,
+      "axisWidth": 0.8,
+      "gridWidth": 0.8,
+      "pointRadius": 4,
+      "barRadius": 3
+    },
+    "export": {
+      "dpi": 480,
+      "minRasterWidth": 2400,
+      "minRasterHeight": 1600,
+      "multiPanelMinRasterWidth": 3600,
+      "multiPanelMinRasterHeight": 2400,
+      "scale": 2,
+      "formats": ["png", "svg"]
+    }
+  },
+  "themes": {
+    "neutral-ink": {
+      "description": "Low-personality neutral visual language with balanced contrast.",
+      "surface": {
+        "page": "#F5F6F8",
+        "plot": "#FFFFFF",
+        "panel": "#FFFFFF",
+        "border": "#D6DCE3",
+        "grid": "#E7EBF0"
+      },
+      "ink": {
+        "primary": "#151A22",
+        "secondary": "#4B5563",
+        "muted": "#7B8491",
+        "inverse": "#FFFFFF"
+      },
+      "data": {
+        "emphasis": "#315A92",
+        "secondary": "#4F7D5D",
+        "context": "#A4AFBC",
+        "wash": "#DFE8F4"
+      },
+      "semantic": {
+        "positive": "#4F7D5D",
+        "negative": "#9C4E4E",
+        "warning": "#9A6A32",
+        "neutral": "#6B7280"
+      },
+      "annotation": {
+        "callout": "#213D66",
+        "event": "#8C6A3D",
+        "wash": "#DFE8F4"
+      },
+      "scales": {
+        "categorical": ["#315A92", "#4F7D5D", "#9A6A32", "#6B5B8F", "#8A5D6F", "#397989", "#747A45", "#8A604E"],
+        "sequential": ["#EEF3F8", "#DDE7F1", "#B7C9DD", "#7F9DBD", "#4F75A2", "#213D66"],
+        "diverging": ["#8F3F3F", "#B8756A", "#E0B9A9", "#F4F5F6", "#B5C8DE", "#6F91B8", "#315A92"]
+      }
+    },
+    "academic-neutral": {
+      "description": "Restrained, precise visual language with cool near-white surfaces, soft neutral ink, and refined low-saturation accents.",
+      "palette": {
+        "neutral": ["#FCFCFA", "#F5F7F6", "#E5EAE8", "#C3CDC8", "#8796A0", "#555F5B", "#29302D"],
+        "hues": {
+          "blue": ["#EDF7FB", "#CFE4EE", "#9DBBCE", "#5E789A"],
+          "sage": ["#F1F8F2", "#DDEBDB", "#B8C9AE", "#95AA8E"],
+          "lavender": ["#F5F2F8", "#E4DDEB", "#C4B5CB", "#A394B1"],
+          "earth": ["#F7F1E8", "#E5D5C1", "#C8B49D", "#A99680"],
+          "clay": ["#F7EEEE", "#E7C9C8", "#D0A7A8", "#BD8D89"],
+          "teal": ["#EFF8F8", "#D9ECEB", "#B3CECB", "#91ADAB"]
+        }
+      },
+      "surface": {
+        "page": "#FCFCFA",
+        "plot": "#FFFFFF",
+        "panel": "#FFFFFF",
+        "border": "#E5EAE8",
+        "grid": "#F5F7F6"
+      },
+      "ink": {
+        "primary": "#29302D",
+        "secondary": "#555F5B",
+        "muted": "#8796A0",
+        "inverse": "#FFFFFF"
+      },
+      "data": {
+        "emphasis": "#5E789A",
+        "secondary": "#95AA8E",
+        "context": "#9DBBCE",
+        "wash": "#EDF7FB"
+      },
+      "semantic": {
+        "positive": "#95AA8E",
+        "negative": "#BD8D89",
+        "warning": "#A99680",
+        "neutral": "#8796A0"
+      },
+      "annotation": {
+        "callout": "#5E789A",
+        "event": "#A99680",
+        "wash": "#F1F8F2"
+      },
+      "scales": {
+        "categorical": ["#8EA6BF", "#A9BA9D", "#B8A9C8", "#C8B49D", "#D4B0B5", "#A7C6C5", "#C9D1CD", "#D8B8C1"],
+        "sequential": ["#FCFCFA", "#EDF7FB", "#CFE4EE", "#9DBBCE", "#5E789A"],
+        "diverging": ["#B9827E", "#D3A3A6", "#EBCACC", "#FCFCFA", "#D5EAF1", "#9DBBCE", "#5E789A"]
+      },
+      "typography": {
+        "fontFamily": "Helvetica Neue, Helvetica, Arial, DejaVu Sans, sans-serif",
+        "titleSize": 12,
+        "subtitleSize": 10,
+        "axisSize": 8.5,
+        "labelSize": 8.5,
+        "captionSize": 7.5,
+        "weightRegular": 400,
+        "weightMedium": 500,
+        "weightBold": 600
+      },
+      "marks": {
+        "lineWidth": 1.7,
+        "gridWidth": 0.55,
+        "pointRadius": 3
+      }
+    },
+    "executive-contrast": {
+      "description": "High-clarity visual language with decisive emphasis and strong hierarchy.",
+      "surface": {
+        "page": "#F3F6FA",
+        "plot": "#FFFFFF",
+        "panel": "#FFFFFF",
+        "border": "#D7E0EA",
+        "grid": "#E8EEF5"
+      },
+      "ink": {
+        "primary": "#061A33",
+        "secondary": "#334155",
+        "muted": "#78879A",
+        "inverse": "#FFFFFF"
+      },
+      "data": {
+        "emphasis": "#117C8B",
+        "secondary": "#234B7C",
+        "context": "#B8C2CF",
+        "wash": "#DCEFF2"
+      },
+      "semantic": {
+        "positive": "#3D765D",
+        "negative": "#A04A4A",
+        "warning": "#9A6A2A",
+        "neutral": "#64748B"
+      },
+      "annotation": {
+        "callout": "#061A33",
+        "event": "#9A5D20",
+        "wash": "#DCEFF2"
+      },
+      "scales": {
+        "categorical": ["#117C8B", "#234B7C", "#3D765D", "#8B6F2E", "#6C5B8D", "#A04A4A", "#607089", "#9B6C55"],
+        "sequential": ["#EEF8F8", "#D5EDEE", "#A7D4D9", "#6FB4BE", "#2A8D9B", "#075A69"],
+        "diverging": ["#944343", "#C48779", "#E7C3B8", "#F5F7F8", "#BBD3DF", "#63A4B2", "#117C8B"]
+      },
+      "typography": {
+        "titleSize": 24,
+        "subtitleSize": 13,
+        "labelSize": 11
+      },
+      "marks": {
+        "lineWidth": 3.0,
+        "gridWidth": 0.7,
+        "barRadius": 5
+      }
+    },
+    "institutional-cool": {
+      "description": "Cool, disciplined visual language with compact contrast and analytical restraint.",
+      "surface": {
+        "page": "#F3F6F8",
+        "plot": "#FFFFFF",
+        "panel": "#FFFFFF",
+        "border": "#D4DCE5",
+        "grid": "#E5EAF0"
+      },
+      "ink": {
+        "primary": "#081526",
+        "secondary": "#304156",
+        "muted": "#748195",
+        "inverse": "#FFFFFF"
+      },
+      "data": {
+        "emphasis": "#007A8A",
+        "secondary": "#315F88",
+        "context": "#96A5B8",
+        "wash": "#E4EDF0"
+      },
+      "semantic": {
+        "positive": "#2D6A4F",
+        "negative": "#9F2F45",
+        "warning": "#9B6424",
+        "neutral": "#5F6F82"
+      },
+      "annotation": {
+        "callout": "#081526",
+        "event": "#7B5A2A",
+        "wash": "#E4EDF0"
+      },
+      "scales": {
+        "categorical": ["#007A8A", "#2D6A4F", "#315F88", "#9F2F45", "#7B5A2A", "#5F6F82", "#74638A", "#8A6858"],
+        "sequential": ["#EAF6F7", "#D0E9EC", "#9BCDD4", "#5FAAB5", "#168694", "#00566B"],
+        "diverging": ["#8E2A3E", "#BE7A86", "#E3B8C0", "#F3F6F8", "#A9CBD1", "#52A1AD", "#007A8A"]
+      },
+      "typography": {
+        "titleSize": 20,
+        "subtitleSize": 11,
+        "axisSize": 9,
+        "captionSize": 8
+      },
+      "marks": {
+        "lineWidth": 2.5,
+        "barRadius": 1,
+        "pointRadius": 3
+      }
+    },
+    "editorial-warm": {
+      "description": "Warm narrative visual language with paper-like surfaces and expressive but controlled accents.",
+      "surface": {
+        "page": "#F8F2EA",
+        "plot": "#F8F2EA",
+        "panel": "#F8F2EA",
+        "border": "#DCCFC0",
+        "grid": "#E8DCCF"
+      },
+      "ink": {
+        "primary": "#201815",
+        "secondary": "#5C5149",
+        "muted": "#8B7D70",
+        "inverse": "#FFFFFF"
+      },
+      "data": {
+        "emphasis": "#8A1F3D",
+        "secondary": "#496E50",
+        "context": "#B4A89B",
+        "wash": "#EAD6DC"
+      },
+      "semantic": {
+        "positive": "#496E50",
+        "negative": "#A34836",
+        "warning": "#B46922",
+        "neutral": "#7B7066"
+      },
+      "annotation": {
+        "callout": "#201815",
+        "event": "#B46922",
+        "wash": "#F0DEC5"
+      },
+      "scales": {
+        "categorical": ["#8A1F3D", "#496E50", "#B46922", "#4F6F8F", "#A34836", "#6F5877", "#7D6A50", "#B76E55"],
+        "sequential": ["#F0F2EA", "#DDE5D8", "#B9CFB8", "#88AE8D", "#5E8667", "#3D5E48"],
+        "diverging": ["#8A1F3D", "#B86E73", "#E1B6B2", "#F8F2EA", "#BBCABD", "#7FA082", "#496E50"]
+      },
+      "typography": {
+        "fontFamily": "New York, Charter, Georgia, serif",
+        "titleSize": 24,
+        "subtitleSize": 12,
+        "labelSize": 11
+      },
+      "marks": {
+        "lineWidth": 2.6,
+        "gridWidth": 0.65,
+        "barRadius": 2
+      }
+    }
+  },
+  "backendDefaults": {
+    "matplotlib": {
+      "marks": {
+        "axisWidth": 0.8,
+        "gridAlpha": 0.75
+      },
+      "export": {
+        "dpi": 480,
+        "minRasterWidth": 2400,
+        "minRasterHeight": 1600,
+        "multiPanelMinRasterWidth": 3600,
+        "multiPanelMinRasterHeight": 2400,
+        "bbox_inches": "tight"
+      }
+    },
+    "svg": {
+      "typography": {
+        "lineHeight": 1.32
+      },
+      "marks": {
+        "strokeLinecap": "round",
+        "strokeLinejoin": "round"
+      },
+      "export": {
+        "format": "svg"
+      }
+    }
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "created": "2026-09-22 03:45:56",
+  "python": "3.12.2",
+  "torch": "2.14.0",
+  "numpy": "2.5.3",
+  "platform": "macOS-26.6.2-arm64-arm-64bit",
+  "device": "CPU",
+  "threads": 1,
+  "steps": 8000,
+  "batch_size": 256,
+  "seeds": 5,
+  "widths": [
+    6,
+    12,
+    24,
+    48
+  ],
+  "ks": [
+    1,
+    2,
+    3,
+    4,
+    6
+  ],
+  "learning_rate": 0.001,
+  "optimizer": "Adam",
+  "betas": [
+    0.9,
+    0.999
+  ],
+  "aux_loss": false,
+  "decoder_bias": true,
+  "decoder_norm": "unit columns; projected gradient",
+  "initialization": "isotropic decoder; encoder transpose; zero biases",
+  "checks": {
+    "template_orthonormal_maxerror": 1.1920928955078125e-07,
+    "pca_orthonormal_maxerror": 5.960464477539063e-08,
+    "pca_reconstruction_maxerror": 2.384185791015625e-07,
+    "latent_pixel_isometry_error": 1.1920928955078125e-07,
+    "oracle_encoder_reconstruction_maxerror": 2.384185791015625e-07
+  },
+  "elapsed_seconds": 87.75558090209961
+}

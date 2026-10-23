@@ -1,0 +1,125 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=0.85in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=black,citecolor=black,urlcolor=blue!45!black,pdftitle={How Do Sparse Autoencoders Represent Visual Change?},pdfauthor={}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlist[itemize]{leftmargin=16pt,itemsep=2pt,topsep=3pt}
+\setlength{\emergencystretch}{2em}
+\pagestyle{plain}
+\begin{document}
+\begin{center}
+{\LARGE\bfseries How Do Sparse Autoencoders\\[3pt] Represent Visual Change?}\par
+\vspace{7pt}
+{\large Computer Vision Research Project Proposal}\par
+\vspace{4pt}
+Agent Track \enspace$\cdot$\enspace Two-person team \enspace$\cdot$\enspace Fall 2026
+\end{center}
+\vspace{-5pt}
+
+\section{Motivation and Research Goal}
+Sparse autoencoders (SAEs) provide a way to describe neural activations using a sparse set of learned features. In vision, these features are often interpreted through images or patches that strongly activate them. Such examples help suggest what a feature represents, but leave a broader question: \emph{how does that interpretation behave when the visual input changes?} A change in viewpoint, appearance, object configuration, or context may alter feature magnitudes, redistribute activity across several features, or change the sparse decomposition substantially.
+
+Our project investigates \textbf{how SAEs organize visual change, and what this organization reveals about the representations of vision models}. We will connect changes in images to changes in the original model activations and their SAE codes. Rather than assuming that each visual concept should correspond to one invariant feature, we will study when individual features, feature families, or higher-dimensional structures provide a useful account of visual variation.
+
+This question matters because interpretability depends on more than accurately reconstructing isolated activations. An explanation should also describe meaningful relationships between inputs. A feature that changes with orientation may faithfully encode pose; a stable feature may ignore an important distinction. Likewise, a large change in sparse coordinates need not imply a large change in the represented information. Understanding these possibilities can improve how we evaluate SAEs, interpret visual concepts, and develop representations that reflect the structure of visual data.
+
+\section{Context and Opportunity}
+Transformation response is an established topic in representation learning: prior work measures how input transformations are reflected in visual activations~\cite{lenc}. Recent SAE research also provides direct foundations. Group Crosscoders and Equivariant SAEs organize features using transformation relationships~\cite{gorton,erdogan}. Concept-annotation evaluation tests SAE responses to targeted visual attribute changes~\cite{klotz}. Feature sensitivity and temporal SAE research examine reliable activation across related inputs and the organization of persistent information~\cite{tian,bhalla}.
+
+Building on these foundations, we propose a connected investigation of \emph{visual variation, model representations, and sparse explanations}. The opportunity is to understand their relationship across controlled and realistic settings, identify where existing accounts are informative or incomplete, and use the resulting evidence to guide evaluation or methodological improvements.
+
+\newpage
+\section{Research Questions}
+\textbf{RQ1: How is visual change organized in sparse representations?}
+We will investigate whether different kinds of variation are expressed through changes in feature strength, transitions between features, coordinated feature families, or context-dependent combinations. We are interested in both geometric transformations and changes in visual attributes or scene composition.
+
+\textbf{RQ2: What structure is preserved, clarified, or distorted by SAE encoding?}
+We will examine how sparse codes reflect relationships already present in the underlying visual representation, including similarity, continuity, factor interactions, and generalization across contexts. The goal is to distinguish meaningful reorganization from failures of representation or inference.
+
+\textbf{RQ3: How can visual change inform better SAE evaluation, learning, or use?}
+Findings may motivate stronger evaluation protocols, alternative units of interpretation, or learning methods that exploit relationships between observations. Where useful, downstream readouts or interventions can test the functional significance of the discovered structure.
+
+\section{Research Approach}
+\textbf{A common representational view.}
+For an image $x$, let $F$ denote a frozen visual encoder up to a selected layer, and let $E$ and $D$ denote the SAE encoder and linear decoder. Using column vectors throughout,
+\[
+ h(x)=F(x)\in\mathbb{R}^{d},\qquad
+ z(x)=E(h(x))\in\mathbb{R}^{m},\qquad
+ \hat h(x)=Dz(x)+b,\quad D\in\mathbb{R}^{d\times m}.
+\]
+Paired observations or sequences allow us to compare changes in $x$, $h$, $z$, and $\hat h$. For transformations with appropriate mathematical structure, group actions provide a useful language for studying invariance, equivariance, and composition. Other changes, such as occlusion or object removal, will be treated according to their own structure rather than forced into a group model.
+
+\textbf{Controlled synthetic data.}
+We will use rendered images to establish known visual factors and controlled changes. Simple grayscale scenes provide an accessible starting point, with more complex geometry, appearance, or interactions introduced when needed to test emerging explanations. Synthetic data will support mechanism analysis and calibration of evaluation procedures, rather than serve only as a demonstration of effects already implied by the architecture.
+
+\textbf{Natural images and pretrained models.}
+We will study SAE representations of pretrained vision models using natural images and, where appropriate, transformed, edited, or temporally related observations. These settings test whether insights from controlled data remain useful when the full generative structure is unknown. Synthetic and natural-image investigations will inform each other: an unexpected real-image response may motivate a controlled construction, while a synthetic hypothesis may guide a natural-image analysis.
+
+\textbf{Analysis and methodological development.}
+Possible analyses include response trajectories, feature correspondence and grouping, dependence on other visual factors, and generalization to new objects or combinations of changes. Comparisons between original activations, sparse codes, and decoded reconstructions will help separate properties of the base model from those introduced by the SAE. Relevant SAE variants and transformation-aware methods will serve as baselines. If a systematic limitation emerges, we will investigate a targeted improvement in inference, training, or interpretation. Specific experiments and emphasis will evolve with the evidence; the proposal defines a research agenda rather than a fixed experimental checklist.
+
+\newpage
+\section{Evaluation, Risks, and Expected Outcomes}
+Evaluation will combine controlled tests, quantitative comparisons, and inspectable visual examples. We will consider reconstruction alongside preservation of relevant visual information and response structure. When available, known factors, annotations, and downstream readouts will provide complementary checks. A probe result will be interpreted as evidence about decodable information, not automatically as evidence of the model's native computation.
+
+Important risks include confounding changes introduced by image editing or resampling, limited information in a selected model layer, and metrics that reward invariance even when variation should be retained. We will address these through appropriate controls, comparison with the original representations, held-out source images or scenes, and checks across independent runs. Comparisons will account for sparsity, fidelity, and normalization; feature switching alone will not be labeled a failure.
+
+Expected outputs are a reproducible experimental framework, a visual account of representative behaviors, and a research report that establishes what the evidence supports. The contribution may take the form of a diagnostic finding, an improved evaluation, or a method informed by observed limitations. Well-supported negative results will also be valuable, particularly when they identify conditions under which a proposed interpretation or improvement does not hold.
+
+\section{Work Plan and Agent-Assisted Workflow}
+\textbf{October:} consolidate related work, build the data and representation pipeline, and run initial studies to refine the most promising questions.
+\textbf{November:} develop the synthetic and natural-image analyses, examine competing explanations, and pursue justified methodological extensions.
+\textbf{Early December:} consolidate evidence, reproduce key results, and prepare the presentation and report. This schedule will adapt to the findings. Local GPUs and NYU HPC are available; pretrained models and cached activations will support efficient iteration.
+
+Both team members will contribute to research decisions and verification, with responsibilities evolving as the project develops. We will use AI tools for implementation, exploration, and communication, while critically checking their outputs. We will maintain incremental version control and an Agent Log documenting tool use, failed approaches, incorrect claims or code, human decisions, and verification evidence. Final deliverables will include the LaTeX report, reproducible code, presentation, and Agent Log appendix.
+
+\begingroup
+\small
+\setlength{\parskip}{2pt}
+\begin{thebibliography}{9}
+\setlength{\itemsep}{2pt}
+\bibitem{lenc}
+K. Lenc and A. Vedaldi.
+\emph{Understanding Image Representations by Measuring Their Equivariance and Equivalence}.
+CVPR, 2015.
+\href{https://arxiv.org/abs/1411.5908}{arXiv:1411.5908}.
+
+\bibitem{gorton}
+L. Gorton.
+\emph{Group Crosscoders for Mechanistic Analysis of Symmetry}.
+Preprint, 2024.
+\href{https://arxiv.org/abs/2410.24184}{arXiv:2410.24184}.
+
+\bibitem{erdogan}
+E. Erdogan and A. Lucic.
+\emph{Equivariant Sparse Autoencoders: Mechanistic Interpretability of Neural Networks on Symmetric Data}.
+2026 revision of a 2025 workshop paper.
+\href{https://arxiv.org/abs/2511.09432v2}{arXiv:2511.09432v2}.
+
+\bibitem{klotz}
+J. Klotz, C. F. Dantas, P. Jain, D. Marcos, and B. Demir.
+\emph{Evaluating the Interpretability of Sparse Autoencoders with Concept Annotations}.
+Accepted at ECCV, 2026.
+\href{https://arxiv.org/abs/2606.24716}{arXiv:2606.24716}.
+
+\bibitem{tian}
+C. Tian, K. Tian, and N. Hu.
+\emph{Measuring Sparse Autoencoder Feature Sensitivity}.
+NeurIPS Workshop on Mechanistic Interpretability, 2025.
+\href{https://arxiv.org/abs/2509.23717}{arXiv:2509.23717}.
+
+\bibitem{bhalla}
+U. Bhalla, A. Oesterling, C. M. Verdun, H. Lakkaraju, and F. P. Calmon.
+\emph{Temporal Sparse Autoencoders: Leveraging the Sequential Nature of Language for Interpretability}.
+ICLR, 2026.
+\href{https://arxiv.org/abs/2511.05541}{arXiv:2511.05541}.
+\end{thebibliography}
+\endgroup
+\end{document}
