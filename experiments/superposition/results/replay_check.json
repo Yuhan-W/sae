@@ -1,0 +1,12 @@
+{
+  "experiment": "main_relu",
+  "seed": 0,
+  "models": 8,
+  "steps": 10000,
+  "weights_bitwise_equal": true,
+  "biases_bitwise_equal": true,
+  "training_trace_equal": true,
+  "test_losses_equal": true,
+  "seconds": 8.98294997215271,
+  "scope": "Same CPU, environment and code; not a cross-device determinism claim."
+}

@@ -1,0 +1,187 @@
+/* Shared Section, cards, controls and DataTable own their visual system.
+   Only scientific visual internals, prose measure and math need authored CSS. */
+.study {
+  padding-block: 24px 64px;
+}
+.study-anchor {
+  min-width: 0;
+  scroll-margin-top: 76px;
+}
+.study .rich-narrative {
+  max-width: 82ch;
+}
+.study-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
+.study-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.study-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 32px;
+}
+.study-grid > * {
+  min-width: 0;
+}
+.study-vector {
+  display: block;
+  width: 100%;
+  max-height: 400px;
+}
+.study-vector text {
+  font: 12px var(--font-sans);
+  fill: var(--text);
+}
+.study-vector [role="button"] {
+  cursor: pointer;
+}
+.study-vector [role="button"]:focus-visible {
+  outline: 2px solid var(--accent);
+}
+.study-feature-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+.study-example {
+  display: grid;
+  gap: 16px;
+}
+.study-stat {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 36px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.study-stat span {
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.5;
+  color: var(--secondary);
+}
+.study-bars {
+  display: grid;
+  gap: 8px;
+}
+.study-bars > div {
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1fr) 90px;
+  gap: 8px;
+  align-items: center;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.study-bars > div > div {
+  background: var(--muted);
+}
+.study-bars > div > div > div {
+  height: 6px;
+  margin-block: 3px;
+}
+.study-example small {
+  color: var(--secondary);
+}
+.study-disclosure {
+  min-width: 0;
+  border-top: 1px solid var(--border);
+  padding-block-start: 16px;
+}
+.study-disclosure > summary {
+  cursor: pointer;
+  font-weight: 500;
+  margin-block-end: 16px;
+}
+.study-phase-scroll {
+  overflow-x: auto;
+  max-width: 100%;
+}
+.study-phase {
+  display: grid;
+  grid-template-columns: 64px repeat(9, minmax(42px, 1fr));
+  gap: 5px;
+  min-width: 530px;
+  padding: 8px 2px;
+}
+.study-phase-label {
+  grid-column: 2 / 11;
+  text-align: center;
+  font-size: 12px;
+  color: var(--secondary);
+  padding-block-end: 10px;
+}
+.study-axis {
+  align-self: center;
+  text-align: center;
+  font-size: 11px;
+  color: var(--secondary);
+}
+.study-cell {
+  min-height: 44px;
+  padding: 12px 2px;
+  font: 12px var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  border: 2px solid transparent;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.study-cell[aria-pressed="true"] {
+  border-color: var(--text);
+}
+.study-cell:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.study-equation {
+  overflow-x: auto;
+  max-width: 100%;
+  min-width: 0;
+  padding-block: 2px;
+  color: var(--text);
+  font-size: 18px;
+}
+.study-equation .katex-display {
+  margin: 0.5em 0;
+}
+/* Keep KaTeX's base distinct from the app's sans-serif reset; symbol families
+   and all twenty embedded fonts remain owned by the matching KaTeX CSS. */
+.study-equation .katex {
+  font-family: KaTeX_Main, "Times New Roman", serif;
+  font-size: 1.15em;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 1.2;
+}
+@media (max-width: 760px) {
+  .study-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .study-vector {
+    max-width: 360px;
+    margin-inline: auto;
+  }
+  .study-equation {
+    font-size: 16px;
+  }
+  .study-equation .katex {
+    font-size: 1.04em;
+  }
+}
+@media print {
+  .study-disclosure > * {
+    display: block !important;
+  }
+}

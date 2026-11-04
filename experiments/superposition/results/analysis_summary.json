@@ -1,0 +1,49 @@
+{
+  "primary_models": 940,
+  "audit_models": 60,
+  "diagnostic_models": 10,
+  "main_sparse_counts": [
+    11,
+    12,
+    11,
+    10,
+    11
+  ],
+  "main_sparse_relu_relative": 0.032440265966558704,
+  "main_sparse_linear_relative": 0.1669400467536482,
+  "phase_sparse_balanced_regimes": {
+    "Shared": 6,
+    "Feature 1": 3,
+    "Feature 2": 1
+  },
+  "warm_start_regimes": {
+    "Shared": 10
+  },
+  "audit_flags": [
+    {
+      "experiment": "phase",
+      "seed": 0,
+      "p": 1.0
+    },
+    {
+      "experiment": "phase",
+      "seed": 3,
+      "p": 1.0
+    },
+    {
+      "experiment": "phase",
+      "seed": 4,
+      "p": 1.0
+    },
+    {
+      "experiment": "phase",
+      "seed": 9,
+      "p": 1.0
+    }
+  ],
+  "candidate_antipodal_loss": 1.6666666666666667e-05,
+  "candidate_antipodal_relative": 0.005037783375314861,
+  "candidate_one_feature_loss": 0.0016541666666666668,
+  "max_quadrature_64_128_difference": 1.8307674261280882e-05,
+  "derived_metrics_consistent": true
+}

@@ -1,0 +1,9 @@
+{
+  "forward_matches_author": true,
+  "gradients_match_author": true,
+  "loss_normalization_matches": true,
+  "identity_reconstruction": true,
+  "antipodal_interference": true,
+  "sampler_moments": true,
+  "note": "Implementation checks only; not evidence of learned superposition."
+}

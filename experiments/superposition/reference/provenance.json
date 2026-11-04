@@ -1,0 +1,9 @@
+{
+  "repository": "https://github.com/anthropics/toy-models-of-superposition",
+  "commit": "562710e079704b84a132b640db134d4cebe22466",
+  "notebook_url": "https://raw.githubusercontent.com/anthropics/toy-models-of-superposition/562710e079704b84a132b640db134d4cebe22466/toy_models.ipynb",
+  "notebook_sha256": "9231576b82ada2e47fdc26de064674c1ab88cbf558569364f84fa483af2864e0",
+  "paper": "https://transformer-circuits.pub/2022/toy_model/index.html",
+  "retrieved_on": "2026-10-23",
+  "note": "Notebook code was inspected for comparison; original notebook bytes were hashed. Reference code was not executed as a notebook or redistributed."
+}

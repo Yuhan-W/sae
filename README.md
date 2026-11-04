@@ -10,7 +10,7 @@ Synthetic data and natural images provide complementary settings. The choice of 
 
 The first milestone is [#1: Reproduce core results from Toy Models of Superposition](https://github.com/Yuhan-W/sae/issues/1). This establishes a controlled baseline for understanding superposition and checking the experimental workflow. Evaluating SAE recovery on those representations is a subsequent step.
 
-The repository currently contains research notes and an archived grayscale SAE study. The new reproduction has not yet been implemented here. The archived study is a separate experiment, not a reproduction of the reference paper.
+The [new reproduction](experiments/superposition/README.md) now includes 940 primary models, a 60-model continuation audit, ten supplementary initialization runs, and an [interactive report](reports/superposition/). The basic sparsity result is supported; the phase-diagram reproduction is partial, with documented initialization sensitivity. See the [reference comparison](experiments/superposition/COMPARISON.md) and [verification record](experiments/superposition/VERIFICATION.md). The archived grayscale study remains a separate experiment.
 
 ## Research questions
 
@@ -44,7 +44,7 @@ Project conventions are recorded in [AGENTS.md](AGENTS.md).
 - Use issues to track questions and experiments; link implementations and evidence back to the relevant issue.
 - Document substantive AI assistance and how its outputs were checked.
 
-There is no shared installation or training command for the new experiments yet. The archived experiment has its own [environment and reproduction instructions](archive/grayscale-sae/README.md); those instructions have not been rerun as part of the import.
+The new baseline has [installation, training and report instructions](experiments/superposition/README.md). The archived experiment has separate [environment and reproduction instructions](archive/grayscale-sae/README.md); its experiments have not been rerun as part of this reproduction.
 
 ## Reference baseline
 

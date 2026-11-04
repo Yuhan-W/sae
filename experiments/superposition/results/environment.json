@@ -1,0 +1,10 @@
+{
+  "python": "3.12.2",
+  "platform": "macOS-26.6.2-arm64-arm-64bit",
+  "torch": "2.14.1",
+  "numpy": "2.5.4",
+  "device": "cpu",
+  "threads": 1,
+  "deterministic": true,
+  "total_seconds": 283.18126106262207
+}

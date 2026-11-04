@@ -45,3 +45,6 @@ build/
 *.nav
 *.snm
 *.vrb
+
+# Local report runtime caches and portable exports
+.data-app-offline/
