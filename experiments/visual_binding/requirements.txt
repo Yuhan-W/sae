@@ -1,0 +1,8 @@
+# Tested with Python 3.12. Install an appropriate CUDA PyTorch wheel on the GPU host.
+torch>=2.5,<3
+torchvision>=0.20,<1
+transformers==4.57.1
+numpy>=2,<3
+Pillow>=11,<14
+scikit-learn>=1.6,<2
+pytest>=8,<9

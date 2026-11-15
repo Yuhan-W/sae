@@ -1,0 +1,107 @@
+# Visual binding under controlled visual change — phase one
+
+This experiment asks whether visual changes alter object content, spatial selection, or both in Qwen2-VL. It collects raw representations and tests residual interchange before attempting an SAE. The implementation is ready for review; local tests use a **randomly initialized tiny model**, not pretrained-model research results. See [VERIFICATION.md](VERIFICATION.md) for the evidence and remaining checks.
+
+## What runs
+
+- 200 scene groups, six controlled images per group, eight questions per image: **1,200 images / 9,600 trials** at 448 × 448.
+- Group-disjoint training, validation, IID-test, and composition-test splits: **120 / 40 / 20 / 20 groups**. All transformed images stay with their group.
+- Full candidate-answer token likelihoods; object-region visual representations and final-prompt residual states at three LLM blocks.
+- Held-out linear probes, paired behavior comparisons, and descriptive slot/content alignment.
+- Five residual-interchange conditions, including cross-scene donors with disjoint shape vocabularies. Default: up to ten receiver groups per split, two directions, three layers, five controls (**up to 1,200 interventions**).
+
+[PROTOCOL.md](PROTOCOL.md) defines the controls, measurements, interpretation limits, and artifact schema. This is a conceptual follow-up to binding work, not an exact reproduction or a novelty claim.
+
+## Local setup and tests
+
+Run from the repository root. Use Python 3.12; install a compatible PyTorch/torchvision pair for your machine. The requirements pin Transformers because the hooks depend on its Qwen2-VL implementation.
+
+```bash
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install -r experiments/visual_binding/requirements.txt
+python -m pytest experiments/visual_binding/tests -q
+```
+
+Tests require no Hugging Face credentials, network, downloaded weights, or GPU. They use the actual Transformers Qwen2-VL model, image processor, and hooks with a tiny random configuration and a local test tokenizer. They do not validate the pretrained model's reasoning ability.
+
+Generate and inspect a dataset without loading a model:
+
+```bash
+python -m experiments.visual_binding.dataset \
+  --output data/visual_binding/seed20261115
+```
+
+Inspect `contact_sheet.png` and `manifest.json`. Sampling is seeded and constrained, **not exactly factorial-balanced**; the manifest records actual condition/side/color/shape counts. `--template 1` creates a separate prompt-wording robustness dataset using the same scene-generation seed. Do not combine its trials with template 0 as independent scene groups.
+
+## Model assets and GPU smoke run
+
+The default model is `Qwen/Qwen2-VL-7B-Instruct`, pinned to the publicly resolved commit below. Only that model family is supported. To use the 2B checkpoint, supply its own model name and immutable revision, and use a new run directory.
+
+```bash
+# Prefer this on a CPU session with a persistent cache, before allocating a GPU.
+python -m experiments.visual_binding.prefetch --weights
+```
+
+Without `--weights`, prefetch downloads only configuration/tokenizer/processor assets. Downloads use the normal Hugging Face cache; choose a persistent `HF_HOME` according to your HPC storage policy. The script does not allocate hardware or submit jobs.
+
+Start with one complete scene group, using a small batch. `--max-groups` limits new work without changing the immutable run configuration. Removing that flag resumes the same run.
+
+```bash
+BINDING_REVISION=eed13092ef92e448dd6875b2a00151bd3f7db0ac
+python -m experiments.visual_binding.collect \
+  --data data/visual_binding/seed20261115 \
+  --output runs/visual_binding/qwen2vl7b_seed20261115/collection \
+  --revision "$BINDING_REVISION" --prompt-batch 4 --candidate-batch 4 \
+  --max-groups 1
+```
+
+Inspect the completed group's `behavior.json`, confirm finite scores and plausible predictions, and check GPU memory/runtime before the full run. Shape recognition is itself a prerequisite: poor baseline recognition prevents a binding interpretation. No pretrained GPU throughput or memory fit has yet been measured.
+
+## Cloud Bursting execution
+
+Use the course's **Cloud Bursting** Open OnDemand allocation, account `csci_ga_2271-2026fa`. **Do not use Torch.** Open a Jupyter or Code Server terminal within an allocated GPU session and run from the repository root. This workflow requires neither direct SSH nor nested `sbatch` submission. Select the GPU/partition in the portal; this repository does not assume an unverified A100 partition name.
+
+```bash
+# Activate the environment containing the requirements first.
+# Same defaults as the smoke run above, so it resumes that collection.
+bash experiments/visual_binding/run_phase1.sh
+```
+
+The launcher performs generation, collection, and patching. It does not start a remote allocation. Variables `BINDING_PYTHON`, `BINDING_DATA`, `BINDING_RUN`, `BINDING_MODEL`, `BINDING_REVISION`, `BINDING_SEED`, `BINDING_PROMPT_BATCH`, `BINDING_CANDIDATE_BATCH`, and `BINDING_DTYPE` override its defaults. When changing seeds, also choose distinct data and run paths. Model name and revision must refer to the same checkpoint.
+
+Release the GPU session when collection and patching finish. Run the CPU analysis separately:
+
+```bash
+python -m experiments.visual_binding.analyze \
+  --data data/visual_binding/seed20261115 \
+  --collection runs/visual_binding/qwen2vl7b_seed20261115/collection \
+  --patches runs/visual_binding/qwen2vl7b_seed20261115/patches \
+  --output outputs/visual_binding/qwen2vl7b_seed20261115
+```
+
+The result is an inspectable `analysis.json` with behavior summaries, uncertainty, trial-level probe predictions, alignment, and intervention summaries. Incomplete input is rejected unless `--allow-partial` is explicitly passed; partial analyses are labeled and list missing groups/pairs.
+
+### Efficiency and recovery
+
+Collection hooks all requested layers in one prompt forward pass. Single-token candidates reuse its final logits; multi-token candidates use bounded teacher-forced batches. Only the needed positions pass through the vocabulary head. Visual-prefix states are stored once per scene because they precede the text questions; final-prompt states are saved for all eight questions. Images are still re-encoded across question/scoring passes; cross-query KV/vision caching is not implemented.
+
+At 448 × 448 there are 1,024 raw patches and 256 merged image tokens. Float32 activation storage is roughly **24 GB uncompressed** for the full 7B dataset, excluding weights and small metadata; NPZ compression depends on the collected values. This is a shape-based estimate, not a measured pretrained run. Keep data, model cache, and checkpoints on persistent storage with sufficient quota.
+
+Each scene group is committed atomically with file hashes; patching checkpoints each receiver/query pair. After preemption or the stated 20-minute low-utilization shutdown, rerun the identical command. Completed shards are checked and skipped; incomplete shards are recomputed. Corrupt completed shards raise an error. A killed process can lose the in-progress group/pair, not previously completed shards. There is no artificial GPU keep-alive.
+
+Use one writer per run directory. Changing Python/package versions, source code, model, processor, layers, seed, precision, or batch configuration requires a new collection directory. This conservative policy prevents silent mixtures; `--max-groups` and `--max-pairs` are only work limits. Analysis records its own source/environment and may be rerun separately.
+
+## Files for review
+
+| File | Responsibility |
+| --- | --- |
+| `dataset.py` | Rendering, paired transformations, question labels, split constraints, manifest |
+| `model.py` | Qwen2-VL adapter, token geometry, hooks, scoring, patching |
+| `collect.py` | Bounded prompt batches and group checkpoints |
+| `patch.py` | Seeded within-split donor pairing and intervention controls |
+| `analyze.py` | Grouped estimates, probe fitting/evaluation, descriptive alignment |
+| `common.py` | Atomic writes, hashes, source/environment provenance |
+| `tests/` | Data invariants and real tiny-model end-to-end validation |
+
+There is no SAE fitting, natural-image dataset, subspace search, necessity ablation, or learned circuit claim in this phase.
