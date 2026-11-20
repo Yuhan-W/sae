@@ -47,6 +47,7 @@ def test_multitoken_scoring_and_patch_position(tiny_backend):
         expected = sum(float(logp[0, length-1+k, token]) for k, token in enumerate(seq))
         assert actual == pytest.approx(expected, abs=2e-6)
     unpatched = backend.score(inputs, candidates)
+    assert backend.score(inputs, candidates, patch=Patch(1, None)) == unpatched
     assert not np.allclose(scored["log_probs"], unpatched["log_probs"])
 
 

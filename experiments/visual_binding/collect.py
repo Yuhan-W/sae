@@ -37,7 +37,7 @@ def score_record(query, scored):
             "selection_margin": correct-values[query["foil"]] if query["selection_diagnostic"] else None}
 
 
-def collect(data, output, backend, model_spec, prompt_batch=8, max_groups=None):
+def collect(data, output, backend, model_spec, prompt_batch=8, max_groups=None, *, on_checkpoint=None):
     if prompt_batch < 1:
         raise ValueError("prompt_batch must be positive.")
     data, output = Path(data), Path(output)
@@ -106,6 +106,8 @@ def collect(data, output, backend, model_spec, prompt_batch=8, max_groups=None):
         atomic_json(target / "behavior.json", {"group_id": group["group_id"], "split": group["split"],
                     "edited_side": group["edited_side"], "scenes": records})
         finish_shard(target, run_id, [*filenames, "behavior.json"])
+        if on_checkpoint is not None:
+            on_checkpoint()
         done += 1
         print(f"Completed {group['group_id']} ({group['split']}); checkpoint committed", flush=True)
     return run_id

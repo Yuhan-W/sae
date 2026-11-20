@@ -12,6 +12,7 @@ venv/
 .coverage.*
 htmlcov/
 *.egg-info/
+.modal.toml
 .env
 .env.*
 !.env.example

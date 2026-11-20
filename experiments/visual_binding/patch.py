@@ -37,7 +37,8 @@ def make_pairs(manifest, seed=20261115, per_split=10):
     return {"pairs": pairs, "excluded": excluded, "seed": seed, "per_split": per_split}
 
 
-def patch_run(data, collection, output, backend, model_spec, seed=20261115, per_split=10, max_pairs=None):
+def patch_run(data, collection, output, backend, model_spec, seed=20261115, per_split=10, max_pairs=None,
+              *, on_checkpoint=None):
     data, collection, output = Path(data), Path(collection), Path(output)
     manifest = load_dataset(data)
     parent = read_json(collection / "run.json")
@@ -90,8 +91,15 @@ def patch_run(data, collection, output, backend, model_spec, seed=20261115, per_
                     ("cross_scene_opposite_role", donor_states, 1-side, donor_behavior),
                     ("cross_scene_same_role", donor_states, side, donor_behavior),
                     ("random_donor", random_states, pair["random_side"], random_behavior)]
+        reference = backend.score(inputs, list(SHAPES))
+        baseline = dict(zip(reference["candidates"], reference["log_probs"]))
         rows = []
+        noop_error = {}
         for layer in backend.layers:
+            noop = backend.score(inputs, list(SHAPES), patch=Patch(layer, None))
+            noop_error[layer] = max(abs(a-b) for a,b in zip(noop["log_probs"], reference["log_probs"]))
+            if noop_error[layer] != 0:
+                raise ValueError(f"Matched-forward identity changed candidate scores at layer {layer}.")
             for control, states, query_index, behavior in controls:
                 value = torch.from_numpy(states[f"last_{layer}"][query_index:query_index+1])
                 scores = backend.score(inputs, list(SHAPES), patch=Patch(layer, value))
@@ -101,14 +109,16 @@ def patch_run(data, collection, output, backend, model_spec, seed=20261115, per_
                           "donor_answer": donor_answer}
                 matches = [name for name, answer in labels.items() if prediction == answer]
                 mapping = dict(zip(scores["candidates"], scores["log_probs"]))
-                baseline = dict(zip(own_behavior[side]["candidates"], own_behavior[side]["log_probs"]))
                 rows.append({"layer": layer, "control": control, **scores, "outcome_matches": matches or ["other"],
-                             "labels": labels, "both_baselines_correct": bool(own_behavior[side]["correct"] and behavior[query_index]["correct"]),
+                             "labels": labels, "both_baselines_correct": bool(reference["prediction"] == original and behavior[query_index]["correct"]),
                              "selection_minus_original": mapping[selection_transfer]-mapping[original],
                              "selection_margin_change": (mapping[selection_transfer]-mapping[original])-(baseline[selection_transfer]-baseline[original]),
                              "max_score_change": max(abs(mapping[c]-baseline[c]) for c in SHAPES)})
-        atomic_json(target / "results.json", {**pair, "rows": rows})
+        atomic_json(target / "results.json", {**pair, "rows": rows, "matched_baseline": reference,
+                                              "matched_noop_max_score_change": noop_error})
         finish_shard(target, run_id, ["results.json"])
+        if on_checkpoint is not None:
+            on_checkpoint()
         done += 1
         print(f"Completed patch pair {pair['pair_id']}", flush=True)
     return run_id

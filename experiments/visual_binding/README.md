@@ -1,6 +1,16 @@
 # Visual binding under controlled visual change — phase one
 
-This experiment asks whether visual changes alter object content, spatial selection, or both in Qwen2-VL. It collects raw representations and tests residual interchange before attempting an SAE. The implementation is ready for review; local tests use a **randomly initialized tiny model**, not pretrained-model research results. See [VERIFICATION.md](VERIFICATION.md) for the evidence and remaining checks.
+This experiment asks whether visual changes alter object content, spatial selection, or both in Qwen2-VL. It collects raw representations and tests residual interchange before attempting an SAE. The pretrained pilot used 20 groups, 120 images and 960 forced-choice questions. The 200-group configuration below is the planned scale.
+
+## Preliminary findings
+
+Qwen2-VL-7B-Instruct answered all 960 questions correctly. On the same images, differences in answer margins and activations still distinguished the visual edits.
+
+- **Visual geometry.** At block 6, the same local recolor in a single-object edit and a two-object color swap had a median cosine of 0.86. The two objects' swap differences pointed in opposing directions (median cosine −0.84).
+- **Cross-scene transfer.** Both directed colors had donors for 16 of 20 receivers. At block 6, the median cosine between predicted and measured regional differences was 0.85. Writing both predicted differences to their corresponding image regions shifted the destination-minus-original color margin by +6.03, compared with −0.93 after exchanging the write locations and +16.30 for the natural image swap. The renderer supplied the spatial masks.
+- **Text readout.** At the final prompt token, changing the queried object's color produced a median residual difference norm 4.75 times as large as changing the other object's color for position-based queries at block 27. The ratio was 4.40 for shape-based queries. The queried-side edit also changes the expected answer.
+
+These exploratory results describe one checkpoint and seed. They establish a raw-residual reference for future SAE comparisons. [Layerwise results, controls and run records](VERIFICATION.md#cross-scene-recolor-transfer-2026-11-19).
 
 ## What runs
 
@@ -56,7 +66,11 @@ python -m experiments.visual_binding.collect \
   --max-groups 1
 ```
 
-Inspect the completed group's `behavior.json`, confirm finite scores and plausible predictions, and check GPU memory/runtime before the full run. Shape recognition is itself a prerequisite: poor baseline recognition prevents a binding interpretation. No pretrained GPU throughput or memory fit has yet been measured.
+Inspect the completed group's `behavior.json`, confirm finite scores and plausible predictions, and check GPU memory/runtime before the full run. Shape recognition is itself a prerequisite: poor baseline recognition prevents a binding interpretation. The L40S pilot used 15.72 GiB peak allocated CUDA memory and took about 23 seconds per group after setup in the resumed collection.
+
+## Modal execution
+
+See [MODAL.md](MODAL.md) for the remote baseline, and [EXPERIMENT_PLAN.md](EXPERIMENT_PLAN.md) for design options for a later collection.
 
 ## Cloud Bursting execution
 

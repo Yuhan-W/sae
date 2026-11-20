@@ -6,7 +6,7 @@ from dataclasses import dataclass
 import numpy as np
 import torch
 from PIL import Image
-from transformers import AutoProcessor, Qwen2VLForConditionalGeneration
+from transformers import AutoProcessor, Qwen2VLForConditionalGeneration, Qwen2VLImageProcessor
 from .dataset import object_mask
 from .common import digest
 
@@ -14,7 +14,7 @@ from .common import digest
 @dataclass
 class Patch:
     layer: int
-    values: torch.Tensor  # Column vectors mathematically; batch storage is [batch, d].
+    values: torch.Tensor | None  # None writes back each exact forward's own prompt residual.
 
 
 def last_positions(attention_mask):
@@ -74,11 +74,13 @@ class Backend:
             raise ValueError("Pass an immutable model revision (40-character commit SHA).")
         if len(revision) != 40 or any(c not in "0123456789abcdef" for c in revision.lower()):
             raise ValueError("revision must be a 40-character Hugging Face commit SHA.")
-        processor = AutoProcessor.from_pretrained(model_name, revision=revision,
-                                                  min_pixels=size*size, max_pixels=size*size, use_fast=False)
+        # Transformers 4.57 forwards use_fast to both image processing and tokenization.
+        processor = AutoProcessor.from_pretrained(model_name, revision=revision, use_fast=True)
+        processor.image_processor = Qwen2VLImageProcessor.from_pretrained(
+            model_name, revision=revision, min_pixels=size*size, max_pixels=size*size)
         processor.tokenizer.padding_side = "left"
         model = Qwen2VLForConditionalGeneration.from_pretrained(
-            model_name, revision=revision, torch_dtype=getattr(torch, dtype), attn_implementation="sdpa")
+            model_name, revision=revision, dtype=getattr(torch, dtype), attn_implementation="sdpa")
         model.to(device)
         return cls(model, processor, layers, candidate_batch)
 
@@ -101,7 +103,8 @@ class Backend:
             def callback(module, args, output):
                 state = output[0] if isinstance(output, tuple) else output
                 if patch is not None and patch.layer == index:
-                    values = patch.values.to(device=state.device, dtype=state.dtype)
+                    values = (state[batch_indices, positions] if patch.values is None else
+                              patch.values.to(device=state.device, dtype=state.dtype))
                     if values.shape != (state.shape[0], state.shape[-1]):
                         raise ValueError("Patch must provide one residual vector per batch row.")
                     state = state.clone()
@@ -179,7 +182,8 @@ class Backend:
             batch = {"input_ids": batch_ids, "attention_mask": mask,
                      "pixel_values": inputs["pixel_values"].repeat(len(rows), 1),
                      "image_grid_thw": inputs["image_grid_thw"].repeat(len(rows), 1)}
-            expanded_patch = None if patch is None else Patch(patch.layer, patch.values.expand(len(rows), -1))
+            expanded_patch = None if patch is None else Patch(patch.layer, None if patch.values is None else
+                                       patch.values.expand(len(rows), -1))
             positions = torch.full((len(rows),), prefix_len-1, device=self.device, dtype=torch.long)
             logits, _ = self.forward(batch, patch=expanded_patch, patch_positions=positions, logit_start=prefix_len-1)
             logp = logits.float().log_softmax(-1)
