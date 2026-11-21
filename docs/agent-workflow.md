@@ -1,8 +1,8 @@
 # Agent workflow: plan, implement, committee review
 
 This project uses two AI coding agents with separated roles, and a two-member review
-committee that must agree before work is accepted. The resulting logs feed the
-Agent Log appendix of the final report.
+committee that must agree before work is accepted. A short per-task summary feeds
+the Agent Log appendix of the final report.
 
 ## Roles
 
@@ -31,37 +31,20 @@ verification), so that a low-cost implementer can follow it without exploring th
 If either reviewer requests changes, both reviews are merged into `feedback.md` and the
 implementer runs again. After three rejected rounds the task is escalated to a human.
 
-## Log layout
+## Logs
 
-```
-agent_log/
-  README.md                     layout and conventions (shared)
-  <author>/                     one folder per person
-    INDEX.md                    generated summary of that person's tasks
-    <date>-<slug>/
-      status.json                 git HEAD, baseline tree, Codex version, votes per round
-      plan.md                     acceptance contract
-      task.md                     human-readable record for the appendix
-      round-<N>/
-        impl_prompt.md            exact prompt sent to the implementer
-        codex_impl_events.jsonl   full Codex event stream (commands, outputs)
-        codex_impl_summary.md     implementer's final message
-        diff_round.patch          change made in this round
-        diff_cumulative.patch     change relative to the task baseline
-        review_codex.json         independent Codex review
-        claude_verification.txt   raw output of Claude's verification commands
-        review_claude.json        Claude review
-        verdict.md                combined decision
-        feedback.md               only when changes were requested
-```
+Only a short summary is committed. Each task adds one entry to `agent_log/<author>/LOG.md`
+with the three things the report's Agent Log appendix asks for: tooling and division of work,
+where the agent failed (bugs, wrong approaches, false confident claims), and what was
+diagnosed or verified by hand. See `agent_log/README.md` for the entry format.
 
-Token-like strings are redacted before files are written. Files ending in `.log` are
-gitignored in this repository, so the workflow uses `.txt` and `.jsonl`.
+Working files (plan, prompts, Codex transcripts, diffs, both reviews, verdicts, token usage)
+are written to `.agent_work/<author>/<date>-<slug>/`, which is gitignored and stays on the
+machine that ran the workflow. Token-like strings are redacted before files are written.
 
-Logs are separated by person: `agent_log/<author>/`, where the author is the
-`COMMITTEE_AUTHOR` environment variable or, by default, the git `user.name` as a lowercase
-slug. The workflow is optional; teammates who use other tools can keep their own logs in
-their own folder.
+Logs are separated by person; the author is the `COMMITTEE_AUTHOR` environment variable or,
+by default, the git `user.name` as a lowercase slug. The workflow is optional; teammates who
+use other tools can keep their own logs in their own folder.
 
 ## Setup
 
@@ -79,7 +62,7 @@ Requirements:
 - Windows PowerShell 5.1 (built into Windows) and Git. The scripts were developed and tested on
   Windows only; on macOS or Linux they need PowerShell 7 (`pwsh`) and are untested.
 - Python 3.10 for the project's own code. The scripts record the interpreter they find
-  (`python`, `python3`, otherwise `py -3.10`) in each task's `status.json`.
+  (`python`, `python3`, otherwise `py -3.10`) in each task's local `status.json`.
 
 If the Codex CLI is missing or not logged in, `New-CommitteeTask.ps1` stops with a message
 pointing to this section before anything is created.
@@ -93,8 +76,8 @@ either edit `$script:Tiers` locally or pass `-Model <id> -Effort <level>` to
 `--ignore-user-config`, so personal Codex settings (default model, plugins, MCP servers) do not
 change the workflow's behavior; on Windows the scripts request the `elevated` sandbox.
 
-Logs go to `agent_log/<author>/`. Set `COMMITTEE_AUTHOR` to choose the folder name if your
-git `user.name` is not what you want to use.
+Set `COMMITTEE_AUTHOR` to choose the log folder name if your git `user.name` is not what you
+want to use.
 
 ## Usage
 

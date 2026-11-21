@@ -21,6 +21,10 @@ function Get-LogAuthor {
 }
 $script:LogAuthor = Get-LogAuthor
 $script:AuthorLogRoot = Join-Path $script:LogRoot $script:LogAuthor
+# Working files (prompts, transcripts, diffs, reviews) stay local in a gitignored folder;
+# only the short summary in agent_log/<author>/LOG.md is committed.
+$script:WorkRoot = Join-Path $script:RepoRoot '.agent_work'
+$script:AuthorWorkRoot = Join-Path $script:WorkRoot $script:LogAuthor
 $script:MaxRounds = 3
 
 # Model tiers by task difficulty. Slugs must exist in $CODEX_HOME/models_cache.json
@@ -146,14 +150,14 @@ function Protect-SecretsInFile([string]$Path) {
 }
 
 # Snapshot the working tree (tracked + untracked, honoring .gitignore, excluding
-# agent_log/) as a git tree object without touching the real index.
+# agent_log/ and .agent_work/) as a git tree object without touching the real index.
 function New-TreeSnapshot {
     $tmpIndex = [System.IO.Path]::GetTempFileName()
     Remove-Item -LiteralPath $tmpIndex
     $old = $env:GIT_INDEX_FILE
     try {
         $env:GIT_INDEX_FILE = $tmpIndex
-        & git -C $script:RepoRoot add -A -- . ':(exclude)agent_log' | Out-Null
+        & git -C $script:RepoRoot add -A -- . ':(exclude)agent_log' ':(exclude).agent_work' | Out-Null
         $tree = (& git -C $script:RepoRoot write-tree).Trim()
     } finally {
         $env:GIT_INDEX_FILE = $old

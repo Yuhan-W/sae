@@ -50,3 +50,6 @@ build/
 
 # Local report runtime caches and portable exports
 .data-app-offline/
+
+# Local working files of the committee workflow (prompts, transcripts, diffs, reviews)
+/.agent_work/

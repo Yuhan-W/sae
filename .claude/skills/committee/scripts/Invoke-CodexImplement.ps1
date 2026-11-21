@@ -44,7 +44,7 @@ Rules:
 - Follow AGENTS.md (all files, comments and docstrings in English).
 - Implement exactly the plan. Do not expand scope or refactor unrelated code.
 - Read only the files the plan names unless one is genuinely needed; do not survey the repository.
-- Do not modify anything under agent_log/ or .claude/.
+- Do not modify anything under agent_log/, .agent_work/ or .claude/.
 - Do not run git commit, git push, git checkout, git reset, git stash, or edit git config.
 - Run each verification command in the plan once after implementing; fix and rerun only on failure,
   at most twice. Report real output.

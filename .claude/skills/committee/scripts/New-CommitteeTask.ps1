@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-Create a committee task folder under agent_log/<author>/ and record the baseline.
+Create a local committee working folder under .agent_work/<author>/ (gitignored) and record the baseline.
 
 .PARAMETER Difficulty
 simple | standard | complex. Selects the Codex model tier (see $script:Tiers in Common.ps1).
@@ -22,7 +22,7 @@ Assert-CodexModel $tier.impl_model $tier.impl_effort
 Assert-CodexModel $tier.review_model $tier.review_effort
 
 $date = Get-Date -Format 'yyyy-MM-dd'
-$taskDir = Join-Path $script:AuthorLogRoot "$date-$Slug"
+$taskDir = Join-Path $script:AuthorWorkRoot "$date-$Slug"
 if (Test-Path -LiteralPath $taskDir) { throw "Task folder already exists: $taskDir" }
 New-Item -ItemType Directory -Path $taskDir -Force | Out-Null
 
