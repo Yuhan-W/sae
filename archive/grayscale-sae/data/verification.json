@@ -1,8 +1,0 @@
-{
-  "oracle_pixel_edit_max_abs_error": 5.960464477539063e-08,
-  "sae_experiment_n_runs": 100,
-  "extended_n_runs": 30,
-  "torch_numpy_encoder_max_abs_difference": 0,
-  "pixel_vs_reported_edit_nmse_max_difference": 3.054574215788364e-07,
-  "independently_checked_models": 26
-}
