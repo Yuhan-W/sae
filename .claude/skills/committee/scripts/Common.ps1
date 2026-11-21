@@ -9,6 +9,18 @@ $script:Utf8NoBom = [System.Text.UTF8Encoding]::new($false)
 $script:SkillDir = Split-Path -Parent $PSScriptRoot
 $script:RepoRoot = (& git -C $PSScriptRoot rev-parse --show-toplevel).Trim() -replace '/', '\'
 $script:LogRoot = Join-Path $script:RepoRoot 'agent_log'
+
+# Logs are kept per person (agent_log/<author>/) so teammates do not share one folder.
+# Author = $env:COMMITTEE_AUTHOR if set, else the git user.name, as a lowercase slug.
+function Get-LogAuthor {
+    $name = $env:COMMITTEE_AUTHOR
+    if (-not $name) { $name = (& git -C $script:RepoRoot config user.name | Out-String).Trim() }
+    $slug = ($name.ToLowerInvariant() -replace '[^a-z0-9]+', '-').Trim('-')
+    if (-not $slug) { throw 'Cannot determine the log author. Set COMMITTEE_AUTHOR (ASCII name) or git user.name.' }
+    return $slug
+}
+$script:LogAuthor = Get-LogAuthor
+$script:AuthorLogRoot = Join-Path $script:LogRoot $script:LogAuthor
 $script:MaxRounds = 3
 
 # Model tiers by task difficulty. Slugs must exist in $CODEX_HOME/models_cache.json

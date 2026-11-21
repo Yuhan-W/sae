@@ -1,6 +1,6 @@
 ---
 name: committee
-description: Plan -> Codex implements -> two-member committee review (Claude + an independent read-only Codex session); work is accepted only when both approve, otherwise it loops back with feedback (max 3 rounds). Every step is logged under agent_log/ for the report's Agent Log appendix. Use when the user asks to "use the committee", "have Codex implement", or wants a code change done through this plan/implement/review workflow.
+description: Plan -> Codex implements -> two-member committee review (Claude + an independent read-only Codex session); work is accepted only when both approve, otherwise it loops back with feedback (max 3 rounds). Every step is logged under agent_log/<author>/ for the report's Agent Log appendix. Use when the user asks to "use the committee", "have Codex implement", or wants a code change done through this plan/implement/review workflow.
 ---
 
 # Committee workflow
@@ -36,7 +36,7 @@ redact token-like strings, but do not paste secrets into plans or reviews.
    possible: cheap implementer plus a precise plan beats an expensive model guessing.
 
    `New-CommitteeTask.ps1 -Slug <kebab-name> -Title "<one line>" -Difficulty simple|standard|complex`
-   prints the task folder `agent_log/<date>-<slug>/` and records git HEAD, a baseline tree
+   prints the task folder `agent_log/<author>/<date>-<slug>/` (author = `COMMITTEE_AUTHOR` or the git user.name as a slug) and records git HEAD, a baseline tree
    snapshot, the Codex CLI version and the Python command.
 
 2. **Plan** (you). The plan is the entire prompt the implementer gets, so make it detailed and
@@ -79,7 +79,7 @@ redact token-like strings, but do not paste secrets into plans or reviews.
 
 6. **Verdict**
    `Get-CommitteeVerdict.ps1 -TaskDir <task> -Round <N>` writes `verdict.md`, updates
-   `status.json` and `agent_log/INDEX.md`. Exit 0 = accepted; 1 = changes requested
+   `status.json` and `agent_log/<author>/INDEX.md`. Exit 0 = accepted; 1 = changes requested
    (`feedback.md` written, go to step 3 with N+1); 2 = rejected at max rounds (stop, report to
    the user with the verdict and feedback).
    If a reviewer is plainly wrong (for example misreads the plan), do not override the vote.
@@ -94,14 +94,14 @@ redact token-like strings, but do not paste secrets into plans or reviews.
    - Human decisions and anything left unresolved
 
 8. **Report** to the user: decision, rounds, link to `task.md`. Do not commit or push unless
-   the user asks; when they do, commit the code change and its `agent_log/` folder together.
+   the user asks; when they do, commit the code change and its task folder under `agent_log/<author>/` together. Never edit another person's folder.
 
 ## Cost rules
 
 - No retry loops beyond `max_rounds` (3). Do not rerun a Codex step just to get a different vote.
 - Run Codex steps one at a time, in the background.
 - `--ignore-user-config` drops the user's desktop plugins and MCP servers from Codex runs.
-- Each run reports its token usage; `agent_log/INDEX.md` sums it per task. If a simple task
+- Each run reports its token usage; `agent_log/<author>/INDEX.md` sums it per task. If a simple task
   costs much more than its peers, tighten the plan rather than upgrading the model.
 
 ## Notes

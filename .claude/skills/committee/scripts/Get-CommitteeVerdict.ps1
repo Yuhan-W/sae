@@ -4,7 +4,7 @@ Combine review_codex.json and review_claude.json into the committee verdict.
 
 Accepted only if BOTH reviewers approve and neither lists a blocking issue.
 Writes round-<N>/verdict.md and, when rejected, round-<N>/feedback.md for the
-next implementation round. Updates status.json and agent_log/INDEX.md.
+next implementation round. Updates status.json and agent_log/<author>/INDEX.md.
 Exit code: 0 = accepted, 1 = changes requested, 2 = rejected at max rounds.
 #>
 param(

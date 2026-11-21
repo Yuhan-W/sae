@@ -35,26 +35,33 @@ implementer runs again. After three rejected rounds the task is escalated to a h
 
 ```
 agent_log/
-  INDEX.md                      generated summary of all tasks
-  <date>-<slug>/
-    status.json                 git HEAD, baseline tree, Codex version, votes per round
-    plan.md                     acceptance contract
-    task.md                     human-readable record for the appendix
-    round-<N>/
-      impl_prompt.md            exact prompt sent to the implementer
-      codex_impl_events.jsonl   full Codex event stream (commands, outputs)
-      codex_impl_summary.md     implementer's final message
-      diff_round.patch          change made in this round
-      diff_cumulative.patch     change relative to the task baseline
-      review_codex.json         independent Codex review
-      claude_verification.txt   raw output of Claude's verification commands
-      review_claude.json        Claude review
-      verdict.md                combined decision
-      feedback.md               only when changes were requested
+  README.md                     layout and conventions (shared)
+  <author>/                     one folder per person
+    INDEX.md                    generated summary of that person's tasks
+    <date>-<slug>/
+      status.json                 git HEAD, baseline tree, Codex version, votes per round
+      plan.md                     acceptance contract
+      task.md                     human-readable record for the appendix
+      round-<N>/
+        impl_prompt.md            exact prompt sent to the implementer
+        codex_impl_events.jsonl   full Codex event stream (commands, outputs)
+        codex_impl_summary.md     implementer's final message
+        diff_round.patch          change made in this round
+        diff_cumulative.patch     change relative to the task baseline
+        review_codex.json         independent Codex review
+        claude_verification.txt   raw output of Claude's verification commands
+        review_claude.json        Claude review
+        verdict.md                combined decision
+        feedback.md               only when changes were requested
 ```
 
 Token-like strings are redacted before files are written. Files ending in `.log` are
 gitignored in this repository, so the workflow uses `.txt` and `.jsonl`.
+
+Logs are separated by person: `agent_log/<author>/`, where the author is the
+`COMMITTEE_AUTHOR` environment variable or, by default, the git `user.name` as a lowercase
+slug. The workflow is optional; teammates who use other tools can keep their own logs in
+their own folder.
 
 ## Usage
 
