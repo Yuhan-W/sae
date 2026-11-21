@@ -1,0 +1,114 @@
+---
+name: committee
+description: Plan -> Codex implements -> two-member committee review (Claude + an independent read-only Codex session); work is accepted only when both approve, otherwise it loops back with feedback (max 3 rounds). Every step is logged under agent_log/ for the report's Agent Log appendix. Use when the user asks to "use the committee", "have Codex implement", or wants a code change done through this plan/implement/review workflow.
+---
+
+# Committee workflow
+
+Roles:
+- **Claude (you)**: writes the plan, is one committee member, writes the task record.
+- **Codex implementer**: `codex exec -s workspace-write`, fresh session each round.
+- **Codex reviewer**: `codex exec -s read-only --ephemeral --output-schema`, a fresh session
+  that never sees the implementer's conversation.
+
+Acceptance rule: both reviewers vote `approve` with zero `blocking` issues. Anything else
+sends combined feedback back to the implementer. After round 3, stop and ask the user.
+
+All scripts live in `.claude/skills/committee/scripts/` and run in Windows PowerShell 5.1:
+`powershell -NoProfile -ExecutionPolicy Bypass -File <script> ...`.
+All log files are English (AGENTS.md). Never write credentials into the log; the scripts
+redact token-like strings, but do not paste secrets into plans or reviews.
+
+## Steps
+
+1. **Classify difficulty and create the task**
+   Pick the cheapest tier that can do the job (the user's Codex quota is limited):
+
+   | Difficulty | Use for | Implementer | Codex reviewer |
+   | --- | --- | --- | --- |
+   | `simple` | One or two files, clear spec, no research logic (scripts, docs, tests, small fixes) | `gpt-6-luna`, low | `gpt-6-luna`, low |
+   | `standard` | Several files or moderate logic, existing patterns to follow | `gpt-6.2-sol`, medium | `gpt-6.2-sol`, low |
+   | `complex` | New experiment or model code, numerics, subtle correctness, cross-module design | `gpt-6.2-astra`, high | `gpt-6.2-astra`, medium |
+
+   The tier table lives in `Common.ps1` (`$script:Tiers`); model slugs are checked against
+   `~/.codex/models_cache.json` so a wrong ID fails fast. Override per run with `-Model`/`-Effort`
+   only with a reason, and note it in `task.md`. Split complex work into simple pieces when
+   possible: cheap implementer plus a precise plan beats an expensive model guessing.
+
+   `New-CommitteeTask.ps1 -Slug <kebab-name> -Title "<one line>" -Difficulty simple|standard|complex`
+   prints the task folder `agent_log/<date>-<slug>/` and records git HEAD, a baseline tree
+   snapshot, the Codex CLI version and the Python command.
+
+2. **Plan** (you). The plan is the entire prompt the implementer gets, so make it detailed and
+   self-contained. Doing the thinking here is what lets a cheap model implement it, and it stops
+   Codex from spending tokens exploring the repository. Write `<task>/plan.md` with:
+   - `## Goal`: one paragraph, including why.
+   - `## Context`: what exists already, with exact paths, the relevant function signatures or
+     short excerpts, data formats, and conventions to follow. Anything Codex would otherwise
+     have to search for.
+   - `## Files`: each file to create or change, and what goes in it. Out-of-scope files.
+   - `## Design`: the approach, function signatures, algorithm steps, edge cases (Windows paths
+     and encodings, empty inputs, seeds), error handling. For simple tasks a few bullets.
+   - `## Constraints`: dependencies allowed, Python version, style, things not to touch.
+   - `## Acceptance criteria`: numbered, each objectively checkable.
+   - `## Verification`: exact commands using the interpreter in `status.json` (`python` may be
+     missing inside the Codex sandbox) and the expected output.
+   - `## Notes`: seeds, configs, data provenance if relevant.
+   Keep each task to one focused Codex session.
+
+3. **Implement**
+   `Invoke-CodexImplement.ps1 -TaskDir <task> -Round <N>` (run in the background; it can take
+   several minutes). Outputs in `round-N/`: prompt, JSONL event stream, stderr, Codex summary,
+   `diff_round.patch`, `diff_cumulative.patch` (relative to the task baseline, excluding agent_log/).
+
+4. **Codex review**
+   `Invoke-CodexReview.ps1 -TaskDir <task> -Round <N> [-Focus "<key code or risks>"]` writes
+   `round-N/review_codex.json`. The plan and diff are embedded in its prompt so it does not
+   spend turns re-reading them. Use `-Focus` to point it at the code that matters most.
+
+5. **Claude review** (you, independently; do not read `review_codex.json` before writing yours).
+   Read `plan.md` and `diff_cumulative.patch`, open the changed files, and run every
+   verification command yourself. Also try at least one input or environment the tests do not
+   cover (the dry run's real bug was a Windows encoding crash both the tests and the Codex
+   reviewer missed). Save the raw command output to `round-N/claude_verification.txt`.
+   Write `round-N/review_claude.json` that conforms to `review_schema.json`
+   (`reviewer: "claude"`, `verdict`, `summary`, `issues[]` with `severity` blocking/non_blocking,
+   `verification[]` with `pass`/`fail`/`not_run` and quoted evidence). Use the same blocking
+   standard as the Codex reviewer: failed acceptance criterion, incorrect behavior, or AGENTS.md
+   violation.
+
+6. **Verdict**
+   `Get-CommitteeVerdict.ps1 -TaskDir <task> -Round <N>` writes `verdict.md`, updates
+   `status.json` and `agent_log/INDEX.md`. Exit 0 = accepted; 1 = changes requested
+   (`feedback.md` written, go to step 3 with N+1); 2 = rejected at max rounds (stop, report to
+   the user with the verdict and feedback).
+   If a reviewer is plainly wrong (for example misreads the plan), do not override the vote.
+   Clarify the plan in `plan.md`, note the change under `## Plan revisions`, and run another round.
+
+7. **Task record** (you). Write `<task>/task.md` for the Agent Log appendix:
+   - Tools and versions (Claude model for planning/review; Codex CLI version, models, efforts and
+     token usage per round from status.json)
+   - What was asked, the final outcome, rounds taken
+   - Failed attempts: what each rejected round got wrong and how it was fixed
+   - Verification evidence: commands run and key results, with links to round files
+   - Human decisions and anything left unresolved
+
+8. **Report** to the user: decision, rounds, link to `task.md`. Do not commit or push unless
+   the user asks; when they do, commit the code change and its `agent_log/` folder together.
+
+## Cost rules
+
+- No retry loops beyond `max_rounds` (3). Do not rerun a Codex step just to get a different vote.
+- Run Codex steps one at a time, in the background.
+- `--ignore-user-config` drops the user's desktop plugins and MCP servers from Codex runs.
+- Each run reports its token usage; `agent_log/INDEX.md` sums it per task. If a simple task
+  costs much more than its peers, tighten the plan rather than upgrading the model.
+
+## Notes
+
+- Codex reads `AGENTS.md` automatically; the implement prompt also forbids git commits and edits
+  to `agent_log/` and `.claude/`.
+- The baseline snapshot uses a temporary git index, so the user's staging area is never touched.
+  Pre-existing uncommitted changes are part of the baseline and do not appear in the diffs.
+- If Codex exits non-zero or makes no changes, record it as a failed attempt in `task.md`
+  and decide whether to retry the round or revise the plan.

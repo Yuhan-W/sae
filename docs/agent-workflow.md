@@ -1,0 +1,75 @@
+# Agent workflow: plan, implement, committee review
+
+This project uses two AI coding agents with separated roles, and a two-member review
+committee that must agree before work is accepted. The resulting logs feed the
+Agent Log appendix of the final report.
+
+## Roles
+
+| Step | Who | How |
+| --- | --- | --- |
+| Plan | Claude (Claude Code) | Writes `plan.md`: goal, scope, numbered acceptance criteria, verification commands |
+| Implement | Codex CLI | `codex exec -s workspace-write`, a fresh session per round |
+| Review A | Codex CLI | `codex exec -s read-only --ephemeral --output-schema`, a separate session that never saw the implementation conversation |
+| Review B | Claude | Reads the diff, reruns the verification commands, writes a review in the same JSON schema |
+| Verdict | Script | Accepted only if both reviewers approve with no blocking issues |
+
+## Model selection
+
+Codex models are chosen by task difficulty to conserve the Codex usage quota:
+
+| Difficulty | Implementer | Codex reviewer |
+| --- | --- | --- |
+| simple | `gpt-6-luna`, low effort | `gpt-6-luna`, low effort |
+| standard | `gpt-6.2-sol`, medium effort | `gpt-6.2-sol`, low effort |
+| complex | `gpt-6.2-astra`, high effort | `gpt-6.2-astra`, medium effort |
+
+Model IDs are validated against the Codex CLI's model cache before each run. Claude does the
+detailed design in `plan.md` (context, files, design, constraints, acceptance criteria and
+verification), so that a low-cost implementer can follow it without exploring the repository.
+
+If either reviewer requests changes, both reviews are merged into `feedback.md` and the
+implementer runs again. After three rejected rounds the task is escalated to a human.
+
+## Log layout
+
+```
+agent_log/
+  INDEX.md                      generated summary of all tasks
+  <date>-<slug>/
+    status.json                 git HEAD, baseline tree, Codex version, votes per round
+    plan.md                     acceptance contract
+    task.md                     human-readable record for the appendix
+    round-<N>/
+      impl_prompt.md            exact prompt sent to the implementer
+      codex_impl_events.jsonl   full Codex event stream (commands, outputs)
+      codex_impl_summary.md     implementer's final message
+      diff_round.patch          change made in this round
+      diff_cumulative.patch     change relative to the task baseline
+      review_codex.json         independent Codex review
+      claude_verification.txt   raw output of Claude's verification commands
+      review_claude.json        Claude review
+      verdict.md                combined decision
+      feedback.md               only when changes were requested
+```
+
+Token-like strings are redacted before files are written. Files ending in `.log` are
+gitignored in this repository, so the workflow uses `.txt` and `.jsonl`.
+
+## Usage
+
+The workflow is packaged as the Claude Code skill `.claude/skills/committee/`. Ask Claude to
+"do X through the committee". The scripts can also be run by hand from PowerShell; see
+`.claude/skills/committee/SKILL.md` for the step order and arguments.
+
+## Limitations
+
+- Both reviewers are AI models; agreement is evidence of quality, not proof of correctness.
+  Human review is still required for scientific claims.
+- The Codex reviewer runs in a read-only sandbox, so verification commands that write files
+  are reported as `not_run` by that reviewer and are covered by Claude's review.
+- The Codex JSON event stream does not report which model served a run. `status.json` records
+  the model and effort requested with `-m`; the token usage per run comes from the event stream.
+- The Codex sandbox may see a different PATH than the user's shell (in the dry run, `python`
+  was not found inside the sandbox and Codex used `py -3.10`). Claude's review reruns the
+  plan's commands exactly as written.
