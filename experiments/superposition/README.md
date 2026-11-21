@@ -62,24 +62,6 @@ To regenerate the downstream audit and analysis for an entirely fresh full bundl
 
 Missing conditional metrics are serialized as null when there are no applicable samples (e.g. inactive-feature error at p=1). An initial serialization-only correction replaced zero placeholders with null; weights, training and measured loss were unchanged. Primary code checks use float64 for formula equivalence; training uses CPU float32. Derived metrics are checked at tolerances appropriate for float32 importance weights.
 
-## Rebuild the report
-
-The report uses the installed Data plugin 1.0.11, its pinned runtime, and authored React content. It contains no external data connection. Locate the installed plugin and use its build tool; the paths below match the environment used here:
-
-```bash
-python experiments/superposition/prepare_report.py
-node /Users/yuhan/.codex/plugins/cache/openai-curated-remote/data-analytics/1.0.11/scripts/data-app.mjs build --project-dir reports/superposition --separate-data
-```
-
-`prepare_report.py` marks a new revision as being authored. After reviewing the new evidence and narrative, set `buildStatus` in `reports/superposition/src/data.json` to `complete` and rebuild. Do not treat regenerating numbers as validating narrative conclusions. App identity stays unchanged. The installed plugin is required for the supported build; the exported HTML does not require it to read the report.
-
-For a portable single-file HTML, export the verified build:
-
-```bash
-node /Users/yuhan/.codex/plugins/cache/openai-curated-remote/data-analytics/1.0.11/scripts/data-app.mjs export-offline --project-dir reports/superposition --output /Users/yuhan/Code/sae/reports/superposition/.data-app-offline/exports/superposition.html
-```
-
-Keep `dist/index.html`, its content-addressed JSON sidecar and build manifest together when serving the split build. Build caches, dependency environments and offline exports are ignored by Git; the reviewed snapshot, report source, scientific code and curated results are retained.
 
 ## Assistance and limits
 
