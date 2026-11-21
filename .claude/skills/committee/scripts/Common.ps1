@@ -31,6 +31,28 @@ $script:Tiers = @{
     complex  = @{ impl_model = 'gpt-6.2-astra'; impl_effort = 'high';   review_model = 'gpt-6.2-astra'; review_effort = 'medium' }
 }
 
+# Locate the Codex CLI (npm installs codex.cmd on Windows, codex elsewhere).
+function Get-CodexExecutable {
+    foreach ($name in 'codex.cmd', 'codex') {
+        $c = Get-Command $name -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
+        if ($c) { return $c.Source }
+    }
+    throw 'Codex CLI not found. Install Node.js 18+ and run: npm install -g @openai/codex, then codex login. See docs/agent-workflow.md (Setup).'
+}
+
+# Fail early with a clear message if Codex is missing or not logged in.
+function Assert-CodexReady {
+    $exe = Get-CodexExecutable
+    # `codex login status` writes to stderr; PowerShell 5.1 would turn that into an error record.
+    $prev = $ErrorActionPreference
+    $ErrorActionPreference = 'Continue'
+    try { $out = (& $exe login status 2>&1 | ForEach-Object { "$_" }) -join "`n"; $code = $LASTEXITCODE }
+    finally { $ErrorActionPreference = $prev }
+    if ($code -ne 0 -or $out -notmatch 'Logged in') {
+        throw "Codex CLI is not logged in. Run: codex login (ChatGPT account) or codex login --with-api-key. See docs/agent-workflow.md (Setup)."
+    }
+}
+
 function Get-CodexHome {
     if ($env:CODEX_HOME) { return $env:CODEX_HOME }
     return (Join-Path $env:USERPROFILE '.codex')
@@ -79,8 +101,10 @@ function Get-CodexUsage([string]$EventsFile) {
 }
 
 function Get-PythonCommand {
-    $py = Get-Command python -ErrorAction SilentlyContinue
-    if ($py) { return $py.Source }
+    foreach ($name in 'python', 'python3') {
+        $py = Get-Command $name -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
+        if ($py) { return $py.Source }
+    }
     return 'py -3.10'
 }
 
@@ -149,7 +173,7 @@ function Invoke-Codex([string[]]$CodexArgs, [string]$PromptFile, [string]$Stdout
         if ($_ -match '[\s"]') { '"' + ($_ -replace '"', '\"') + '"' } else { $_ }
     }
     $argLine = 'exec ' + ($quoted -join ' ') + ' -'
-    $codexCmd = (Get-Command codex.cmd).Source
+    $codexCmd = Get-CodexExecutable
     $proc = Start-Process -FilePath $codexCmd -ArgumentList $argLine `
         -RedirectStandardInput $PromptFile -RedirectStandardOutput $StdoutFile `
         -RedirectStandardError $StderrFile -NoNewWindow -Wait -PassThru

@@ -5,6 +5,11 @@ description: Plan -> Codex implements -> two-member committee review (Claude + a
 
 # Committee workflow
 
+Prerequisites (per user, on their own machine): Codex CLI installed and logged in with their
+own ChatGPT plan or API key. See the Setup section of `docs/agent-workflow.md`. If
+`New-CommitteeTask.ps1` reports that Codex is missing or not logged in, relay that to the user
+instead of working around it.
+
 Roles:
 - **Claude (you)**: writes the plan, is one committee member, writes the task record.
 - **Codex implementer**: `codex exec -s workspace-write`, fresh session each round.

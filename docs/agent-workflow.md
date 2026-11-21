@@ -63,6 +63,39 @@ Logs are separated by person: `agent_log/<author>/`, where the author is the
 slug. The workflow is optional; teammates who use other tools can keep their own logs in
 their own folder.
 
+## Setup
+
+The workflow is optional. Each person who uses it runs Codex on their own machine with
+their own account; nothing in this repository contains credentials or a shared subscription.
+
+Requirements:
+
+- [Claude Code](https://claude.com/claude-code), opened in the repository root, so it can load
+  the skill in `.claude/skills/committee/`.
+- Node.js 18 or newer, then the Codex CLI: `npm install -g @openai/codex`.
+- A Codex login: `codex login` signs in with a ChatGPT plan (usage counts against that plan's
+  Codex limits), or `codex login --with-api-key` reads an OpenAI API key from stdin (usage is
+  billed to that key). Check with `codex login status`. Credentials stay in `~/.codex/`.
+- Windows PowerShell 5.1 (built into Windows) and Git. The scripts were developed and tested on
+  Windows only; on macOS or Linux they need PowerShell 7 (`pwsh`) and are untested.
+- Python 3.10 for the project's own code. The scripts record the interpreter they find
+  (`python`, `python3`, otherwise `py -3.10`) in each task's `status.json`.
+
+If the Codex CLI is missing or not logged in, `New-CommitteeTask.ps1` stops with a message
+pointing to this section before anything is created.
+
+Model availability depends on the account. The tier table in
+`.claude/skills/committee/scripts/Common.ps1` (`$script:Tiers`) names the default models, and
+every run checks the chosen model against `~/.codex/models_cache.json`, which Codex refreshes
+after login. If a model is not offered to your account, the error lists the available IDs;
+either edit `$script:Tiers` locally or pass `-Model <id> -Effort <level>` to
+`Invoke-CodexImplement.ps1` and `Invoke-CodexReview.ps1`. Codex runs use
+`--ignore-user-config`, so personal Codex settings (default model, plugins, MCP servers) do not
+change the workflow's behavior; on Windows the scripts request the `elevated` sandbox.
+
+Logs go to `agent_log/<author>/`. Set `COMMITTEE_AUTHOR` to choose the folder name if your
+git `user.name` is not what you want to use.
+
 ## Usage
 
 The workflow is packaged as the Claude Code skill `.claude/skills/committee/`. Ask Claude to

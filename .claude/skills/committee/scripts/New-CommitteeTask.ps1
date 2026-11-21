@@ -15,6 +15,8 @@ param(
 )
 . "$PSScriptRoot\Common.ps1"
 
+Assert-CodexReady
+
 $tier = $script:Tiers[$Difficulty]
 Assert-CodexModel $tier.impl_model $tier.impl_effort
 Assert-CodexModel $tier.review_model $tier.review_effort
@@ -32,7 +34,7 @@ $status = [ordered]@{
     created        = (Get-Date).ToString('yyyy-MM-ddTHH:mm:sszzz')
     git_head       = (& git -C $script:RepoRoot rev-parse HEAD).Trim()
     base_tree      = New-TreeSnapshot
-    codex_version  = (& codex.cmd --version 2>$null | Out-String).Trim()
+    codex_version  = (& (Get-CodexExecutable) --version 2>$null | Out-String).Trim()
     python         = Get-PythonCommand
     max_rounds     = $script:MaxRounds
     rounds         = @()
