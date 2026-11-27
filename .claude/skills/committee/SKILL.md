@@ -1,6 +1,6 @@
 ---
 name: committee
-description: Plan -> Codex implements -> two-member committee review (Claude + an independent read-only Codex session); work is accepted only when both approve, otherwise it loops back with feedback (max 3 rounds). Working files stay local in .agent_work/; a short entry in agent_log/<author>/LOG.md feeds the report's Agent Log appendix. Use when the user asks to "use the committee", "have Codex implement", or wants a code change done through this plan/implement/review workflow.
+description: Plan -> Codex implements -> two-member committee review (Claude + an independent read-only Codex session); work is accepted only when both approve, otherwise it loops back with feedback (max 3 rounds). Working files stay local in .agent_work/; agent_log/<author>/LOG.md records only cases where the user disagreed with the AI. Use when the user asks to "use the committee", "have Codex implement", or wants a code change done through this plan/implement/review workflow.
 ---
 
 # Committee workflow
@@ -11,7 +11,7 @@ own ChatGPT plan or API key. See the Setup section of `docs/agent-workflow.md`. 
 instead of working around it.
 
 Roles:
-- **Claude (you)**: writes the plan, is one committee member, writes the Agent Log entry.
+- **Claude (you)**: writes the plan, is one committee member, and records user disagreements in the Agent Log.
 - **Codex implementer**: `codex exec -s workspace-write`, fresh session each round.
 - **Codex reviewer**: `codex exec -s read-only --ephemeral --output-schema`, a fresh session
   that never sees the implementer's conversation.
@@ -91,29 +91,25 @@ redact token-like strings, but do not paste secrets into plans or reviews.
    If a reviewer is plainly wrong (for example misreads the plan), do not override the vote.
    Clarify the plan in `plan.md`, note the change under `## Plan revisions`, and run another round.
 
-7. **Agent Log entry** (you). Append one short entry to `agent_log/<author>/LOG.md` (create the
-   file with a `# Agent Log: <author>` heading if missing). It feeds the report appendix, which
-   asks only for: tooling and division of work, where the agent failed, and what was diagnosed
-   or verified by hand. Keep it to about 10-15 lines, plain facts, no transcripts, token counts
-   or file listings:
+7. **Agent Log: disagreements only** (you). `agent_log/<author>/LOG.md` records only cases
+   where the user proposed a view different from the AI's (a plan, method, interpretation or
+   claim). Do not add routine progress or per-task entries. If the user disagreed with Claude
+   or Codex during this task, append one short entry (create the file with a
+   `# Agent Log: <author>` heading if missing); otherwise write nothing:
 
    ```markdown
-   ## <date>: <task title>
+   ## <date>: <topic>
 
-   - **Tooling and division of work:** who decided what (human), what Claude planned/reviewed,
-     what Codex implemented (model), how many review rounds.
-   - **Where the agent failed:** bugs it introduced, wrong approaches, confident claims that
-     were false, and which reviewer or check caught each. Write "none observed" if so.
-   - **Diagnosed or built by hand / verification:** what a human or Claude had to work out,
-     and the checks that show the result works (key commands and numbers).
+   - **AI proposal:** what Claude or Codex proposed or claimed.
+   - **User's view:** what the user proposed instead, and why.
+   - **Outcome:** what was done, and what evidence settled it, if any.
    ```
 
    The detailed files in `.agent_work/` stay on the local machine as evidence; cite them only
    if the user asks.
 
-8. **Report** to the user: decision, rounds, the new LOG.md entry. Do not commit or push unless
-   the user asks; when they do, commit the code change together with the LOG.md entry. Never
-   edit another person's folder.
+8. **Report** to the user: decision, rounds, and any disagreement entry. Do not commit or push
+   unless the user asks. Never edit another person's folder.
 
 ## Cost rules
 

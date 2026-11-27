@@ -1,8 +1,8 @@
 # Agent workflow: plan, implement, committee review
 
 This project uses two AI coding agents with separated roles, and a two-member review
-committee that must agree before work is accepted. A short per-task summary feeds
-the Agent Log appendix of the final report.
+committee that must agree before work is accepted. The Agent Log records only cases
+where the user disagreed with the AI.
 
 ## Roles
 
@@ -33,10 +33,9 @@ implementer runs again. After three rejected rounds the task is escalated to a h
 
 ## Logs
 
-Only a short summary is committed. Each task adds one entry to `agent_log/<author>/LOG.md`
-with the three things the report's Agent Log appendix asks for: tooling and division of work,
-where the agent failed (bugs, wrong approaches, false confident claims), and what was
-diagnosed or verified by hand. See `agent_log/README.md` for the entry format.
+`agent_log/<author>/LOG.md` records only cases where the user proposed a view different from
+the AI's: the AI's proposal, the user's view, and the outcome. Routine progress is not logged.
+See `agent_log/README.md` for the entry format.
 
 Working files (plan, prompts, Codex transcripts, diffs, both reviews, verdicts, token usage)
 are written to `.agent_work/<author>/<date>-<slug>/`, which is gitignored and stays on the
@@ -63,6 +62,17 @@ Requirements:
   Windows only; on macOS or Linux they need PowerShell 7 (`pwsh`) and are untested.
 - Python 3.10 for the project's own code. The scripts record the interpreter they find
   (`python`, `python3`, otherwise `py -3.10`) in each task's local `status.json`.
+- Windows only: the `elevated` Codex sandbox runs commands as the local accounts in the
+  `CodexSandboxUsers` group, which cannot read a per-user Python install (for example
+  `%LOCALAPPDATA%\Programs\Python\Python310`); Python then fails with "Access is denied".
+  Grant that group read and execute on the interpreter folder once (no admin rights needed
+  for a per-user install; packages must live under the same folder, not in the user site):
+
+  ```powershell
+  icacls "$env:LOCALAPPDATA\Programs\Python\Python310" /grant "CodexSandboxUsers:(OI)(CI)(RX)" /T /C /Q
+  ```
+
+  Undo with `icacls "<same folder>" /remove CodexSandboxUsers /T /C /Q`.
 
 If the Codex CLI is missing or not logged in, `New-CommitteeTask.ps1` stops with a message
 pointing to this section before anything is created.
@@ -94,5 +104,5 @@ The workflow is packaged as the Claude Code skill `.claude/skills/committee/`. A
 - The Codex JSON event stream does not report which model served a run. `status.json` records
   the model and effort requested with `-m`; the token usage per run comes from the event stream.
 - The Codex sandbox may see a different PATH than the user's shell (in the dry run, `python`
-  was not found inside the sandbox and Codex used `py -3.10`). Claude's review reruns the
-  plan's commands exactly as written.
+  was not found inside the sandbox and Codex used `py -3.10`). Pass the full interpreter path
+  from `status.json`. Claude's review reruns the plan's commands exactly as written.
