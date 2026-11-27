@@ -4,7 +4,7 @@
 
 When an image changes, which measured representations preserve spatial slot, object content, and the query-selected target? Can a residual interchange change selection of content from the receiver scene without copying the donor's answer?
 
-The broad research line is SAE responses to visual change. Phase one establishes behavior, raw-representation measurements, and a causal intervention baseline. It does not presuppose that human-named attributes are the model's primitive variables or that independent position/color/shape SAE features must exist.
+The broader project asks how multimodal language models represent visual change. Phase one measures behavior, raw activation geometry, and the effects of residual interventions. These measurements provide a baseline for testing whether sparse autoencoders preserve the responses to visual edits. Independent position, color, and shape features are hypotheses to test.
 
 ## Scenes and controlled changes
 
