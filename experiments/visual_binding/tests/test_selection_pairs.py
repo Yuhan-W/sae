@@ -92,3 +92,13 @@ def test_cli_small(tmp_path):
     manifest = load_pairs(output)
     assert len(manifest["groups"]) == 8
     assert len(list((output / "images").glob("*.png"))) == 16
+
+
+def test_zero_test_groups(tmp_path):
+    output = tmp_path / "pairs"
+    manifest = generate_pairs(output, 3, 0, seed=2, size=56)
+    assert len(manifest["groups"]) == 3
+    assert all(group["split"] == "dev" for group in manifest["groups"])
+    assert load_pairs(output) == manifest
+    with pytest.raises(ValueError):
+        generate_pairs(tmp_path / "x", 0, 1, size=56)

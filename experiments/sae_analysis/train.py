@@ -17,7 +17,8 @@ import torch
 from torch.nn import functional as F
 
 from .activations import (
-    SPLITS, VARIANTS, check_collection_matches, collect_tokens, load_manifest, write_standin,
+    SPLITS, VARIANTS, check_collection_matches, collect_tokens, load_manifest, load_text_shards,
+    write_standin,
 )
 from .sae import TopKSAE, save_checkpoint, scale_from_data
 
@@ -298,12 +299,14 @@ def _read_extra_tokens(path: Path, d: int) -> tuple[np.ndarray, dict]:
 
 
 def main(argv: list[str] | None = None) -> None:
-    """Train from a collection or a stand-in and write the outputs on completion."""
+    """Train from a collection, text shards, or a stand-in and write the outputs."""
     parser = argparse.ArgumentParser(description=__doc__)
     source = parser.add_mutually_exclusive_group(required=True)
     source.add_argument("--standin", action="store_true")
     source.add_argument("--collection", type=Path)
+    source.add_argument("--text-shards", type=Path)
     parser.add_argument("--data", type=Path)
+    parser.add_argument("--text-val-every", type=int, default=10)
     parser.add_argument("--standin-groups", type=int, default=20)
     parser.add_argument("--standin-d", type=int, default=64)
     parser.add_argument("--standin-seed", type=int, default=0)
@@ -334,6 +337,8 @@ def main(argv: list[str] | None = None) -> None:
         parser.error("--data cannot be used with --standin")
     if args.collection is not None and args.data is None:
         parser.error("--collection requires --data")
+    if args.text_shards is not None and args.data is not None:
+        parser.error("--data cannot be used with --text-shards")
     if args.resume and args.overwrite:
         parser.error("--resume cannot be used with --overwrite")
 
@@ -350,26 +355,36 @@ def main(argv: list[str] | None = None) -> None:
     elif output.exists() and (not output.is_dir() or (any(output.iterdir()) and not args.overwrite)):
         raise FileExistsError(f"Output path is not an empty directory: {output}")
     output.mkdir(parents=True, exist_ok=True)
-    if args.standin:
-        standin_root = output / "standin"
-        if args.resume or (args.overwrite and standin_root.exists()):
-            data_dir, collection_dir = standin_root / "data", standin_root / "collection"
-        else:
-            data_dir, collection_dir = write_standin(
-                standin_root, n_groups=args.standin_groups, d=args.standin_d, seed=args.standin_seed,
-            )
+    if args.text_shards is not None:
+        train_h, val_h, text_prov = load_text_shards(
+            args.text_shards, args.layer, val_every=args.text_val_every,
+            max_train_tokens=args.max_train_tokens, seed=args.seed,
+        )
+        train_provenance = val_provenance = text_prov
+        dataset_id = text_prov["dataset_id"]
+        collection_id = dataset_config = None
     else:
-        data_dir, collection_dir = args.data, args.collection
+        if args.standin:
+            standin_root = output / "standin"
+            if args.resume or (args.overwrite and standin_root.exists()):
+                data_dir, collection_dir = standin_root / "data", standin_root / "collection"
+            else:
+                data_dir, collection_dir = write_standin(
+                    standin_root, n_groups=args.standin_groups, d=args.standin_d, seed=args.standin_seed,
+                )
+        else:
+            data_dir, collection_dir = args.data, args.collection
 
-    manifest = load_manifest(data_dir)
-    collection_id = check_collection_matches(collection_dir, manifest)
-    train_h, train_provenance = collect_tokens(
-        collection_dir, manifest, args.layer, args.train_splits,
-        variants=args.variants, max_tokens=args.max_train_tokens, seed=args.seed,
-    )
-    val_h, val_provenance = collect_tokens(
-        collection_dir, manifest, args.layer, args.val_splits, variants=args.variants, seed=args.seed,
-    )
+        manifest = load_manifest(data_dir)
+        dataset_id, dataset_config = manifest["dataset_id"], manifest["config"]
+        collection_id = check_collection_matches(collection_dir, manifest)
+        train_h, train_provenance = collect_tokens(
+            collection_dir, manifest, args.layer, args.train_splits,
+            variants=args.variants, max_tokens=args.max_train_tokens, seed=args.seed,
+        )
+        val_h, val_provenance = collect_tokens(
+            collection_dir, manifest, args.layer, args.val_splits, variants=args.variants, seed=args.seed,
+        )
     extra_sources = []
     if args.extra_train_tokens:
         batches = [train_h]
@@ -396,8 +411,13 @@ def main(argv: list[str] | None = None) -> None:
         return
     git_commit = _git_output("rev-parse", "HEAD")
     git_status = _git_output("status", "--porcelain")
+    config_args = vars(args).copy()
+    if args.text_shards is None:
+        del config_args["text_shards"], config_args["text_val_every"]
+    else:
+        config_args["text_shards"] = str(args.text_shards)
     config = {
-        **vars(args),
+        **config_args,
         "collection": str(args.collection) if args.collection is not None else None,
         "data": str(args.data) if args.data is not None else None,
         "output": str(output),
@@ -406,9 +426,9 @@ def main(argv: list[str] | None = None) -> None:
         "command": " ".join(sys.argv),
         "train_provenance": train_provenance,
         "val_provenance": val_provenance,
-        "dataset_id": manifest["dataset_id"],
+        "dataset_id": dataset_id,
         "collection_dataset_id": collection_id,
-        "dataset_config": manifest["config"],
+        "dataset_config": dataset_config,
         "scale": metrics["scale"],
         "git_commit": git_commit,
         "git_dirty": bool(git_status) if git_status is not None else None,

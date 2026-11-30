@@ -43,8 +43,8 @@ def _position_query(objects, template, side):
 
 
 def generate_pairs(output, dev_groups=60, test_groups=60, seed=20261130, size=448) -> dict:
-    if dev_groups < 1 or test_groups < 1:
-        raise ValueError("dev_groups and test_groups must be at least 1.")
+    if dev_groups < 1 or test_groups < 0:
+        raise ValueError("dev_groups must be at least 1 and test_groups at least 0.")
     if size % 28 or size < 56:
         raise ValueError("size must be a multiple of 28 and at least 56.")
     output = Path(output)

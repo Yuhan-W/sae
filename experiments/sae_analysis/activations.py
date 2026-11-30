@@ -103,6 +103,45 @@ def collect_tokens(
     }
 
 
+def load_text_shards(
+    shards_dir, layer, *, val_every=10, max_train_tokens=None, seed=0,
+) -> tuple[np.ndarray, np.ndarray, dict]:
+    """Load completed text shards and split their residuals by group index."""
+    if val_every < 2:
+        raise ValueError("val_every must be at least 2")
+    shards_dir = Path(shards_dir)
+    run = json.loads((shards_dir / "run.json").read_text(encoding="utf-8"))
+    run_id = run["run_id"]
+    batches, groups = [], []
+    for shard in sorted((shards_dir / "shards").glob("s*/")):
+        marker = shard / "complete.json"
+        if not marker.is_file() or json.loads(marker.read_text(encoding="utf-8"))["run_id"] != run_id:
+            continue
+        path = shard / f"layer_{layer}.npz"
+        if not path.is_file():
+            raise ValueError(f"Completed shard is missing layer {layer}: {path}")
+        with np.load(path, allow_pickle=False) as data:
+            batches.append(data["h"].astype(np.float32, copy=False))
+            groups.append(data["group_index"])
+
+    if not any(len(batch) for batch in batches):
+        raise ValueError(f"No rows loaded for layer {layer} from {shards_dir}")
+    h = np.concatenate(batches)
+    validation = np.concatenate(groups) % val_every == 0
+    train_h, val_h = h[~validation], h[validation]
+    if max_train_tokens is not None and max_train_tokens < len(train_h):
+        indices = np.random.default_rng(seed).choice(len(train_h), size=max_train_tokens, replace=False)
+        train_h = train_h[np.sort(indices)]
+    if not len(train_h) or not len(val_h):
+        raise ValueError("Training and validation splits must both contain rows")
+    return train_h, val_h, {
+        "source": "text_shards", "shards_dir": str(shards_dir), "run_id": run_id,
+        "dataset_id": run["spec"]["config"]["dataset_id"], "layer": layer,
+        "n_shards": len(batches), "val_every": val_every, "n_train": len(train_h),
+        "n_val": len(val_h), "d": h.shape[1], "max_train_tokens": max_train_tokens, "seed": seed,
+    }
+
+
 def _scene_objects(shapes: np.ndarray, colors: np.ndarray, edited_side: int) -> dict:
     """Construct the six visual-binding variants for two objects."""
     base = [{"shape": shape, "color": color} for shape, color in zip(shapes, colors)]
