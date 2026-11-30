@@ -1,0 +1,5 @@
+# Results notes
+
+Each file in this folder is a dated summary of one analysis run. It lists the source paths of the data it summarizes and ends with a verdict on the hypothesis it tested.
+
+- [2026-11-30: Test-split geometry bootstrap CIs](2026-11-30-test-geometry-ci.md)
