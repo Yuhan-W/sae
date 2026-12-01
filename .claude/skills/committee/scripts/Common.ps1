@@ -57,6 +57,42 @@ function Assert-CodexReady {
     }
 }
 
+# Optional third reviewer: Gemini CLI (npm install -g @google/gemini-cli, then run `gemini`
+# once to sign in, or set GEMINI_API_KEY). Returns $null when it is not installed.
+function Get-GeminiExecutable {
+    foreach ($name in 'gemini.cmd', 'gemini') {
+        $c = Get-Command $name -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
+        if ($c) { return $c.Source }
+    }
+    return $null
+}
+
+# Gemini has no "login status" command; treat it as ready when an API key is set or the
+# Google sign-in left cached OAuth credentials in ~/.gemini.
+function Test-GeminiReady {
+    if (-not (Get-GeminiExecutable)) { return $false }
+    if ($env:GEMINI_API_KEY -or $env:GOOGLE_API_KEY -or $env:GOOGLE_GENAI_USE_VERTEXAI) { return $true }
+    $gDir = Join-Path $(if ($env:GEMINI_CLI_HOME) { $env:GEMINI_CLI_HOME } else { $env:USERPROFILE }) '.gemini'
+    $auth = $null
+    try { $auth = ((Read-Utf8File (Join-Path $gDir 'settings.json')) | ConvertFrom-Json).security.auth.selectedType } catch { }
+    # A key stored through /auth in the CLI.
+    if ($auth -eq 'gemini-api-key') { return $true }
+    # Personal Google sign-in ("oauth-personal") is rejected by Google as of 2026-11-30
+    # ("no longer supported for Gemini Code Assist for individuals"), so it does not count.
+    if ($auth -eq 'oauth-personal') { return $false }
+    return (Test-Path -LiteralPath (Join-Path $gDir 'oauth_creds.json'))
+}
+
+# Gemini model per difficulty tier. $null = the CLI's default model routing.
+# List available IDs with: gemini --list-models
+$script:GeminiTiers = @{ simple = $null; standard = $null; complex = $null }
+
+# Reviewers that must vote for a task (older tasks without the field: codex + claude).
+function Get-TaskReviewers($Status) {
+    if ($Status.reviewers) { return @($Status.reviewers) }
+    return @('codex', 'claude')
+}
+
 function Get-CodexHome {
     if ($env:CODEX_HOME) { return $env:CODEX_HOME }
     return (Join-Path $env:USERPROFILE '.codex')

@@ -1,8 +1,9 @@
 <#
 .SYNOPSIS
-Combine review_codex.json and review_claude.json into the committee verdict.
+Combine review_<reviewer>.json files (status.json "reviewers": codex, claude, optionally
+gemini) into the committee verdict.
 
-Accepted only if BOTH reviewers approve and neither lists a blocking issue.
+Accepted only if EVERY reviewer approves and neither lists a blocking issue.
 Writes round-<N>/verdict.md and, when rejected, round-<N>/feedback.md for the
 next implementation round. Updates status.json.
 Exit code: 0 = accepted, 1 = changes requested, 2 = rejected at max rounds.
@@ -29,7 +30,7 @@ function Read-Review([string]$Name) {
     return [pscustomobject]@{ Name = $Name; Review = $r; Blocking = $blocking; Effective = $effective }
 }
 
-$reviews = @((Read-Review 'codex'), (Read-Review 'claude'))
+$reviews = @(Get-TaskReviewers $status | ForEach-Object { Read-Review $_ })
 $accepted = (@($reviews | Where-Object { $_.Effective -ne 'approve' })).Count -eq 0
 
 $lines = @("# Committee verdict: round $Round", '')
@@ -59,7 +60,7 @@ foreach ($r in $reviews) {
 Write-Utf8File (Join-Path $roundDir 'verdict.md') ($lines -join "`n")
 
 if (-not $accepted) {
-    $fb = @("Committee feedback for round $Round (both reviewers must approve).", '')
+    $fb = @("Committee feedback for round $Round (every reviewer must approve).", '')
     foreach ($r in $reviews) {
         $fb += "## From $($r.Name) (vote: $($r.Effective))"
         $fb += $r.Review.summary
@@ -72,8 +73,7 @@ if (-not $accepted) {
 
 foreach ($e in $status.rounds) {
     if ($e.round -eq $Round) {
-        $e.codex = $reviews[0].Effective
-        $e.claude = $reviews[1].Effective
+        foreach ($r in $reviews) { $e | Add-Member -Force -NotePropertyName $r.Name -NotePropertyValue $r.Effective }
         $e.verdict = $decision
     }
 }

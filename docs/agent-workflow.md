@@ -74,6 +74,16 @@ Requirements:
 
   Undo with `icacls "<same folder>" /remove CodexSandboxUsers /T /C /Q`.
 
+Optional third reviewer (Gemini CLI):
+
+- `npm install -g @google/gemini-cli`, then authenticate with a Gemini API key from Google AI
+  Studio: run `gemini`, type `/auth`, choose "Use Gemini API Key", or set `GEMINI_API_KEY`.
+  As of 2026-11-30 the personal "Login with Google" option fails in headless runs with
+  "This client is no longer supported for Gemini Code Assist for individuals".
+- When it is signed in, `New-CommitteeTask.ps1` adds `gemini` to the task's reviewers and
+  `Invoke-GeminiReview.ps1` runs a read-only (`--approval-mode plan`) headless review. Without
+  it, or with `-NoGemini`, the committee is Codex + Claude as before.
+
 If the Codex CLI is missing or not logged in, `New-CommitteeTask.ps1` stops with a message
 pointing to this section before anything is created.
 

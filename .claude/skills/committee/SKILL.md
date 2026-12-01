@@ -1,6 +1,6 @@
 ---
 name: committee
-description: Plan -> Codex implements -> two-member committee review (Claude + an independent read-only Codex session); work is accepted only when both approve, otherwise it loops back with feedback (max 3 rounds). Working files stay local in .agent_work/; agent_log/<author>/LOG.md records only cases where the user disagreed with the AI. Use when the user asks to "use the committee", "have Codex implement", or wants a code change done through this plan/implement/review workflow.
+description: Plan -> Codex implements -> committee review (Claude + an independent read-only Codex session, plus a read-only Gemini CLI session when available); work is accepted only when all reviewers approve, otherwise it loops back with feedback (max 3 rounds). Working files stay local in .agent_work/; agent_log/<author>/LOG.md records only cases where the user disagreed with the AI. Use when the user asks to "use the committee", "have Codex implement", or wants a code change done through this plan/implement/review workflow.
 ---
 
 # Committee workflow
@@ -15,8 +15,12 @@ Roles:
 - **Codex implementer**: `codex exec -s workspace-write`, fresh session each round.
 - **Codex reviewer**: `codex exec -s read-only --ephemeral --output-schema`, a fresh session
   that never sees the implementer's conversation.
+- **Gemini reviewer (optional)**: `gemini -p --approval-mode plan -o json`, a fresh read-only
+  headless session. Included automatically when the Gemini CLI is installed and signed in
+  (`status.json` field `reviewers`); pass `-NoGemini` to `New-CommitteeTask.ps1` to skip it.
 
-Acceptance rule: both reviewers vote `approve` with zero `blocking` issues. Anything else
+Acceptance rule: every reviewer in `status.json` `reviewers` votes `approve` with zero
+`blocking` issues. Anything else
 sends combined feedback back to the implementer. After round 3, stop and ask the user.
 
 All scripts live in `.claude/skills/committee/scripts/` and run in Windows PowerShell 5.1:
@@ -72,7 +76,15 @@ redact token-like strings, but do not paste secrets into plans or reviews.
    `round-N/review_codex.json`. The plan and diff are embedded in its prompt so it does not
    spend turns re-reading them. Use `-Focus` to point it at the code that matters most.
 
-5. **Claude review** (you, independently; do not read `review_codex.json` before writing yours).
+4b. **Gemini review** (only if `reviewers` in `status.json` includes `gemini`)
+   `Invoke-GeminiReview.ps1 -TaskDir <task> -Round <N> [-Focus "..."] [-Model <id>]` writes
+   `round-N/review_gemini.json` (same schema; the CLI has no schema flag, so the script parses
+   and validates the JSON reply). Run it after the Codex review, not in parallel. Default model
+   is the CLI's own routing (`$script:GeminiTiers` in `Common.ps1`; list IDs with
+   `gemini --list-models`). Gemini usage counts against the user's Google account quota.
+
+5. **Claude review** (you, independently; do not read `review_codex.json` or
+   `review_gemini.json` before writing yours).
    Read `plan.md` and `diff_cumulative.patch`, open the changed files, and run every
    verification command yourself. Also try at least one input or environment the tests do not
    cover (the dry run's real bug was a Windows encoding crash both the tests and the Codex
