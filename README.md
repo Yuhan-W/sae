@@ -1,51 +1,19 @@
-# How Do Sparse Autoencoders Represent Visual Change?
+# How Do Multimodal Language Models Represent Visual Change?
 
-Research on how sparse autoencoders (SAEs) organize visual variation and what their responses reveal about vision-model representations.
+We study how visual changes affect the internal representations of multimodal language models (MLLMs) and how those representations support model behavior. We use controlled image edits, activation geometry, and causal interventions to test which responses transfer across scenes and which depend on the object, location, or question. Sparse autoencoders (SAEs) are one method for testing whether a small set of learned features preserves these effects.
 
-We study relationships between changes in images, model activations, and SAE codes. The aim is to understand what sparse representations preserve, clarify, or distort, and to use that evidence to improve interpretation, evaluation, or learning. Individual features, feature families, and higher-dimensional structures are all possible units of analysis.
+## Current research: visual binding
 
-Synthetic data and natural images provide complementary settings. The choice of changes, models, datasets, and methods will evolve with the findings.
+Our first MLLM pilot uses controlled edits to test how Qwen2-VL-7B-Instruct represents color and object location. Across 20 scene groups, the analyses track changes in visual and text activations and in the model's answer scores. Recoloring directions estimated from other scenes partially reproduced the answer-score shifts from real image edits. Writing a direction into one object's image tokens had a larger effect on questions about that object than on questions about the other object. These findings are exploratory results from one model checkpoint and dataset seed. [Pilot overview and results](experiments/visual_binding/README.md) · [Verification record](experiments/visual_binding/VERIFICATION.md)
 
-## Current work
+## Method: sparse autoencoder analysis
 
-The first milestone is [#1: Reproduce core results from Toy Models of Superposition](https://github.com/Yuhan-W/sae/issues/1). This establishes a controlled baseline for understanding superposition and checking the experimental workflow. Evaluating SAE recovery on those representations is a subsequent step.
+The TopK SAE pipeline trains on image-token activations and compares paired-edit geometry in the original activations, sparse codes, and reconstructions. Synthetic-data runs and local tests have verified the pipeline. Evaluating how much of the observed Qwen2-VL response an SAE preserves remains a research question. [Training and evaluation instructions](experiments/sae_analysis/README.md)
 
-The [new reproduction](experiments/superposition/README.md) now includes 940 primary models, a 60-model continuation audit, ten supplementary initialization runs, and an [interactive report](reports/superposition/). The basic sparsity result is supported; the phase-diagram reproduction is partial, with documented initialization sensitivity. See the [reference comparison](experiments/superposition/COMPARISON.md) and [verification record](experiments/superposition/VERIFICATION.md). The archived grayscale study remains a separate experiment.
+## Controlled baseline: toy models of superposition
 
-## Research questions
+We reproduced the main sparsity result from *Toy Models of Superposition*. The phase-diagram reproduction was partial and sensitive to initialization. This experiment provides a controlled baseline for studying how features share representational dimensions. [Reproduction and interactive report instructions](experiments/superposition/README.md) · [Reference comparison](experiments/superposition/COMPARISON.md) · [Milestone #1](https://github.com/Yuhan-W/sae/issues/1)
 
-- How is visual change expressed through individual features and coordinated feature activity?
-- Which relationships in the underlying activations are preserved, clarified, or distorted by sparse encoding?
-- How can these observations improve the evaluation, interpretation, or use of SAEs?
+## Research notes and working practices
 
-These questions define the project direction; individual issues specify the experiments needed to make progress.
-
-## Materials
-
-| Location | Contents |
-| --- | --- |
-| [docs/literature/](docs/literature/README.md) | Dated literature reviews, coverage notes, and limitations |
-| [archive/grayscale-sae/](archive/grayscale-sae/README.md) | Earlier grayscale experiment: code, data, checkpoints, figures, and reports |
-| [Grayscale study PDF](archive/grayscale-sae/en_report.pdf) | *Dictionary Width and Single-Coordinate Editing in TopK Sparse Autoencoders* |
-| [archive/proposal-2026-10-01/](archive/proposal-2026-10-01/README.md) | Historical proposal draft and its PDF |
-| [archive/](archive/README.md) | Provenance and migration notes |
-
-The literature notes and proposal capture earlier stages of the discussion. Their specific candidate directions do not constrain the current project. Literature coverage does not establish novelty or independent replication.
-
-## Working practices
-
-Project conventions are recorded in [AGENTS.md](AGENTS.md).
-
-- Write all project files in English, including documentation, comments, figure labels, and generated reports.
-- Keep experimental configurations, seeds, model versions, and data provenance with results.
-- Compare SAE codes with the original activations and decoded reconstructions.
-- Distinguish implementation checks, analytical consequences, empirical findings, and hypotheses.
-- Record discrepancies and negative results alongside successful runs.
-- Use issues to track questions and experiments; link implementations and evidence back to the relevant issue.
-- Document substantive AI assistance and how its outputs were checked.
-
-The new baseline has [installation, training and report instructions](experiments/superposition/README.md). The archived experiment has separate [environment and reproduction instructions](archive/grayscale-sae/README.md); its experiments have not been rerun as part of this reproduction.
-
-## Reference baseline
-
-[Elhage et al., *Toy Models of Superposition* (2022)](https://transformer-circuits.pub/2022/toy_model/index.html).
+The dated literature notes document prior work and the scope of each review. Use issues to track research questions and experiments, and link them to the implementation and supporting evidence. Preserve configurations, seeds, and data provenance, and document substantive AI assistance and how it was checked. [Literature notes](docs/literature/README.md) · [Project conventions](AGENTS.md)

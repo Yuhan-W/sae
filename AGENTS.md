@@ -9,7 +9,7 @@
 
 ## Research scope and evidence
 
-- The project studies SAE responses to visual change broadly. Do not restrict its scope to group actions, continuous changes, particular dimensions, datasets, or intervention tasks unless explicitly decided.
+- The project studies how multimodal language models represent visual change and how their representations support model behavior. Activation geometry, causal interventions, and sparse autoencoders are complementary methods for studying these responses. Do not restrict its scope to group actions, continuous changes, particular dimensions, datasets, or intervention tasks unless explicitly decided.
 - Treat historical proposals and literature questions as evolving research notes, not binding experimental plans.
 - Distinguish analytical identities, implementation checks, empirical findings, and hypotheses. Do not claim novelty from an incomplete literature search.
 - Preserve configurations, seeds, data provenance, and limitations. Do not present archived validation as a new replication.
