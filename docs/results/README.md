@@ -4,3 +4,4 @@ Each file in this folder is a dated summary of one analysis run. It lists the so
 
 - [2026-11-30: Test-split geometry bootstrap CIs](2026-11-30-test-geometry-ci.md)
 - [2026-11-30: Q1 selection interchange: layer profile and sparse decompositions](2026-11-30-q1-selection-interchange.md)
+- [2026-11-30: Q1 follow-up: better text SAEs and the final-token side direction](2026-11-30-q1-sae-v2-and-direction.md)
