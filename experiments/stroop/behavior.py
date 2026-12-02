@@ -14,6 +14,19 @@ from experiments.visual_binding.common import (
     atomic_json, complete_shard, digest, file_hash, finish_shard, initialize_run, read_json,
 )
 
+CASE_FORMS = ("lower", "capitalized")
+
+
+def surface_forms(candidate) -> list[str]:
+    return [candidate, candidate.capitalize()]
+
+
+def merge_surface_scores(candidates, surfaces, surface_log_probs):
+    scores = dict(zip(surfaces, map(float, surface_log_probs)))
+    merged = {candidate: float(np.logaddexp(scores[candidate], scores[candidate.capitalize()]))
+              for candidate in candidates}
+    return scores, merged
+
 
 def plan_rows(group, config, templates=(0, 1)) -> list[dict]:
     metadata = {key: group[key] for key in ("group_id", "split", "word", "word_type", "text", "font")}
@@ -45,6 +58,7 @@ def score_dataset(data, output, backend, model_spec, splits=DEFAULT_SPLITS,
     source = {p.name: file_hash(p) for p in sorted(Path(__file__).parent.glob("*.py"))}
     config = {"dataset_id": manifest["dataset_id"], "splits": splits, "templates": templates,
               "model": model_spec, "scoring": "sum_answer_tokens_no_eos",
+              "case_forms": list(CASE_FORMS),
               "stroop_source_sha256": digest(source)}
     run_id = initialize_run(output, config)
 
@@ -67,10 +81,15 @@ def score_dataset(data, output, backend, model_spec, splits=DEFAULT_SPLITS,
                 for row in prompts:
                     candidates = row["candidates"]
                     inputs = backend.prepare(image, [row["prompt"]])
-                    scored = backend.score(inputs, candidates)
-                    prediction = scored["prediction"]
-                    rows.append({**row, "log_probs": dict(zip(candidates, map(float, scored["log_probs"]))),
-                                 "n_tokens": {c: len(ids) for c, ids in zip(candidates, scored["token_ids"])},
+                    surfaces = [form for candidate in candidates for form in surface_forms(candidate)]
+                    scored = backend.score(inputs, surfaces)
+                    surface_log_probs, log_probs = merge_surface_scores(
+                        candidates, surfaces, scored["log_probs"])
+                    candidate_mass = float(np.exp(np.logaddexp.reduce(list(surface_log_probs.values()))))
+                    prediction = max(candidates, key=log_probs.get)
+                    rows.append({**row, "log_probs": log_probs, "surface_log_probs": surface_log_probs,
+                                 "candidate_mass": candidate_mass,
+                                 "n_tokens": {form: len(ids) for form, ids in zip(surfaces, scored["token_ids"])},
                                  "prediction": prediction, "correct": prediction == row["answer"]})
         atomic_json(folder / "rows.json", rows)
         finish_shard(folder, run_id, ["rows.json"])
@@ -102,6 +121,15 @@ def _answer_logp(row):
     return float(row["log_probs"][row["answer"]])
 
 
+def _normalized_logp(row, candidate):
+    values = list(row["log_probs"].values())
+    return float(row["log_probs"][candidate] - np.logaddexp.reduce(values))
+
+
+def _normalized_answer_logp(row):
+    return _normalized_logp(row, row["answer"])
+
+
 def _accuracy(rows):
     return sum(bool(row["correct"]) for row in rows) / len(rows)
 
@@ -127,13 +155,13 @@ def _matched_interference(color_groups, neutral_groups):
     return estimate, missing
 
 
-def _interference(color_rows, neutral_rows, n_boot, seed):
+def _interference(color_rows, neutral_rows, n_boot, seed, logp_fn=_answer_logp):
     groups = []
     for rows in (color_rows, neutral_rows):
         by_group = defaultdict(list)
         for row in rows:
             cell = (row["font"], row["ink"], row["template"])
-            by_group[row["group_id"]].append((cell, _answer_logp(row)))
+            by_group[row["group_id"]].append((cell, logp_fn(row)))
         groups.append(list(by_group.values()))
     color, neutral = groups
     estimate, missing = _matched_interference(color, neutral)
@@ -151,10 +179,10 @@ def _interference(color_rows, neutral_rows, n_boot, seed):
             "method": "Independent color and neutral group percentile bootstrap with rematched references"}
 
 
-def _reverse_effect(rows, n_boot, seed):
+def _reverse_effect(rows, n_boot, seed, logp_fn=_answer_logp):
     by_group = defaultdict(lambda: defaultdict(lambda: defaultdict(list)))
     for row in rows:
-        by_group[row["group_id"]][row["template"]][row["condition"]].append(_answer_logp(row))
+        by_group[row["group_id"]][row["template"]][row["condition"]].append(logp_fn(row))
     group_values = []
     for templates in by_group.values():
         differences = []
@@ -184,10 +212,14 @@ def summarize(rows, n_boot=1000, seed=20261202) -> dict:
     accuracy = {"/".join(key): {"n_rows": len(bucket),
                                "n_groups": len({row["group_id"] for row in bucket}),
                                "accuracy": _accuracy(bucket),
-                               "mean_logp_correct": sum(map(_answer_logp, bucket)) / len(bucket)}
+                               "mean_logp_correct": sum(map(_answer_logp, bucket)) / len(bucket),
+                               "mean_p_correct_normalized": sum(np.exp(_normalized_answer_logp(row))
+                                                                 for row in bucket) / len(bucket),
+                               "mean_candidate_mass": (sum(row["candidate_mass"] for row in bucket) / len(bucket)
+                                                       if all("candidate_mass" in row for row in bucket) else None)}
                 for key, bucket in by_condition.items()}
     per_ink = {"/".join(key): _accuracy(bucket) for key, bucket in by_ink.items()}
-    stroop_errors, interference, reverse_effect = {}, {}, {}
+    stroop_errors, interference, interference_raw, reverse_effect, reverse_effect_raw = {}, {}, {}, {}, {}
     splits = {split for split, _, _ in by_condition}
     for split in sorted(splits):
         conflict = by_condition.get((split, "ink", "incongruent"), [])
@@ -198,11 +230,21 @@ def summarize(rows, n_boot=1000, seed=20261202) -> dict:
             stroop_errors[split] = {"n_rows": len(conflict), "n_errors": len(errors), "n_name_word": named_word,
                                     "fraction_errors_name_word": named_word / len(errors) if errors else None,
                                     "mean_conflict_margin": sum(margins) / len(margins)}
-        interference[split] = _interference(
-            conflict, by_condition.get((split, "ink", "neutral"), []), n_boot, seed)
+        neutral = by_condition.get((split, "ink", "neutral"), [])
+        effect = _interference(conflict, neutral, n_boot, seed, _normalized_answer_logp)
+        effect["method"] += " using candidate-normalized canonical log-probabilities"
+        interference[split] = effect
+        raw = _interference(conflict, neutral, n_boot, seed, _answer_logp)
+        raw["method"] += " using raw canonical log-probabilities"
+        interference_raw[split] = raw
         word_rows = (by_condition.get((split, "word", "incongruent"), [])
                      + by_condition.get((split, "word", "congruent"), []))
-        reverse_effect[split] = _reverse_effect(word_rows, n_boot, seed)
+        effect = _reverse_effect(word_rows, n_boot, seed, _normalized_answer_logp)
+        effect["method"] += " using candidate-normalized canonical log-probabilities"
+        reverse_effect[split] = effect
+        raw = _reverse_effect(word_rows, n_boot, seed, _answer_logp)
+        raw["method"] += " using raw canonical log-probabilities"
+        reverse_effect_raw[split] = raw
 
     gate = None
     if "test_iid" in splits:
@@ -211,7 +253,8 @@ def summarize(rows, n_boot=1000, seed=20261202) -> dict:
         gate = {"single_cue_color": color, "single_cue_reading": reading,
                 "passed": all(value is not None and value >= 0.90 for value in (color, reading))}
     return {"accuracy": accuracy, "per_ink": per_ink, "stroop_errors": stroop_errors,
-            "interference": interference, "reverse_effect": reverse_effect, "gate": gate,
+            "interference": interference, "interference_raw": interference_raw,
+            "reverse_effect": reverse_effect, "reverse_effect_raw": reverse_effect_raw, "gate": gate,
             "n_boot": n_boot, "seed": seed, "n_rows": len(rows)}
 
 
@@ -233,7 +276,8 @@ def _summarize(args):
     atomic_json(args.output or Path(args.scores) / "summary.json", result)
     print(f"Gate: {result['gate']}")
     for split, effect in result["interference"].items():
-        print(f"{split} interference: {effect['estimate']} (95% CI {effect['ci95']})")
+        print(f"{split} interference: {effect['estimate']} (95% CI {effect['ci95']}); raw: "
+              f"{result['interference_raw'][split]['estimate']} (95% CI {result['interference_raw'][split]['ci95']})")
 
 
 def main():

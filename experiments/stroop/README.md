@@ -32,18 +32,18 @@ python -m experiments.stroop.behavior score --data data/stroop/seed20261202 --ou
 python -m experiments.stroop.behavior summarize --scores runs/q2_stroop/behavior
 ```
 
-Scoring defaults to `--splits dev,test_iid,test_font`, `--templates 0,1`, and CUDA with bfloat16. Each prompt scores the full answer candidates by summed token log-probability. Use `--max-groups N` to limit the number of newly scored groups. A rerun with the same configuration skips completed shards. Use a new output directory for a different configuration.
+Scoring defaults to `--splits dev,test_iid,test_font`, `--templates 0,1`, and CUDA with bfloat16. Each prompt scores candidates in lowercase and capitalized form by summed token log-probability, then merges each pair with log-sum-exp. In the first full run, lowercase candidates received only 3–13% of next-token probability because the model often answered with a capitalized word; merging forms reduces this casing effect. `candidate_mass` records total probability assigned to all candidate forms, and normalized measures divide merged candidate probability by total mass over canonical candidates. Use `--max-groups N` to limit the number of newly scored groups. A rerun with the same configuration skips completed shards. Use a new output directory for a different configuration.
 
 - `run.json` records the dataset ID, scoring configuration, model and processor provenance, and source hashes.
-- `groups/<group_id>/rows.json` contains prompt metadata, answers, candidate log-probabilities and token counts, predictions, and correctness. The shard's `complete.json` verifies its contents.
+- `groups/<group_id>/rows.json` contains prompt metadata, answers, merged canonical candidate log-probabilities, per-surface log-probabilities and token counts, `candidate_mass`, predictions, and correctness. The shard's `complete.json` verifies its contents.
 - `summary.json` defaults to the score directory. Use `--output` to change the path. The summary uses completed shards and records the row count, bootstrap sample count (`--n-boot`, default 1000), and bootstrap seed (`--seed`, default 20261202).
 
 The summary reports the following fields.
 
-- `accuracy` gives row and group counts, accuracy, and mean correct-answer log-probability by split, question, and condition. `per_ink` breaks ink-question accuracy down by split, condition, and ink color.
+- `accuracy` gives row and group counts, accuracy, mean correct-answer raw log-probability, mean normalized correct-answer probability, and mean candidate mass by split, question, and condition. `per_ink` breaks ink-question accuracy down by split, condition, and ink color.
 - `stroop_errors` reports errors on incongruent ink prompts, how many and what fraction of errors name the printed word, and the mean printed-word minus correct-ink log-probability.
-- `interference` compares correct-ink log-probability on incongruent stimuli against neutral stimuli matched by split, font, ink, and template. It reports the estimate, 95% group bootstrap interval, group counts, and rows without a reference.
-- `reverse_effect` reports the within-group incongruent minus congruent difference in correct-word log-probability, with a 95% group bootstrap interval.
+- `interference` compares candidate-normalized correct-ink log-probability on incongruent stimuli against neutral stimuli matched by split, font, ink, and template. It reports the estimate, 95% group bootstrap interval, group counts, and rows without a reference. The separate top-level `interference_raw` field retains the same estimate using raw canonical log-probabilities.
+- `reverse_effect` reports the within-group incongruent minus congruent difference in candidate-normalized correct-word log-probability, with a 95% group bootstrap interval. The separate top-level `reverse_effect_raw` field retains the raw estimate.
 - `gate` reports letter-string ink accuracy and black-ink word accuracy in `test_iid`. Both must reach 90% to pass. Undefined values are stored as `null`.
 
 On NYU Burst, submit from the repository root. The job generates the default dataset if its manifest is missing, scores it, and writes the summary.
