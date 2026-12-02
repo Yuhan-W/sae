@@ -74,3 +74,32 @@ Geometry reads completed shards and requires neutral and letters groups from `de
 `geometry_summary.json` reports completed group counts by split and pair type in `group_counts`. Each color-word group contributes once to each of the three conflict pair types. `dev_group_counts` gives the dev counts by word type (color, neutral, and letters). The summary reports test group-level cosine and relative error against the dev neutral predictions at every site and layer. The differences use `test_iid` neutral as the reference and bootstrap the two sets of groups independently. Site `a` is the preregistered encoding site. Its spectrum block reports the mean-change energy fraction and the leading centered energy fractions across observed ordered pairs. The summary also records agreement between the two dev estimates and the maximum site `a` prompt difference across completed shards. Bootstrap defaults are `--n-boot 1000` and `--seed 20261202`.
 
 On NYU Burst, run `sbatch experiments/stroop/capture.sbatch` from the repository root. The job generates the default dataset if needed, captures activations, and runs geometry. Set `DATA`, `OUT`, or `GEO` to override the paths. For a capture-only smoke run, submit with `MAX_GROUPS=4 sbatch experiments/stroop/capture.sbatch`. Submit again without `MAX_GROUPS` to resume capture and run geometry.
+
+## Phase 1: transfer
+
+The transfer test measures how much an ink-change direction shifts the model's ink margin compared with a real recolor of the same text. It tests writes at the visual tokens (site `a`), the ink task-word token (site `b`), and the final prompt token (site `c`). Run capture and geometry first on the same dataset. Both modes require `--acts` (the sbatch passes `ACTS`). Transfer checks that the acts run ID matches the directions and that the model ID, revision, dtype, and processor match the capture run, before any forward pass.
+
+On NYU Burst, submit the dev sweep from the repository root.
+
+```sh
+MODE=sweep sbatch experiments/stroop/transfer.sbatch
+```
+
+The sweep samples 12 neutral and 12 color-word dev groups. Each neutral group's direction leaves out its own activation change. It measures the ink question with baseline, self, and aligned conditions, plus exchanged-location writes at site `a`. All sites default to layers `0,3,6,9,12,15,18,21,24,27`. Use `layer_ranking` in the sweep summary to inspect the pooled neutral transfer ratios and control intervals, then choose up to three layers per site. The layer numbers below are examples.
+
+```sh
+MODE=test LAYERS_A=3,6 LAYERS_B=9 LAYERS_C=12,15 sbatch experiments/stroop/transfer.sbatch
+```
+
+The test run covers `test_iid` and `test_font`. It adds cached, oracle, reversed, and five norm-matched random writes to the ink question. The word question is scored at sites `a` and `c` for neutral and color-word groups. It omits random draws to save compute. The word margin subtracts the log-probability of the ink recorded in `word_competitor` from that of the printed word, using the target ink unless it matches the printed word, in which case it uses the source ink. Self writes must reproduce the in-batch baseline margin exactly. Cached writes report the absolute shift as a numerical floor. A neutral or letter-string pair is flagged for exclusion under a template if either clean image predicts the wrong ink. The same flag applies to the corresponding word-question rows.
+
+The Slurm job runs `python -m experiments.stroop.transfer run` and then writes `summary.json` with the `summarize` subcommand. Set `DATA`, `GEO`, `ACTS`, or `OUT` to override paths. The default output is `runs/q2_stroop/transfer_${MODE}`. Use `MAX_GROUPS=N` to limit newly processed groups. A compatible rerun skips completed shards. The run command's `--pair-seed` controls pair selection, sweep group selection, and random directions. Its `--seed` controls the model seed.
+
+- `run.json` records the selected groups, layers, seeds, model, data and activation provenance, and SHA-256 hashes for both direction files. Sweep runs also record the activation run ID used for leave-one-out directions. A change to either direction file requires a new output directory. Each completed `groups/<group_id>/rows.json` stores the clean margins, the natural shift, each write's shift against its batched baseline, identity diagnostics, direction norm, and exclusion flag.
+- `summary.json` counts excluded rows and summarizes the retained rows by split, question, template (including pooled), site, layer, and pair type. It averages rows within each group and reports medians and 95% group bootstrap intervals. It also reports aligned and oracle ratios to the natural median, the neutral ink transfer decision on test, and the conflict-minus-neutral natural and aligned contrasts. Undefined ratios are stored as `null`.
+
+To resummarize completed shards, pass the run directory. The default is 1000 bootstrap draws with seed `20261202`, adjustable via `--n-boot` and `--seed`.
+
+```sh
+python -m experiments.stroop.transfer summarize --runs runs/q2_stroop/transfer_test
+```
