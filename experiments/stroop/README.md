@@ -53,3 +53,24 @@ sbatch experiments/stroop/behavior.sbatch
 ```
 
 For a smoke run, submit with `MAX_GROUPS=4 sbatch experiments/stroop/behavior.sbatch`. The smoke summary covers the completed groups available at that point. Submit again without `MAX_GROUPS` to finish the same scoring run.
+
+## Phase 1: capture and geometry
+
+From the repository root, capture residual-stream states with Qwen2-VL-7B-Instruct on a GPU, then run the encoding analysis on CPU.
+
+```sh
+python -m experiments.stroop.capture --data data/stroop/seed20261202 --output runs/q2_stroop/acts --revision eed13092ef92e448dd6875b2a00151bd3f7db0ac
+python -m experiments.stroop.geometry --acts runs/q2_stroop/acts --output runs/q2_stroop/geometry
+```
+
+Capture defaults to `dev,test_iid,test_font` and decoder block outputs at layers `0,3,6,9,12,15,18,21,24,27`. Use `--splits` and `--capture-layers` to select a subset. Each group is captured in all six colored inks under both ink prompts and both word prompts. Site `a` pools visual tokens using glyph mask coverage. Site `b` is the ` color` token in each ink prompt, and site `c` is the final token of each prompt. Capture compares site `a` across prompts before saving its ink template 0 value.
+
+- `run.json` records the dataset ID, capture configuration, prompts, model and processor provenance, and source hashes.
+- `groups/<group_id>/acts.npz` contains float32 arrays of shape `[6, D]` in `red, blue, green, yellow, purple, orange` order. The array keys are `a_L{layer}`, `b_ink_t{template}_L{layer}`, and `c_{question}_t{template}_L{layer}`. Float32 preserves small ink changes in large residual values. Capture rejects non-finite activations before writing the shard.
+- `groups/<group_id>/meta.json` records group metadata, glyph coverage and token counts, prompt positions, and the maximum absolute site `a` difference. `complete.json` verifies the shard files. A compatible rerun skips completed groups. `--max-groups N` limits newly captured groups.
+
+Geometry reads completed shards and requires neutral and letters groups from `dev` and neutral reference groups from `test_iid`. `directions.npz` contains float32 vectors of shape `[D]`, keyed by `{site}_L{layer}_{from_ink}_{to_ink}` for the neutral dev estimate and `letters_{site}_L{layer}_{from_ink}_{to_ink}` for the letters dev estimate. `directions.json` records the axis labels, dev group counts, and capture run and dataset IDs.
+
+`geometry_summary.json` reports completed group counts by split and pair type in `group_counts`. Each color-word group contributes once to each of the three conflict pair types. `dev_group_counts` gives the dev counts by word type (color, neutral, and letters). The summary reports test group-level cosine and relative error against the dev neutral predictions at every site and layer. The differences use `test_iid` neutral as the reference and bootstrap the two sets of groups independently. Site `a` is the preregistered encoding site. Its spectrum block reports the mean-change energy fraction and the leading centered energy fractions across observed ordered pairs. The summary also records agreement between the two dev estimates and the maximum site `a` prompt difference across completed shards. Bootstrap defaults are `--n-boot 1000` and `--seed 20261202`.
+
+On NYU Burst, run `sbatch experiments/stroop/capture.sbatch` from the repository root. The job generates the default dataset if needed, captures activations, and runs geometry. Set `DATA`, `OUT`, or `GEO` to override the paths. For a capture-only smoke run, submit with `MAX_GROUPS=4 sbatch experiments/stroop/capture.sbatch`. Submit again without `MAX_GROUPS` to resume capture and run geometry.
