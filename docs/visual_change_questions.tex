@@ -1,0 +1,82 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,booktabs,xcolor,hyperref}
+\definecolor{ink}{HTML}{254959}
+\hypersetup{colorlinks=true,urlcolor=ink,pdftitle={How Do Multimodal Language Models Represent Visual Change?}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\raggedbottom
+\newcommand{\topic}[1]{\section*{\color{ink}#1}}
+\begin{document}
+{\small\sffamily Research questions for collaborator discussion}\par
+{\LARGE\bfseries How Do Multimodal Language Models Represent Visual Change?}\par
+An image edit can change which object owns an attribute, which cue supports an answer, where an object is relative to its surroundings, or what an agent can do. Each study pairs an edit with questions that predict different responses. The binding pilot supplies initial evidence. The other three studies are proposals.
+
+\topic{1. Visual binding}
+\textit{Can the model transfer which object to select independently of the content it retrieves?}
+
+Start with a red circle on the left and a blue square on the right. Swapping their colors changes both the color of the circle and the color on the left. Moving the intact objects instead changes only the color on the left. The two edited images have identical colors at each side but different color--shape assignments.
+
+\textbf{Primary method.} Use an interchange intervention with distinguishable outcomes. In a donor scene, select the right-hand square. Ask for the left shape in a receiver with a star on the left and a triangle on the right. Transplant a candidate component associated with selecting the right side. Transferring selection predicts \emph{triangle}, copying donor content predicts \emph{square}, and retaining the original selection predicts \emph{star}. Estimate the component on development groups and test on disjoint groups. See \href{https://proceedings.mlr.press/v236/geiger24a.html}{Finding Distributed Alignments}.
+
+\textbf{Pilot evidence.} In 16 eligible groups, cross-scene recolor directions written to corresponding object regions at Qwen2-VL-7B block 6 shifted the median new-minus-original color score margin by $+6.03$. Exchanging write locations yielded $-0.93$. The renderer supplied the masks. How the model itself selects the target remains open.
+
+\topic{2. Stroop interference}
+\textit{At what stage does a competing word affect the model's use of ink color?}
+
+Cross the printed word with its ink color. Ask what color the ink is and what word is printed. Recoloring identical glyphs changes the first answer and preserves the second. Include neutral words, balance color names and fonts, and count errors that specifically name the competing word.
+
+\textbf{Primary method.} Estimate an ink-change direction on neutral stimuli. Test its transfer to conflict trials at image tokens, task words in the question, and the final prompt token. Preserved visual transfer alongside weaker downstream effects on color scores motivates a readout hypothesis. Failure to predict even the early visual response on held-out fonts motivates an encoding hypothesis. Check single-cue color naming and reading first. Prior work reports unequal steering effects for text and color in the \href{https://arxiv.org/abs/2610.12650}{Stroop paradigm}.
+
+\newpage
+\topic{3. Observer motion and object motion}
+\textit{Can the model track a target relative to the scene when its displacement on the screen is misleading?}
+
+Show two ordered frames of a planar scene with a target and fixed landmarks. Vary camera and target translations. Use equal movement magnitudes in the conditions below and mirror the layouts across groups. Ask which way the target moved on the screen and whether it moved relative to the landmarks.
+
+\begin{center}
+\begin{tabular}{llcc}\toprule
+Camera moves & Target moves & Screen displacement & Scene displacement\\\midrule
+None & None & Zero & Zero\\
+Left & None & Right & Zero\\
+None & Right & Right & Right\\
+Right & Right & Zero & Right\\\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{Primary method.} Compare competing reference frames by cross-condition prediction. Fit a readout of signed target displacement on fixed-camera trials, where screen and scene motion agree. Test it with a moving camera, especially when the target stays on the same pixel. Compare predictions from screen displacement, global background displacement and displacement relative to landmarks. These variables are algebraically related under translation, which limits interpretation of individual joint regression coefficients.
+
+Store target masks in each frame. Compare states at the same screen coordinate with states following the target, and repeat on new landmark layouts. This tests reference-frame use during passive observation. Active perception would additionally require choosing an observation and receiving its consequence.
+
+\topic{4. Changes in affordance}
+\textit{Do visually different edits that alter the same action possibility yield a reusable representation?}
+
+In an overhead scene, a telescoping arm can rotate freely about a fixed base. Mark its maximum extension $L$ and draw a button at distance $d$ using the same scale. The reach margin is $m=L-d$, and the button is reachable when $m\geq0$. Move the button away or shorten the arm to produce the same change in $m$. Include equal-size edits that stay on one side of zero. Moving the button along an arc changes its pixels at constant reachability. The design draws on \href{https://pubmed.ncbi.nlm.nih.gov/2958586/}{body-scaled judgments of passability}.
+
+\textbf{Primary method.} Fit a continuous margin readout on button moves and test on arm edits, then reverse the roles. Test ordering within reachable and unreachable cases. A probe could compute $L-d$ itself from separate length and distance signals. To test downstream use, transplant a candidate arm-length component and predict the receiver's answer from $L_{\rm donor}-d_{\rm receiver}$. Include pairs where that prediction differs from the donor answer and pairs where it differs from the receiver's original answer. Check whether button-position judgments survive the intervention.
+
+\newpage
+\topic{Shared methods}
+Each study specifies an edit, a comparison that rules out a shortcut, and a prediction for the model's answer. The following measurements connect the input edit to an activation change and then to a change in behavior.
+
+\subsection*{Paired design and behavioral outcomes}
+Keep a base scene, its variants and all prompts in one split. Record edit parameters, masks, candidate answers and ground truth. Include questions whose answers should change and questions whose answers should stay fixed. For candidate answers $a,b$, define
+\[
+ M(I,q)=\log p(a\mid I,q)-\log p(b\mid I,q).
+\]
+Fix candidate orientation across the pair. Report $M(I',q)-M(I,q)$ and accuracy. Score complete token sequences for multi-token candidates. Aggregate by scene group, report exclusions and account for shared donors when estimating uncertainty.
+
+\subsection*{Locate information and test transfer}
+For column-vector residuals at a matched site $t$ and layer $\ell$, measure
+\[
+ \Delta h_{\ell,t}(q)=h_{\ell,t}(I',q)-h_{\ell,t}(I,q).
+\]
+Record whether $t$ follows a grid coordinate, object or text span. In a causal decoder with the image before the question, visual prefix states cannot depend on the later question. Compare task-word or referent states with the final prompt state. Fit probes and principal components on training groups. Evaluate on the layout, font or edit family that distinguishes the competing explanations. Report the mean edit direction separately from the centered residual spectrum.
+
+\subsection*{Test downstream use}
+Compare natural edits, predicted edits, measured activation interchange and live self-writes at the same site. Use controls with explicit behavioral predictions, such as exchanging the two write locations. Match batching, padding and candidate suffixes. Audit cached self-interchange separately. Select candidate heads on development groups. At a shortlisted head, distinguish changes in attention routing from changes in the values written, then test the proposed path by intervention on held-out cases.
+
+\subsection*{Evaluate sparse representations}
+For SAE codes $z$ and a linear decoder matrix $D$, compare $\Delta h$ with $D[z(I')-z(I)]$. Measure reconstruction error for the edit itself. At the same receiver site, compare the margin shifts induced by the raw and decoded edits, including questions whose answers should stay fixed. Compare selected feature subsets with PCA and random directions under explicit dimension or intervention-norm budgets. Select features on development groups and repeat across dictionary seeds. A repeatable causal effect of the raw edit at the chosen site supplies the reference for behavioral fidelity.
+
+\end{document}
