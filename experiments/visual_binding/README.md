@@ -12,6 +12,10 @@ Qwen2-VL-7B-Instruct answered all 960 questions correctly. On the same images, d
 
 These exploratory results describe one checkpoint and seed. They establish a raw-residual reference for future SAE comparisons. [Layerwise results, controls and run records](VERIFICATION.md#cross-scene-recolor-transfer-2026-11-19).
 
+## Follow-up experiment record
+
+The December 1 record brings together color and shape logit lenses, color edits at fixed image positions, actual donor-token replacements, and the layer sweep of target selection and color retrieval. It includes figures, candidate logits, and per-group timing data. [Read the experiment record](results/2026-12-01-visual-binding/README.md)
+
 ## What runs
 
 - 200 scene groups, six controlled images per group, eight questions per image: **1,200 images / 9,600 trials** at 448 × 448.

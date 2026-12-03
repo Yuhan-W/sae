@@ -30,6 +30,7 @@ build/
 # New generated artifacts; curated historical results live in archive/.
 /runs/
 /outputs/
+/output/
 /checkpoints/
 /data/
 /tmp/

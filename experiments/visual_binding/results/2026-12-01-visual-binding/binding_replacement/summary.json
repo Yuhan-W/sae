@@ -1,0 +1,193 @@
+{
+  "dataset_id": "55dc19edd5f1aed13ebec3fdc3e6b4cd4dd3a65dfc3b4bab3c22e0e8ba317b64",
+  "revision": "eed13092ef92e448dd6875b2a00151bd3f7db0ac",
+  "live_self_max_abs_change": 0,
+  "n_groups": 20,
+  "conditions": {
+    "target_recolor": {
+      "natural": {
+        "counts": {
+          "both_position_colors_read_donor": 20,
+          "position_color_edited_donor_color": 20,
+          "position_color_unedited_preserved": 20,
+          "shape_location_preserved": 40,
+          "shape_color_edited_donor_color": 20,
+          "shape_color_unedited_preserved": 20
+        },
+        "group_counts": {},
+        "median": {
+          "position_color_margin_gain": 20.0625,
+          "position_color_natural_margin_gain": 20.0625,
+          "shape_color_margin_gain": 19.8125,
+          "shape_color_natural_margin_gain": 19.8125
+        }
+      },
+      "6_region": {
+        "counts": {
+          "both_position_colors_read_donor": 20,
+          "position_color_edited_donor_color": 20,
+          "position_color_unedited_preserved": 20,
+          "shape_location_preserved": 40,
+          "shape_color_edited_donor_color": 20,
+          "shape_color_unedited_preserved": 20
+        },
+        "group_counts": {},
+        "median": {
+          "position_color_margin_gain": 14.875,
+          "position_color_natural_margin_gain": 20.0625,
+          "shape_color_margin_gain": 14.1875,
+          "shape_color_natural_margin_gain": 19.8125
+        }
+      },
+      "6_full": {
+        "counts": {
+          "both_position_colors_read_donor": 20,
+          "position_color_edited_donor_color": 20,
+          "position_color_unedited_preserved": 20,
+          "shape_location_preserved": 40,
+          "shape_color_edited_donor_color": 20,
+          "shape_color_unedited_preserved": 20
+        },
+        "group_counts": {},
+        "median": {
+          "position_color_margin_gain": 20.0938,
+          "position_color_natural_margin_gain": 20.0625,
+          "shape_color_margin_gain": 19.9062,
+          "shape_color_natural_margin_gain": 19.8125
+        }
+      },
+      "13_region": {
+        "counts": {
+          "both_position_colors_read_donor": 20,
+          "position_color_edited_donor_color": 20,
+          "position_color_unedited_preserved": 20,
+          "shape_location_preserved": 40,
+          "shape_color_edited_donor_color": 20,
+          "shape_color_unedited_preserved": 20
+        },
+        "group_counts": {},
+        "median": {
+          "position_color_margin_gain": 14.5938,
+          "position_color_natural_margin_gain": 20.0625,
+          "shape_color_margin_gain": 13.7188,
+          "shape_color_natural_margin_gain": 19.8125
+        }
+      },
+      "13_full": {
+        "counts": {
+          "both_position_colors_read_donor": 20,
+          "position_color_edited_donor_color": 20,
+          "position_color_unedited_preserved": 20,
+          "shape_location_preserved": 40,
+          "shape_color_edited_donor_color": 20,
+          "shape_color_unedited_preserved": 20
+        },
+        "group_counts": {},
+        "median": {
+          "position_color_margin_gain": 19.9688,
+          "position_color_natural_margin_gain": 20.0625,
+          "shape_color_margin_gain": 19.7812,
+          "shape_color_natural_margin_gain": 19.8125
+        }
+      }
+    },
+    "shape_color_conflict": {
+      "natural": {
+        "counts": {
+          "both_position_colors_read_donor": 20,
+          "individual_position_colors_read_donor": 40,
+          "shape_location_updated": 40,
+          "new_location_new_color": 40,
+          "both_positions_pass_new_location_new_color": 40
+        },
+        "group_counts": {
+          "both_shape_colors_follow_new_location": 20
+        },
+        "median": {
+          "new_vs_old_location_color_margin": 8.0312
+        },
+        "joint_color_position_question_counts": {
+          "color_updated_position_updated": 40
+        }
+      },
+      "6_region": {
+        "counts": {
+          "both_position_colors_read_donor": 20,
+          "individual_position_colors_read_donor": 40,
+          "shape_location_updated": 30,
+          "new_location_new_color": 40,
+          "both_positions_pass_new_location_new_color": 40
+        },
+        "group_counts": {
+          "both_shape_colors_follow_new_location": 20
+        },
+        "median": {
+          "new_vs_old_location_color_margin": 3.8438
+        },
+        "joint_color_position_question_counts": {
+          "color_updated_position_original": 10,
+          "color_updated_position_updated": 30
+        }
+      },
+      "6_full": {
+        "counts": {
+          "both_position_colors_read_donor": 20,
+          "individual_position_colors_read_donor": 40,
+          "shape_location_updated": 40,
+          "new_location_new_color": 40,
+          "both_positions_pass_new_location_new_color": 40
+        },
+        "group_counts": {
+          "both_shape_colors_follow_new_location": 20
+        },
+        "median": {
+          "new_vs_old_location_color_margin": 8.2344
+        },
+        "joint_color_position_question_counts": {
+          "color_updated_position_updated": 40
+        }
+      },
+      "13_region": {
+        "counts": {
+          "both_position_colors_read_donor": 20,
+          "individual_position_colors_read_donor": 40,
+          "shape_location_updated": 23,
+          "old_location_new_color": 5,
+          "both_positions_pass_old_location_new_color": 5,
+          "new_location_new_color": 35,
+          "both_positions_pass_new_location_new_color": 35
+        },
+        "group_counts": {
+          "both_shape_colors_follow_new_location": 16
+        },
+        "median": {
+          "new_vs_old_location_color_margin": 3.4375
+        },
+        "joint_color_position_question_counts": {
+          "color_other_position_original": 4,
+          "color_other_position_updated": 1,
+          "color_updated_position_original": 13,
+          "color_updated_position_updated": 22
+        }
+      },
+      "13_full": {
+        "counts": {
+          "both_position_colors_read_donor": 20,
+          "individual_position_colors_read_donor": 40,
+          "shape_location_updated": 40,
+          "new_location_new_color": 40,
+          "both_positions_pass_new_location_new_color": 40
+        },
+        "group_counts": {
+          "both_shape_colors_follow_new_location": 20
+        },
+        "median": {
+          "new_vs_old_location_color_margin": 8.0938
+        },
+        "joint_color_position_question_counts": {
+          "color_updated_position_updated": 40
+        }
+      }
+    }
+  }
+}
