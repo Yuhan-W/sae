@@ -1,0 +1,343 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,booktabs,tabularx,array,graphicx,xcolor,tikz}
+\usepackage[letterpaper,top=.77in,bottom=.72in,left=.78in,right=.78in,headheight=14pt]{geometry}
+\usepackage{fancyhdr,caption,enumitem,microtype,hyperref}
+\usetikzlibrary{arrows.meta,positioning}
+\graphicspath{{figures/}}
+\definecolor{ink}{HTML}{182732}
+\definecolor{muted}{HTML}{4A5B6A}
+\definecolor{accent}{HTML}{244F73}
+\definecolor{teal}{HTML}{276D69}
+\definecolor{ruleblue}{HTML}{BCD0DC}
+\definecolor{wash}{HTML}{EBF3F8}
+\color{ink}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt plus 1pt}
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.13}
+\raggedbottom
+\captionsetup{font=small,labelfont={bf,color=accent},labelsep=period,skip=6pt}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\sffamily\small\color{muted} Visual binding}
+\fancyhead[R]{\sffamily\small\color{muted} 5 December 2026}
+\fancyfoot[L]{\sffamily\small\color{muted} Phase report \quad / \quad Qwen2-VL-7B-Instruct}
+\fancyfoot[R]{\sffamily\color{accent}\thepage}
+\renewcommand{\headrulewidth}{.35pt}
+\hypersetup{colorlinks,linkcolor=accent,citecolor=accent,urlcolor=accent,
+  pdftitle={Visual binding in Qwen2-VL},
+  pdfsubject={Target selection, attribute readout, and spatial query geometry}}
+\makeatletter
+\renewcommand{\section}{\@startsection{section}{1}{0pt}{11pt}{5pt}{\sffamily\Large\bfseries\color{accent}}}
+\renewcommand{\subsection}{\@startsection{subsection}{2}{0pt}{8pt}{2pt}{\sffamily\normalsize\bfseries\color{ink}}}
+\makeatother
+\newcommand{\vb}[1]{\boldsymbol{#1}}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcommand{\takeaway}[2]{%
+  \par\smallskip\noindent\colorbox{wash}{%
+  \parbox{\dimexpr\linewidth-2\fboxsep\relax}{%
+  \vspace{3pt}\sffamily\small\textbf{\color{accent}#1}\enspace #2\vspace{3pt}}}\par\smallskip}
+
+\begin{document}
+{\sffamily\small\bfseries\color{teal} RESEARCH PHASE REPORT\par}
+\vspace{6pt}
+{\sffamily\bfseries\fontsize{29}{33}\selectfont Visual binding in Qwen2-VL\par}
+\vspace{3pt}
+{\sffamily\large\color{muted} Target selection, attribute readout, and spatial query geometry\par}
+\vspace{5pt}
+{\small 5 December 2026 \quad \textbullet \quad Follow-up to the archive at Git revision \code{bdd5527}\par}
+
+\section*{Executive summary}
+
+In controlled synthetic questions, Qwen2-VL-7B can change which object it reads while holding the image states fixed, and can independently change the attribute read from a fixed location. After visual replacement at decoder block 15, a transplant at the referring word can redirect the answer to the other side. Transplanting only downstream attention scores to image keys reproduces that redirection on \textbf{20/20 shape-to-color} and \textbf{19/20 color-to-shape} questions. Restoring the original scores returns both tasks to the old location on \textbf{20/20}. \cite{selection,closure}
+
+The final-prompt attention queries from ordinary, unedited questions can carry this routing effect between scenes. With a shared one-word instruction, four combinations of shape and side prompts each redirect \textbf{20/20} cross-scene questions to the opposite-side color in a palette unique to the receiver. Performance falls for bare prompts. \cite{closure}
+
+Two directions fitted on center and cardinal targets reach a withheld diagonal target on \textbf{24/24} scenes. The frozen edit reaches the designated diagonal in all \textbf{144 images from 24 paired scene groups} across six layouts. Dense scans show that removing a destination object weakens attention concentration at its former location. Native queries carry a substantial relative-position signal in the plane and substantial variation outside it. \cite{axes,generalization,response}
+
+\vspace{8pt}
+\begin{center}
+\begin{tikzpicture}[
+  stage/.style={draw=ruleblue,fill=wash,rounded corners=3pt,minimum height=19mm,
+  text width=1.32in,align=left,inner sep=7pt,font=\sffamily\small},
+  flow/.style={-{Latex[length=2mm]},draw=accent,line width=.75pt},
+  node distance=.23in]
+  \node[stage] (state) {\textbf{Selection state}\\Referring word at block 15};
+  \node[stage,right=of state] (relay) {\textbf{Text relay}\\Outgoing value edges in blocks 16--21};
+  \node[stage,right=of relay] (route) {\textbf{Visual routing}\\Late query scores over image keys};
+  \node[stage,right=of route] (value) {\textbf{Attribute readout}\\Image values and answer logits};
+  \draw[flow] (state)--(relay);
+  \draw[flow] (relay)--(route);
+  \draw[flow] (route)--(value);
+\end{tikzpicture}
+\captionof{figure}{Intervention-supported path. The arrows summarize separate transplant and restoration tests in the fixed-image receiver.}
+\end{center}
+
+\subsection*{Scope}
+The December 1 archive supplies the earlier visual-replacement timing and recolor results. This report follows the new work through residual localization, attention-edge tests, native query transfer, frozen spatial axes, and response scans. All claims concern one checkpoint and synthetic scenes. Counts denote top rank within the permitted answers. Multiple questions or layouts from one scene group are paired observations.
+
+\clearpage
+\section{Localizing selection with the image held fixed}
+\subsection{Two-object diagnostic}
+The answer is a color given a shape (\emph{shape-to-color}), or a shape given a color (\emph{color-to-shape}). A strict visual donor moves the referring attribute across sides and gives each side a new answer attribute. This separates the original answer, the donor answer at the old location, and the donor answer at the new location.
+
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}lYY@{}}
+\toprule
+\textbf{Asked for the star's color} & \textbf{Left} & \textbf{Right}\\
+\midrule
+Original receiver image & Purple star & Orange triangle\\
+Strict visual donor & Blue triangle & Red star\\
+Diagnostic answer & Blue reads the donor's old location. & Red reads the donor's new location.\\
+\bottomrule
+\end{tabularx}
+\captionof{table}{Example of the three-outcome comparison. Purple is the original answer. The strict donor's visual residuals define the fixed L15 receiver.}
+\end{center}
+
+In the archived timing sweep, whole-grid replacements through block 14 yield the moved shape's color on 40/40 questions per tested block. Replacements at blocks 15--22 yield the new color at the original location on 40/40 per block. From block 24, the original color again ranks first. Earlier fixed-location color edits also followed an incoming shape when the shape layout was changed at block 6. These results motivate the current separation of selection and later retrieval. \cite{archive}
+
+\subsection{Text residual transplants}
+The new pilot repeats the early/late contrast in both task directions. Replacement at L13 selects the new location on 20/20 per task. At L15 it selects the old location on 20/20 per task. Blocks are zero-indexed and image states are replaced at block output. The L15 hybrid is then held fixed while text activations are patched. The crossed text donor moves the referent in the same direction as the strict visual donor, while carrying a different answer attribute. A separate unchanged-selection donor controls for general transplant effects. \cite{selection}
+
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}Ycc@{}}
+\toprule
+\textbf{Crossed donor site} & \textbf{Shape-to-color} & \textbf{Color-to-shape}\\
+\midrule
+L15 referring word & 20/20 \quad (12/12 held out) & 19/20 \quad (11/12 held out)\\
+L21 final prompt token & 20/20 \quad (12/12 held out) & 20/20 \quad (12/12 held out)\\
+L22 final prompt token & 20/20 \quad (12/12 held out) & 5/20 \quad (3/12 held out)\\
+\bottomrule
+\end{tabularx}
+\captionof{table}{Top-ranked receiver answer from the new position. Each task contributes two questions per scene, with four discovery scenes and six held-out scenes.}
+\end{center}
+
+At L22 the crossed donor's shape answer wins on 15/20 color-to-shape questions. No tested single head, attention output, or MLP-output transplant at the nominated sites retargets a held-out top-ranked answer. Restoring the four nominated late reader outputs during the full rescue removes roughly a third of the held-out margin change. \cite{selection}
+
+\takeaway{What is localized.}{The L15 referring word provides a site where the tested intervention changes selection. The computations that form this state remain open.}
+
+\clearpage
+\section{Separating attention routing and visual content}
+\subsection{What is held fixed in each edit}
+At one layer and head, let \(\vb q_t,\vb k_j,\vb v_j\in\mathbb R^{d_h}\) be column vectors at query position \(t\) and key position \(j\). In this model \(d_h=128\). Let \(V=[\vb v_1,\ldots,\vb v_n]\in\mathbb R^{d_h\times n}\) contain the values from all \(n\) key positions. With rotary transforms \(R_t,R_j\) and mask \(m_{tj}\), one attention row is
+\begin{equation}
+ z_{tj}=\frac{(R_t\vb q_t)^\top(R_j\vb k_j)}{\sqrt{d_h}}+m_{tj},
+ \quad
+ \vb p_t=\operatorname{softmax}(\vb z_t)\in\mathbb R^n,
+ \quad
+ \vb o_t=V\vb p_t .
+\end{equation}
+\noindent Let \(\mathcal I\) be the image key positions. For a pre-mRoPE image-score-only Q transplant, the source query receives the receiver's rotary transform. Only \(z_{tj}\) for \(j\in\mathcal I\) are replaced. The live non-image scores are retained, and the full row is renormalized. The hook adds \(V(\widetilde{\vb p}_t-\vb p_t)\) to the native output. Non-image weights can change through softmax normalization. A value-only edit in a region \(\mathcal R\subseteq\mathcal I\) instead uses the live weights at that site:
+\begin{equation}
+ \Delta\vb o_t=\sum_{j\in\mathcal R} p_{tj}(\vb v_j^\star-\vb v_j)\in\mathbb R^{d_h}.
+\end{equation}
+These are local identities for the edited row. Earlier edits can change later activations and attention.
+
+\subsection{Visual values supply the attribute at the selected location}
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}Ycc@{}}
+\toprule
+\textbf{Intervention} & \textbf{Shape-to-color} & \textbf{Color-to-shape}\\
+\midrule
+Four nominated heads, object-region \(V\), forward & 0/20 & 0/20\\
+All heads, object-region \(V\), forward / reverse & 15/20 / 16/20 & 4/20 / 3/20\\
+All heads, full-grid \(V\), forward / reverse & 20/20 / 20/20 & 20/20 / 20/20\\
+All heads, full-grid \(K\) only, forward / reverse & 0/20 / 0/20 & 0/20 / 0/20\\
+All heads, two-token halo \(K+V\), forward / reverse & 20/20 / 19/20 & 19/20 / 20/20\\
+\bottomrule
+\end{tabularx}
+\captionof{table}{Correct edited answers in forward runs and correct restored answers in reverse runs. The halo dilates the rendered object mask on the \(16\times16\) token grid.}
+\end{center}
+Full-grid \(V\) recovers 93.5\% and 92.2\% of the mean forward margin change for color and shape. Full-grid \(K+V\) recovers the behavioral change in both directions, with individual candidate logits within 0.25 of direct visual replacement. The weaker mask-only effect shows that attribute information accessible through these visual projections extends beyond the object footprint. This comparison does not identify the originating image pixels. \cite{closure}
+
+\subsection{Selection propagates through a text relay}
+Transplanting the referring word's outgoing L16--21 value edges into later text queries redirects both tasks on 20/20. Restoring these edges returns both to the original position on 20/20. L22--27 forward transfer gives 0/20 in both tasks. L18 is the strongest single-block restoration site. Restoring L18 returns 19/20 color and 20/20 shape answers to the old location, although its forward transplant alone cannot reproduce the full retargeting. \cite{closure}
+
+\clearpage
+\section{Selection can move across donors and scenes}
+\subsection{Routing and content compose}
+Holding the visual state fixed, transplanting image-only scores from the L15 rescue redirects readout in 20/20 color and 19/20 shape questions. Restoring the original scores returns 20/20 per task to the old location. The transplanted scores recover 93.3\% and 96.7\% of the mean rescue margin. This uses late Q captured from a successful rescue and leaves open how the earliest query direction is constructed. \cite{closure}
+
+For the composition experiment, take \(Q\) from a rescue that selects the new location. Separately take image \(K,V\) from a donor that changes the requested attribute at one location without changing the prompt's selection state. The recipient combines these traces on all post-image queries in L16--27.
+
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}Ycc@{}}
+\toprule
+\textbf{Intervention and scored response} & \textbf{Color} & \textbf{Shape}\\
+\midrule
+Edit new location, \(V\) only. Reads edited attribute & 0/20 & 0/20\\
+Edit new location, \(Q+V\). Reads edited attribute & 20/20 & 17/20\\
+Edit new location, \(Q+K+V\). Reads edited attribute & 20/20 & 20/20\\
+Edit old location, \(Q+K+V\). Reads unchanged new location & 20/20 & 19/20\\
+Edit new location, direct joint behavior. Reads edited attribute & 20/20 & 19/20\\
+\bottomrule
+\end{tabularx}
+\captionof{table}{Routing and content from independent runs. The composed intervention and the direct joint reference differ by one top-rank trial for shape.}
+\end{center}
+
+\subsection{Native queries can redirect readout across scenes}
+In the first clean-receiver test, a rescue donor from another scene redirects a recipient to the opposite-side color on 20/20 disjoint-palette trials. The next test uses ordinary, unedited questions for donor and recipient. The transfer is limited to the final prompt position and the late image scores. In disjoint-palette trials neither possible donor scene contains either receiver color, so an opposite-side hit requires recovering content present in the receiver. Self-Q transfer agrees exactly with the intact receiver.
+
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}Ycc@{}}
+\toprule
+\textbf{Cross-scene donor \(\rightarrow\) receiver prompt} & \textbf{Bare} & \textbf{One-word suffix}\\
+\midrule
+Shape \(\rightarrow\) side & 7/20 & 20/20\\
+Side \(\rightarrow\) side & 18/20 & 20/20\\
+Side \(\rightarrow\) shape & 18/20 & 20/20\\
+Shape \(\rightarrow\) shape & 13/20 & 20/20\\
+\bottomrule
+\end{tabularx}
+\captionof{table}{Opposite-side color wins in the receiver's disjoint palette. Both prompts in the right column end with \emph{Answer with one word.}}
+\end{center}
+
+The bare shape donor answers 14/20 naturally on its original palette. In the bare shape-to-side comparison, restricting to trials with both native answers correct still yields only 5/14 opposite-side wins. In every instructed same-side control, the answer stays on the requested side. The donor and receiver suffixes vary together, so the experiment does not distinguish their contributions to the prompt-format effect. \cite{closure}
+
+\clearpage
+\section{Composing two spatial query directions}
+\subsection{Fit on center and cardinal targets}
+For each native shape question, record the pre-mRoPE query at the final input token, before answer generation. Stack 28 heads of width 128 in each of 12 decoder blocks, L16--27, to obtain one column \(\vb q_i\in\mathbb R^D\) with \(D=12\cdot28\cdot128=43{,}008\). Each of the 24 fitting groups provides four cyclic object assignments and three noncorner questions per assignment, for 288 queries. A corner object can appear as a distractor. Its target question is absent from fitting and calibration.
+
+Let \(\vb x_i=(x_i,y_i)^\top\in\mathbb R^2\) denote the target's position in grid steps, with \(x\) rightward and \(y\) downward. A bar denotes a mean within scene group \(g\). Fit two columns by
+\begin{equation}
+ A=[\vb a_x,\vb a_y]\in\mathbb R^{D\times2},\qquad
+ \widehat A=\arg\min_A\sum_g\sum_{i\in g}
+ \|(\vb q_i-\bar{\vb q}_g)-A(\vb x_i-\bar{\vb x}_g)\|_2^2 .
+\end{equation}
+Eight separate groups determine the scale using only cardinal moves. Scales 2 and 4 both score 13/16. Scale 2 has the higher mean target margin and is used throughout. Given a native receiver query \(\vb q_0\), edit
+\begin{equation}
+ \widetilde{\vb q}=\vb q_0+s\widehat A(\vb x_{\mathrm{target}}-\vb x_{\mathrm{start}}),\qquad s=2 .
+\end{equation}
+The result is split back into heads and layers, cast to BF16 before mRoPE, and used to replace only the visual attention scores. Image keys and values remain live.
+
+In the original test, the learned edit reaches 18/24 horizontal, 21/24 vertical and 24/24 held-out diagonal targets. All three are correct in 17/24 scenes. Whole native target \(Q\) transfer is 24/24 at each target and the matched random span gives 0/24. Diagonal object attention rises from 0.5\% to 19.5\%, with the mean target margin increasing from \(-10.03\) to \(+6.81\) against the strongest other present color. The shape-fitted diagonal edit also succeeds on 21/22 explicit row/column questions with a correct center baseline. \cite{axes}
+
+\subsection{Freeze the axes and change the layout}
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}Yccc@{}}
+\toprule
+\textbf{Layout, 24 paired groups each} & \textbf{Designated diagonal} & \textbf{All three} & \textbf{Matched \(x/y/\)rank one}\\
+\midrule
+Reference, new assignments & 24/24 & 12/24 & \(11/6/12\)\\
+Translated origin & 24/24 & 12/24 & \(9/9/12\)\\
+Unequal spacings & 24/24 & 12/24 & \(10/9/12\)\\
+Irregular distractors & 24/24 & 19/24 & \(12/13/12\)\\
+Combined layout changes & 24/24 & 17/24 & \(12/12/12\)\\
+Occupied competing diagonals & 24/24 & 24/24 & \(16/16/12\)\\
+\bottomrule
+\end{tabularx}
+\captionof{table}{Frozen-axis generalization. Rightmost entries are hits out of 24 at the designated diagonal using norm-matched controls. The 144 images reuse 24 scene groups.}
+\end{center}
+
+On occupied competing diagonals, each norm-matched single-coordinate sign flip reaches its prescribed mirror target on 24/24 images. The matched orthogonal random span preserves the center color on all 432 control edits. The results support signed composition for the tested diagonal targets. Control of all target types is less consistent. \cite{generalization}
+
+\clearpage
+\section{The response depends on target occupancy}
+\subsection{A dense scan of the frozen plane}
+Eight new paired groups each supply a reference grid, competing diagonals, and an otherwise identical reference grid with the designated diagonal object removed. Both edit coefficients run from \(-1.25\) to \(+1.25\) grid steps at intervals of \(0.25\), giving 121 points. A separate fixed-query-norm sweep adds 16 learned directions and 16 matched random directions. Every run preserves patch attention and candidate logits. \cite{response}
+
+Let \(\bar p_j\) denote the final-prompt attention weight to patch \(j\), averaged across edited layers and heads, and let \(\vb u_j\in\mathbb R^2\) denote the patch center. The image centroid and object-region mass are
+\begin{equation}
+ \vb c=\frac{\sum_{j\in\mathcal I}\bar p_j\,\vb u_j}{\sum_{j\in\mathcal I}\bar p_j},
+ \qquad
+ M_{\mathcal R}=\sum_{j\in\mathcal R}\bar p_j .
+\end{equation}
+The empty case uses the matched occupied image's target mask. For a desired displacement \(\vb d\), projected centroid progress is \(\vb d^\top(\vb c-\vb x_{\rm start})/\|\vb d\|_2^2\). A value of one means that the centroid reaches the intended distance along the ray.
+
+\begin{center}
+\includegraphics[width=\linewidth]{attention-movement-sequence.png}
+\captionof{figure}{Patch attention along a diagonal ray in Scene 1. The two rows share an attention scale and differ by whether the destination is occupied. The marker traces the centroid through measured edits. Percentages below the panels give attention in the target footprint.}
+\label{fig:sequence}
+\end{center}
+
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}Yccc@{}}
+\toprule
+\textbf{Layout, eight groups each} & \textbf{Progress at unit step} & \textbf{Footprint at zero \(\rightarrow\) unit} & \textbf{Color hits}\\
+\midrule
+Reference grid & 0.622 & \(0.53\%\rightarrow20.69\%\) & 8/8\\
+Competing diagonals & 0.680 & \(0.66\%\rightarrow24.41\%\) & 8/8\\
+Empty diagonal & 0.254 & \(0.56\%\rightarrow2.29\%\) & No target\\
+\bottomrule
+\end{tabularx}
+\captionof{table}{Mean projected centroid progress, mean full-row attention mass in the destination footprint, and candidate color wins at unit diagonal coefficient.}
+\end{center}
+Across all 24 images, projected centroid progress increases monotonically at the six sampled steps along the designated ray. Removing the target reduces mean progress by 0.368 and footprint attention by 18.40 percentage points at the unit step. A smoothly moving average centroid can also arise from changing weights between several peaks. Figure~\ref{fig:sequence} retains patch-level detail for this reason. \cite{response}
+
+\clearpage
+\section{Equal-norm directions and native geometry}
+\subsection{Polar response at fixed Q edit magnitude}
+Let \(G=\widehat A^\top\widehat A\in\mathbb R^{2\times 2}\). For a coefficient vector \(\vb b\in\mathbb R^2\) the squared query edit norm is \(s^2\vb b^\top G\vb b\). The fitted axes have cosine 0.203 and unequal norms. A fixed norm in query space therefore gives an ellipse in coefficient space. To sample it, set \(\vb b=\rho G^{-1/2}(\cos\theta,\sin\theta)^\top\), where \(\rho=\|\widehat A(1,1)^\top\|_2\). This yields \(\|s\widehat A\vb b\|_2=s\rho\) at all 16 sampled angles. The plotted rays use the angles of the transformed coefficients \(\vb b\).
+
+\begin{center}
+\includegraphics[width=.85\linewidth]{attention-polar-comparison.png}
+\captionof{figure}{Equal-norm edits in the Scene 1 image pair. The open marker has the same radial distance as the measured, filled centroid. The connecting arc gives angular deviation. For the highlighted \(38^\circ\) edit, the centroid falls at \(49^\circ\) and 1.04 grid steps with the target, and at \(68^\circ\) and 0.63 steps without it.}
+\end{center}
+Across groups, the learned ring changes the top color from the center on 79/128 reference, 110/128 competing-diagonal, and 78/128 empty-diagonal trials. The matched random ring changes none of 384 answers. The counts measure color switches. The polar figure shows where the attention moves. \cite{response}
+
+\subsection{Native geometry is measurable within the plane}
+For a target question and center question on the same image, let \(\Delta\vb q=\vb q_{\rm target}-\vb q_{\rm center}\). Decode \(\widehat{\Delta\vb x}=\widehat A^+\Delta\vb q\) with the Moore--Penrose pseudoinverse. The in-plane fraction is
+\(\|\widehat A\widehat A^+\Delta\vb q\|_2^2/\|\Delta\vb q\|_2^2\).
+On the original withheld corners, rounding the center-referenced coordinates gives 24/24 correct, versus 10/24 from the fitted global intercept. This is a post hoc analysis. In the independent scan, nearest-known-position decoding gives 24/24 reference and 18/24 competing-diagonal noncenter targets. The plane contains a mean 55.3\% and 34.5\% of squared native center-to-diagonal change in those layouts, respectively. \cite{axes,response}
+
+After centering queries within each image, the frozen plane captures 41\% of squared variation in reference scenes and 43\% in competing scenes. Rank-two PCA evaluated across a two-fold split of the scenes captures 36\% and 38\%. Native comparisons also change the named shape. The rank of position change at fixed identity remains unresolved.
+
+\clearpage
+\section{Boundaries and reproducibility}
+\subsection{Relation to prior work}
+Assouel et al.\ and Cui et al.\ study positional or ordinal binding in visual question answering. Kang et al.\ identify and steer linear spatial IDs at object words. Shi et al.\ extract continuous spatial axes from object-token hidden states and intervene on spatial judgments. Tehenan et al.\ test additive spatial relations in textual models. The present experiments use final-prompt queries on visual attention edges, and test held-out diagonal composition with receiver-side color readout. \cite{assouel,cui,kang,shi,tehenan}
+
+The intervention evidence isolates useful sites for steering. To establish necessity in natural inference, remove and restore only the learned plane in the live query computation. To estimate the rank of native position change, hold the question and target identity fixed and move the same object across positions. Prompt-format effects require independently varying donor and receiver instructions. Generalization beyond marked synthetic layouts remains untested.
+
+\subsection{Configuration and data}
+\begin{tabularx}{\linewidth}{@{}lY@{}}
+\toprule
+Checkpoint & Qwen/Qwen2-VL-7B-Instruct \par
+\code{eed13092ef92e448dd6875b2a00151bd3f7db0ac}\\
+Runtime & BF16 on Modal L40S, PyTorch 2.8.0, Transformers 4.57.1\\
+Image tokens & \(448\times448\) pixels, 256 merged visual tokens on a \(16\times16\) grid\\
+Seeds & Two-object baseline \code{20261115}, axes fit \code{20261205}, frozen evaluation \code{20261206}, response scan \code{20261207}\\
+Scoring & Candidate token rank. A margin is the target logit minus the stated competitor. The color candidate set has six tokens.\\
+Checks & Exact self-query replacement in the completed spatial runs, fixed-image checks, reverse transplants, full-Q interchange, disjoint palettes, and norm-matched comparisons as applicable.\\
+\bottomrule
+\end{tabularx}
+
+\subsection{Run records}
+Use \code{PYTHONPATH=. modal run} from the repository root. The drivers below are in the visual binding experiment directory. The result records give stage flags and run links. The reported combined-layout cohort uses the corrected, unclipped images.
+
+\begin{tabularx}{\linewidth}{@{}lY@{}}
+\toprule
+\textbf{Driver} & \textbf{Run scope}\\
+\midrule
+\code{selection\_readout.py} & Residual localization, nominated components, reader outputs and paths. Reuses the baseline-smoke Modal data.\\
+\code{readout\_closure.py} & Grouped image edges, independent composition, and referring-word relay.\\
+\code{clean\_query\_transfer.py} & Rescue donor to native receiver.\\
+\code{ordinary\_query\_transfer.py} & Native donors and receivers. Run with and without \code{--word-instruction}.\\
+\code{spatial\_axes.py} & Writes the fit and initial raw result to \code{output/binding\_circuit/}.\\
+\code{spatial\_axes\_generalization.py} & Reuses the saved fit and scale across six layouts.\\
+\code{spatial\_axes\_response.py} & Writes a manifest and layout NPZ archives with \(\vb q\in\mathbb R^{43008}\), color logits, masks and per-layer visual attention.\\
+\bottomrule
+\end{tabularx}
+
+The NPZ stores queries in layer--head--channel order. The manifest gives the revision, fit hashes, seeds, and scene assignments. Original logits and arrays are local run artifacts.
+
+\clearpage
+\begin{thebibliography}{99}
+\small\raggedright
+\bibitem{selection} Visual Binding project. \emph{Causal localization of target selection and attribute readout}. 4 December 2026. \code{results/2026-12-04-selection-readout/README.md}. \href{https://modal.com/apps/cnwangyuhan/main/ap-a5JNmkr8vUJvKOIoMPxQbm}{Residual localization run}.
+\bibitem{closure} Visual Binding project. \emph{Closing the selection and attribute-readout circuit}. 4--5 December 2026. \code{results/2026-12-04-readout-closure/README.md}. \href{https://modal.com/apps/cnwangyuhan/main/ap-vJQ9XIqWSrjP8lUdQZUDAD}{Grouped routing and readout run}. \href{https://modal.com/apps/cnwangyuhan/main/ap-AYXm1YBXOAkxKxMNWeJiwH}{Instructed native transfer run}.
+\bibitem{axes} Visual Binding project. \emph{Held-out composition of spatial query directions}. 5 December 2026. \code{results/2026-12-05-spatial-axes/README.md}. \href{https://modal.com/apps/cnwangyuhan/main/ap-Dp9BogzuiZct3FrrRNY0PO}{GPU run}.
+\bibitem{generalization} Visual Binding project. \emph{Generalization of frozen spatial query directions}. 5 December 2026. \code{results/2026-12-05-spatial-axes/GENERALIZATION.md}. \href{https://modal.com/apps/cnwangyuhan/main/ap-h41T61SSZerIzqWwKIrupX}{Initial run}. \href{https://modal.com/apps/cnwangyuhan/main/ap-LvpRYf7vQS0xirIpIlOWBL}{Corrected combined-layout run}.
+\bibitem{response} Visual Binding project. \emph{Two-dimensional query response scan}. 5 December 2026. \code{results/2026-12-05-spatial-axes/RESPONSE.md}. \href{https://modal.com/apps/cnwangyuhan/main/ap-Ly2OFV4mcP7teMQmhHhftO}{Completed GPU run}. Native-query summaries and both Scene 1 figures derive from its saved arrays.
+\bibitem{archive} Visual Binding project. \emph{When can visual evidence change the target of a color answer?} 19 November to 1 December 2026. \code{results/2026-12-01-visual-binding/README.md}. Git archive \code{bdd5527}. \href{https://modal.com/apps/cnwangyuhan/main/ap-SV1lNGdRcvOcu2ikfjSg20}{Visual replacement timing run}.
+\bibitem{assouel} Rim Assouel, Declan Campbell, Yoshua Bengio, and Taylor Webb. \emph{Visual symbolic mechanisms: Emergent symbol processing in vision language models}. 2025. \href{https://arxiv.org/abs/2506.15871}{arXiv:2506.15871}.
+\bibitem{cui} Kelly Cui et al. \emph{The dual mechanisms of spatial variable binding in vision-language models}. 2026. \href{https://arxiv.org/abs/2603.22278}{arXiv:2603.22278}.
+\bibitem{kang} Raphi Kang, Hongqiao Chen, Georgia Gkioxari, and Pietro Perona. \emph{Linear mechanisms for spatiotemporal reasoning in vision language models}. ICLR 2026. \href{https://arxiv.org/abs/2601.12626}{arXiv:2601.12626}.
+\bibitem{shi} Zhiyuan Shi et al. \emph{S-Space: Exploring spatial workspace in multimodal language models}. 2026. \href{https://arxiv.org/abs/2610.13527}{arXiv:2610.13527}.
+\bibitem{tehenan} Matthieu Tehenan, Christian Bolivar Moya, Tenghai Long, and Guang Lin. \emph{Linear spatial world models emerge in large language models}. 2025. \href{https://arxiv.org/abs/2506.02996}{arXiv:2506.02996}.
+\end{thebibliography}
+
+\end{document}

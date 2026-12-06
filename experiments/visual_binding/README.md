@@ -14,7 +14,19 @@ These exploratory results describe one checkpoint and seed. They establish a raw
 
 ## Follow-up experiment record
 
+The [December 5 phase report](reports/phase-report/visual-binding-phase-report.pdf) connects the archived timing experiments to the selection and readout circuit, native query transfer, frozen spatial axes, and attention response scans. The [LaTeX source](reports/phase-report/visual-binding-phase-report.tex) and its two figure files are kept together. Run the following command from the report directory to rebuild the PDF.
+
+    tectonic visual-binding-phase-report.tex
+
 The December 1 record brings together color and shape logit lenses, color edits at fixed image positions, actual donor-token replacements, and the layer sweep of target selection and color retrieval. It includes figures, candidate logits, and per-group timing data. [Read the experiment record](results/2026-12-01-visual-binding/README.md)
+
+The December 4 pilot holds the post-swap image state fixed, localizes a text state that can redirect the answer, and tests attention-head contributions to attribute readout. [Read the selection and readout record](results/2026-12-04-selection-readout/README.md)
+
+The circuit follow-up tests grouped image-to-text reads in both intervention directions, measures spatial spread beyond the object mask, and combines separately sourced selection and content changes. [Read the grouped circuit record](results/2026-12-04-readout-closure/README.md)
+
+The spatial-axis follow-up fits two query directions using only center and cardinal targets, then tests their composition on held-out corners. [Read the spatial-axis record](results/2026-12-05-spatial-axes/README.md)
+
+The frozen-axis evaluation varies receiver position, spacing, and distractor geometry. The response scan measures attention and color decisions across the query plane and retains complete native Q vectors. [Frozen-axis evaluation](results/2026-12-05-spatial-axes/GENERALIZATION.md) · [Response scan](results/2026-12-05-spatial-axes/RESPONSE.md)
 
 ## What runs
 
