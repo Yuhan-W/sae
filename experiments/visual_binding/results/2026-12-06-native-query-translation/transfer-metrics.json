@@ -1,0 +1,60 @@
+{
+  "total": 64,
+  "native_origin_to_destination_switches": 22,
+  "conditions": {
+    "receiver_self": {
+      "top_origin": 64,
+      "top_destination": 0,
+      "top_destination_on_native_switch": 0,
+      "mean_destination_minus_origin_margin": -7.6318359375,
+      "mean_absolute_margin_error_from_native_end": 6.41015625,
+      "mean_attention_tv_from_native_end": 0.09460795321501791,
+      "mean_destination_footprint_attention": 0.009276384978875285
+    },
+    "native_start": {
+      "top_origin": 64,
+      "top_destination": 0,
+      "top_destination_on_native_switch": 0,
+      "mean_destination_minus_origin_margin": -4.046875,
+      "mean_absolute_margin_error_from_native_end": 2.8251953125,
+      "mean_attention_tv_from_native_end": 0.039399708606651984,
+      "mean_destination_footprint_attention": 0.013892385490180459
+    },
+    "native_end": {
+      "top_origin": 42,
+      "top_destination": 22,
+      "top_destination_on_native_switch": 22,
+      "mean_destination_minus_origin_margin": -1.2216796875,
+      "mean_absolute_margin_error_from_native_end": 0.0,
+      "mean_attention_tv_from_native_end": 0.0,
+      "mean_destination_footprint_attention": 0.021303111338056624
+    },
+    "frozen_prediction": {
+      "top_origin": 34,
+      "top_destination": 30,
+      "top_destination_on_native_switch": 18,
+      "mean_destination_minus_origin_margin": -0.05859375,
+      "mean_absolute_margin_error_from_native_end": 1.6552734375,
+      "mean_attention_tv_from_native_end": 0.023948787231347524,
+      "mean_destination_footprint_attention": 0.024286930536618456
+    },
+    "steering_scale_prediction": {
+      "top_origin": 7,
+      "top_destination": 57,
+      "top_destination_on_native_switch": 22,
+      "mean_destination_minus_origin_margin": 2.6875,
+      "mean_absolute_margin_error_from_native_end": 3.9326171875,
+      "mean_attention_tv_from_native_end": 0.054849074280355126,
+      "mean_destination_footprint_attention": 0.04247556945483666
+    },
+    "projected_native_delta": {
+      "top_origin": 49,
+      "top_destination": 15,
+      "top_destination_on_native_switch": 15,
+      "mean_destination_minus_origin_margin": -1.7158203125,
+      "mean_absolute_margin_error_from_native_end": 0.814453125,
+      "mean_attention_tv_from_native_end": 0.017770146863767877,
+      "mean_destination_footprint_attention": 0.018620954811922275
+    }
+  }
+}

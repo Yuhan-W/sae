@@ -21,7 +21,7 @@
 \pagestyle{fancy}
 \fancyhf{}
 \fancyhead[L]{\sffamily\small\color{muted} Visual binding}
-\fancyhead[R]{\sffamily\small\color{muted} 5 December 2026}
+\fancyhead[R]{\sffamily\small\color{muted} 6 December 2026}
 \fancyfoot[L]{\sffamily\small\color{muted} Phase report \quad / \quad Qwen2-VL-7B-Instruct}
 \fancyfoot[R]{\sffamily\color{accent}\thepage}
 \renewcommand{\headrulewidth}{.35pt}
@@ -47,7 +47,7 @@
 \vspace{3pt}
 {\sffamily\large\color{muted} Target selection, attribute readout, and spatial query geometry\par}
 \vspace{5pt}
-{\small 5 December 2026 \quad \textbullet \quad Follow-up to the archive at Git revision \code{bdd5527}\par}
+{\small 6 December 2026 \quad \textbullet \quad Follow-up to the archive at Git revision \code{bdd5527}\par}
 
 \section*{Executive summary}
 
@@ -55,9 +55,13 @@ In controlled synthetic questions, Qwen2-VL-7B can change which object it reads 
 
 The final-prompt attention queries from ordinary, unedited questions can carry this routing effect between scenes. With a shared one-word instruction, four combinations of shape and side prompts each redirect \textbf{20/20} cross-scene questions to the opposite-side color in a palette unique to the receiver. Performance falls for bare prompts. \cite{closure}
 
-Two directions fitted on center and cardinal targets reach a withheld diagonal target on \textbf{24/24} scenes. The frozen edit reaches the designated diagonal in all \textbf{144 images from 24 paired scene groups} across six layouts. Dense scans show that removing a destination object weakens attention concentration at its former location. Native queries carry a substantial relative-position signal in the plane and substantial variation outside it. \cite{axes,generalization,response}
+Two directions fitted on center and cardinal targets reach a withheld diagonal target on \textbf{24/24} scenes. The frozen edit reaches the designated diagonal in all \textbf{144 images from 24 paired scene groups} across six layouts. Dense scans show that removing a destination object weakens attention concentration at its former location. \cite{axes,generalization,response}
 
-\vspace{8pt}
+Moving a fixed queried object gives a correctly signed native query increment on \textbf{384/384} steps across 16 paired groups. The mean aligned gain is 0.54--0.63 of the frozen prediction. Subtracting the plane during ordinary binding reduces the target-minus-center margin from \textbf{+9.67 to +3.97} logits. A two-coordinate L15 write recruits the downstream plane, with 27/72 destination hits. \cite{translation,nativeablation,l15write}
+
+The two edit axes concentrate in similar heads (Pearson \(r=0.982\)). The 84 highest-energy heads retain \textbf{85--89\%} of the full steering margin gain. On fixed receivers, the planar component of the measured native difference retains 83\% of the full mean margin gain. \cite{diagnostics}
+
+\vspace{6pt}
 \begin{center}
 \begin{tikzpicture}[
   stage/.style={draw=ruleblue,fill=wash,rounded corners=3pt,minimum height=19mm,
@@ -76,7 +80,7 @@ Two directions fitted on center and cardinal targets reach a withheld diagonal t
 \end{center}
 
 \subsection*{Scope}
-The December 1 archive supplies the earlier visual-replacement timing and recolor results. This report follows the new work through residual localization, attention-edge tests, native query transfer, frozen spatial axes, and response scans. All claims concern one checkpoint and synthetic scenes. Counts denote top rank within the permitted answers. Multiple questions or layouts from one scene group are paired observations.
+The December 1 archive supplies the earlier visual-replacement timing and recolor results. This report follows the new work through residual localization, attention-edge tests, native query transfer, spatial query geometry, and causal tests of downstream readout and upstream L15 writes. All claims concern one checkpoint and synthetic scenes. Counts denote top rank within the permitted answers. Multiple questions or layouts from one scene group are paired observations.
 
 \clearpage
 \section{Localizing selection with the image held fixed}
@@ -99,7 +103,7 @@ Diagnostic answer & Blue reads the donor's old location. & Red reads the donor's
 In the archived timing sweep, whole-grid replacements through block 14 yield the moved shape's color on 40/40 questions per tested block. Replacements at blocks 15--22 yield the new color at the original location on 40/40 per block. From block 24, the original color again ranks first. Earlier fixed-location color edits also followed an incoming shape when the shape layout was changed at block 6. These results motivate the current separation of selection and later retrieval. \cite{archive}
 
 \subsection{Text residual transplants}
-The new pilot repeats the early/late contrast in both task directions. Replacement at L13 selects the new location on 20/20 per task. At L15 it selects the old location on 20/20 per task. Blocks are zero-indexed and image states are replaced at block output. The L15 hybrid is then held fixed while text activations are patched. The crossed text donor moves the referent in the same direction as the strict visual donor, while carrying a different answer attribute. A separate unchanged-selection donor controls for general transplant effects. \cite{selection}
+The new pilot repeats the early/late contrast in both task directions. Replacement at L13 selects the new location on 20/20 per task. At L15 it selects the old location on 20/20 per task. Blocks are zero-indexed and image states are replaced at block output. The L15 hybrid is then held fixed while text activations are patched. The crossed text donor moves the referent in the same direction as the strict visual donor, while carrying a different answer attribute. We call the L15 referring-word residual transplant a rescue. A separate unchanged-selection donor controls for general transplant effects. \cite{selection}
 
 \begin{center}
 \begin{tabularx}{\linewidth}{@{}Ycc@{}}
@@ -232,12 +236,12 @@ Occupied competing diagonals & 24/24 & 24/24 & \(16/16/12\)\\
 \captionof{table}{Frozen-axis generalization. Rightmost entries are hits out of 24 at the designated diagonal using norm-matched controls. The 144 images reuse 24 scene groups.}
 \end{center}
 
-On occupied competing diagonals, each norm-matched single-coordinate sign flip reaches its prescribed mirror target on 24/24 images. The matched orthogonal random span preserves the center color on all 432 control edits. The results support signed composition for the tested diagonal targets. Control of all target types is less consistent. \cite{generalization}
+On occupied competing diagonals, each norm-matched single-coordinate sign flip reaches its prescribed mirror target on 24/24 images. The matched orthogonal random span preserves the center color on all 432 control edits. The rank-one control hits all six targets in each same-sign quadrant and zero in each opposite-sign quadrant in every layout. This accounts for its repeated 12/24 result across paired layouts. The sign flips support composition on the tested diagonals. Control of all target types is less consistent. \cite{generalization}
 
 \clearpage
 \section{The response depends on target occupancy}
 \subsection{A dense scan of the frozen plane}
-Eight new paired groups each supply a reference grid, competing diagonals, and an otherwise identical reference grid with the designated diagonal object removed. Both edit coefficients run from \(-1.25\) to \(+1.25\) grid steps at intervals of \(0.25\), giving 121 points. A separate fixed-query-norm sweep adds 16 learned directions and 16 matched random directions. Every run preserves patch attention and candidate logits. \cite{response}
+Eight new paired groups each supply a reference grid, competing diagonals, and an otherwise identical reference grid with the designated diagonal object removed. Both edit coefficients run from \(-1.25\) to \(+1.25\) grid steps at intervals of \(0.25\), giving 121 points. A separate fixed-query-norm sweep adds 16 learned directions and 16 matched random directions. Every run records patch attention and candidate logits. \cite{response}
 
 Let \(\bar p_j\) denote the final-prompt attention weight to patch \(j\), averaged across edited layers and heads, and let \(\vb u_j\in\mathbb R^2\) denote the patch center. The image centroid and object-region mass are
 \begin{equation}
@@ -283,14 +287,139 @@ For a target question and center question on the same image, let \(\Delta\vb q=\
 \(\|\widehat A\widehat A^+\Delta\vb q\|_2^2/\|\Delta\vb q\|_2^2\).
 On the original withheld corners, rounding the center-referenced coordinates gives 24/24 correct, versus 10/24 from the fitted global intercept. This is a post hoc analysis. In the independent scan, nearest-known-position decoding gives 24/24 reference and 18/24 competing-diagonal noncenter targets. The plane contains a mean 55.3\% and 34.5\% of squared native center-to-diagonal change in those layouts, respectively. \cite{axes,response}
 
-After centering queries within each image, the frozen plane captures 41\% of squared variation in reference scenes and 43\% in competing scenes. Rank-two PCA evaluated across a two-fold split of the scenes captures 36\% and 38\%. Native comparisons also change the named shape. The rank of position change at fixed identity remains unresolved.
+After centering queries within each image, the frozen plane captures 41\% of squared variation in reference scenes and 43\% in competing scenes. Rank-two PCA evaluated across a two-fold split of the scenes captures 36\% and 38\%. Native comparisons also change the named shape. The fixed-identity test in Section~\ref{sec:fixed-identity} isolates position change.
+
+\clearpage
+\section{Moving a fixed object changes native queries}\label{sec:fixed-identity}
+Sixteen new scene groups appear in two paired distractor layouts. A single object visits a \(3\times3\) grid in 84-pixel increments, with its shape, color, background and question held fixed. A second question names a stationary object in the same images. From unedited forward passes, form
+\(\Delta\vb q=\vb q(\vb p+\vb g)-\vb q(\vb p)\) and project it using the frozen \(\widehat A\). The signed coefficients \(\widehat A^+\Delta\vb q\) share the original grid units. Full-query error is measured against \(\widehat A\vb g\), with predicting zero change as the reference. \cite{translation}
+
+\begin{center}
+\includegraphics[width=.97\linewidth]{../../results/2026-12-06-native-query-translation/query-increments.png}
+\captionof{figure}{Native increments for rightward and downward steps. Colored arrows average the same start across groups. Dashed arrows show the frozen prediction, and the right column compares the plane-external RMS with the predicted edit norm.}
+\end{center}
+
+All 384 steps had positive gain on the intended axis when the question named the mover, versus 36/384 when the question named the stationary object. The mean aligned gain was 0.54--0.63 of the frozen prediction. The plane captured 31--50\% of the squared full-query change. Full-query relative RMSE was 0.90--0.97 at the fitted scale and 1.39--1.67 at the calibrated steering scale. A fixed additive map captures the direction consistently and approximates the full increment only weakly.
+
+On 64 fixed receiver images with colors absent from their paired donors, transplanting the true endpoint query switches 22 answers to the new position. The frozen prediction reproduces 18 of these switches and adds 12 others. The calibrated twofold edit switches 57/64 and has a larger margin error against the true endpoint (3.93 versus 1.66 logits). Adding only the projection of the \emph{measured} increment to the start query gives the smallest margin error among these edits (0.81 logits) and preserves 15/22 native switches. \cite{translation}
+
+\clearpage
+\section{A single L15 rescue recruits the frozen plane}
+Reuse the ten archived rescue groups with both question directions and the same strict image state. A single L15 intervention copies the crossed donor's referring-token residual into the receiver. All other L15 token states are bitwise identical. In the unmodified downstream run, the final-token queries first differ at L17. The signed horizontal gain has the expected sign on 20/20 questions per task at each layer from L17 to L27. Its mean rises from 0.02--0.04 at L17 to 0.73--0.78 at L27. The full frozen plane captures 50.8\% and 39.0\% of squared rescue-induced query change for shape-to-color and color-to-shape. \cite{rescueplane}
+
+\begin{center}
+\includegraphics[width=.97\linewidth]{../../results/2026-12-06-rescue-spatial-plane/rescue-plane.png}
+\captionof{figure}{Unassisted downstream query changes after a single L15 rescue (top). Destination-minus-origin margin after subtracting query components during new rescue runs (bottom). Intervals resample scene groups with both questions kept together.}
+\end{center}
+
+Let \(\widehat A_+\) and \(\Delta\vb q_+\) denote the frozen axes and rescue-minus-baseline query difference restricted to L17--27. During a new rescue pass, subtract each layer's block of \(\widehat A_+\widehat A_+^+\Delta\vb q_+\) from the live visual-scoring query. Controls subtract the same norm in each layer in locally orthogonal directions, using either the measured rescue residual or a seeded random direction. Image keys and values remain live.
+
+Plane subtraction reduces destination top-1 from 20/20 to 5/20 for shape-to-color and from 19/20 to 1/20 for color-to-shape. Both matched controls preserve the rescue counts. Plane subtraction removes 50.3\% and 59.5\% of the mean margin gain, versus 6.4\% and 10.7\% for the matched rescue residual. This links the one-time upstream intervention to a downstream causal contribution of the frozen plane. \cite{rescueplane}
+
+\clearpage
+\section{The spatial plane contributes to ordinary binding}
+\subsection{Remove the target-relative query component}
+Twenty-four four-object scenes supply 72 peripheral questions and 24 center questions. All 96 ordinary answers are correct. Let \(d=q_{\rm target}-q_{\rm center}\) be the query difference between two ordinary prompts on the same image. During a repeat of the target question, subtract the frozen plane projection \(P_+d\) from the live final-token query used for visual scores, with \(P_+=\widehat A_+\widehat A_+^+\) restricted to L17--27. The layerwise norm-matched controls use the measured residual or a random direction in each layer's local complement. \cite{nativeablation}
+
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}Yrrr@{}}
+\toprule
+\textbf{Condition} & \textbf{Target top-1} & \textbf{Center top-1} & \textbf{Mean margin}\\
+\midrule
+Ordinary forward & 72/72 & 0/72 & \(+9.67\)\\
+Subtract plane & 67/72 & 5/72 & \(+3.97\)\\
+Subtract matched residual & 72/72 & 0/72 & \(+7.77\)\\
+Subtract matched random & 72/72 & 0/72 & \(+9.60\)\\
+Subtract full difference & 27/72 & 45/72 & \(-0.66\)\\
+Clamp visual Q to center query & 0/72 & 72/72 & \(-5.58\)\\
+\bottomrule
+\end{tabularx}
+\captionof{table}{Ordinary binding ablation. Margin is the target minus center logit.}
+\end{center}
+
+Target footprint attention falls from 8.00\% to 4.18\% after plane subtraction. The margin drop exceeds the matched residual by 3.80 logits (95\% scene-bootstrap interval [3.06, 4.58]). All five top-1 errors go to the center. The full difference is substantially more effective than the planar component alone. \cite{nativeablation}
+
+\subsection{Write two spatial coordinates at L15}
+Fit a two-column residual map at the referring word from 24 independent groups with fixed object identity and cardinal movement. Eight new groups calibrate a single scale using cardinal targets only. The largest tested scale, 4, wins 6/16 calibration trials. In 24 separate test scenes, write the resulting displacement only at the L15 referring word. The full-transplant control uses the same queried shape at the destination and donor colors that exclude both scored receiver colors. \cite{l15write}
+
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}Yrrr@{}}
+\toprule
+\textbf{L15 intervention} & \textbf{Horizontal} & \textbf{Vertical} & \textbf{Diagonal}\\
+\midrule
+Ordinary center prompt & 0/24 & 0/24 & 0/24\\
+Two-coordinate write & 3/24 & 9/24 & 15/24\\
+Norm-matched rank-one write & 0/24 & 6/24 & 4/24\\
+Full referring-token transplant & 19/24 & 14/24 & 23/24\\
+\bottomrule
+\end{tabularx}
+\captionof{table}{Destination top-1 after one upstream write. Diagonal targets were held out from fitting and scale calibration.}
+\end{center}
+
+The frozen downstream coordinates move in the expected sign on all 24 trials per direction, including both coordinates of each diagonal. On the 27 successful two-coordinate writes, subtracting the downstream plane preserves 4 wins, compared with 23 under matched residual subtraction. The fitted edit can recruit the downstream plane, with modest retargeting success. \cite{l15write}
+
+\clearpage
+\section{Both spatial axes concentrate in the same heads}
+For layer \(\ell\), head \(h\), and axis \(k\in\{x,y\}\), the plotted energy is
+\[
+e_{\ell h k}=\frac{\|\widehat A_{\ell h,k}\|_2^2}
+{\sum_{\ell',h'}\|\widehat A_{\ell'h',k}\|_2^2}.
+\]
+The two profiles across 336 heads have Pearson correlation 0.982 and Spearman correlation 0.980. Separate rankings overlap in 30 of the top 34 heads and 80 of the top 84. The full query directions have cosine 0.203. Their strengths are concentrated in similar heads while their channel directions differ. \cite{diagnostics}
+
+\begin{center}
+\includegraphics[width=.97\linewidth]{../../results/2026-12-06-spatial-plane-diagnostics/head-energy.png}
+\captionof{figure}{The shared scale shows each head's share of an axis's squared norm. The curves rank heads separately for each axis. The GPU masks use the mean of the two per-axis energy shares.}
+\end{center}
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}Yrrrr@{}}
+\toprule
+\textbf{Enabled heads} & \textbf{H top-1} & \textbf{V top-1} & \textbf{D top-1} & \textbf{Margin gain retained}\\
+\midrule
+Full L16--27 & 14/24 & 19/24 & 24/24 & 100\% / 100\% / 100\%\\
+L18--24 only & 9/24 & 17/24 & 24/24 & 79\% / 81\% / 76\%\\
+Window complement & 0/24 & 0/24 & 0/24 & 40\% / 42\% / 41\%\\
+Top 34 heads & 1/24 & 0/24 & 2/24 & 46\% / 51\% / 49\%\\
+Top 84 heads & 11/24 & 19/24 & 24/24 & 85\% / 89\% / 88\%\\
+\bottomrule
+\end{tabularx}
+\captionof{table}{Steering on 24 previously evaluated reference groups. Margin gain is measured from the common center-query baseline and scaled by the full edit's mean gain for each move. H, V and D denote horizontal, vertical and diagonal.}
+\end{center}
+
+Enabled heads keep their original edit amplitude. Disabled heads use live scores. With three random subsets matched on head count within each layer, the top 84 gain 4.75, 6.14 and 7.92 more logits by move than the corresponding random mean. The assay locates head subsets sufficient for steering. Causal reliance on these specific heads in ordinary binding remains open. \cite{diagnostics}
+
+\clearpage
+\section{The native orthogonal complement adds a smaller effect}
+Reuse the 64 fixed receivers from Section~\ref{sec:fixed-identity}. For the difference \(d=q_{\rm end}-q_{\rm start}\) measured in an ordinary donor pair, set \(P=\widehat A\widehat A^+\) on the stacked L16--27 queries. The replay compares \(q_{\rm start}\), \(q_{\rm start}+Pd\), \(q_{\rm start}+(I-P)d\), and \(q_{\rm end}\). Both components use the measured amplitude. The receiver image and question are shared across conditions. \cite{diagnostics}
+
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}Yrrr@{}}
+\toprule
+\textbf{Transferred query} & \textbf{Target top-1} & \textbf{Mean margin} & \textbf{Margin gain}\\
+\midrule
+Native start & 0/64 & \(-4.09\) & \(0.00\)\\
+Start plus planar component & 15/64 & \(-1.71\) & \(+2.38\)\\
+Start plus orthogonal component & 2/64 & \(-3.56\) & \(+0.52\)\\
+Native end & 24/64 & \(-1.21\) & \(+2.87\)\\
+\bottomrule
+\end{tabularx}
+\captionof{table}{Fixed receivers. Margin is destination minus origin logit. Gain is relative to the native start transfer.}
+\end{center}
+
+The planar component recovers 83\% of the full mean margin gain and 15 of the 24 full-increment switches. The paired interaction,
+\[
+m_{\rm end}-m_{\rm planar}-m_{\rm orthogonal}+m_{\rm start},
+\]
+averages \(-0.026\) logits, with 95\% scene-bootstrap interval \([-0.118,+0.066]\). The orthogonal component contributes to the average margin, and the combined effect is close to additive at that scale. Hit rates reflect threshold crossings and need not add. The new batch includes one additional condition. It produces 24 full-increment switches versus 22 in the original archive. All paired comparisons use the new run. \cite{diagnostics}
 
 \clearpage
 \section{Boundaries and reproducibility}
 \subsection{Relation to prior work}
 Assouel et al.\ and Cui et al.\ study positional or ordinal binding in visual question answering. Kang et al.\ identify and steer linear spatial IDs at object words. Shi et al.\ extract continuous spatial axes from object-token hidden states and intervene on spatial judgments. Tehenan et al.\ test additive spatial relations in textual models. The present experiments use final-prompt queries on visual attention edges, and test held-out diagonal composition with receiver-side color readout. \cite{assouel,cui,kang,shi,tehenan}
 
-The intervention evidence isolates useful sites for steering. To establish necessity in natural inference, remove and restore only the learned plane in the live query computation. To estimate the rank of native position change, hold the question and target identity fixed and move the same object across positions. Prompt-format effects require independently varying donor and receiver instructions. Generalization beyond marked synthetic layouts remains untested.
+The plane contributes to ordinary visual binding, and a two-coordinate L15 edit can recruit it downstream. The dimension of the native L15 state remains open. The head and window comparisons test sufficiency for steering. The fixed-identity measurements use cardinal displacements at one step size. All results use one checkpoint and synthetic layouts.
 
 \subsection{Configuration and data}
 \begin{tabularx}{\linewidth}{@{}lY@{}}
@@ -299,30 +428,34 @@ Checkpoint & Qwen/Qwen2-VL-7B-Instruct \par
 \code{eed13092ef92e448dd6875b2a00151bd3f7db0ac}\\
 Runtime & BF16 on Modal L40S, PyTorch 2.8.0, Transformers 4.57.1\\
 Image tokens & \(448\times448\) pixels, 256 merged visual tokens on a \(16\times16\) grid\\
-Seeds & Two-object baseline \code{20261115}, axes fit \code{20261205}, frozen evaluation \code{20261206}, response scan \code{20261207}\\
+Seeds & Two-object baseline \code{20261115}, axes fit \code{20261205}, frozen evaluation \code{20261206}, response scan \code{20261207}, native translation \code{20261208}, rescue control \code{20261209}\\
 Scoring & Candidate token rank. A margin is the target logit minus the stated competitor. The color candidate set has six tokens.\\
-Checks & Exact self-query replacement in the completed spatial runs, fixed-image checks, reverse transplants, full-Q interchange, disjoint palettes, and norm-matched comparisons as applicable.\\
+Checks & Self-Q checks, reverse transplants, disjoint palettes, and norm-matched comparisons.\\
 \bottomrule
 \end{tabularx}
 
 \subsection{Run records}
-Use \code{PYTHONPATH=. modal run} from the repository root. The drivers below are in the visual binding experiment directory. The result records give stage flags and run links. The reported combined-layout cohort uses the corrected, unclipped images.
+Run the drivers from the repository root with \code{PYTHONPATH=. modal run}. Result records give run flags, fit hashes, seeds and scene assignments.
 
 \begin{tabularx}{\linewidth}{@{}lY@{}}
 \toprule
 \textbf{Driver} & \textbf{Run scope}\\
 \midrule
-\code{selection\_readout.py} & Residual localization, nominated components, reader outputs and paths. Reuses the baseline-smoke Modal data.\\
+\code{selection\_readout.py} & Residual localization and reader paths on the baseline-smoke data.\\
 \code{readout\_closure.py} & Grouped image edges, independent composition, and referring-word relay.\\
 \code{clean\_query\_transfer.py} & Rescue donor to native receiver.\\
 \code{ordinary\_query\_transfer.py} & Native donors and receivers. Run with and without \code{--word-instruction}.\\
 \code{spatial\_axes.py} & Writes the fit and initial raw result to \code{output/binding\_circuit/}.\\
 \code{spatial\_axes\_generalization.py} & Reuses the saved fit and scale across six layouts.\\
-\code{spatial\_axes\_response.py} & Writes a manifest and layout NPZ archives with \(\vb q\in\mathbb R^{43008}\), color logits, masks and per-layer visual attention.\\
+\code{spatial\_axes\_response.py} & Response scan, original native Q, logits and patch attention.\\
+\code{native\_query\_translation.py} & Fixed-identity movement and fixed receiver transfers.\\
+\code{rescue\_spatial\_plane.py} & L15 rescue and query subtractions.\\
+\code{native\_binding\_ablation.py} & Plane subtraction during ordinary binding.\\
+\code{l15\_spatial\_write.py} & L15 fit, held-out writes, and downstream subtraction.\\
+\code{spatial\_plane\_diagnostics.py} & Layer and head subsets, and orthogonal complement.\\
 \bottomrule
 \end{tabularx}
 
-The NPZ stores queries in layer--head--channel order. The manifest gives the revision, fit hashes, seeds, and scene assignments. Original logits and arrays are local run artifacts.
 
 \clearpage
 \begin{thebibliography}{99}
@@ -332,6 +465,11 @@ The NPZ stores queries in layer--head--channel order. The manifest gives the rev
 \bibitem{axes} Visual Binding project. \emph{Held-out composition of spatial query directions}. 5 December 2026. \code{results/2026-12-05-spatial-axes/README.md}. \href{https://modal.com/apps/cnwangyuhan/main/ap-Dp9BogzuiZct3FrrRNY0PO}{GPU run}.
 \bibitem{generalization} Visual Binding project. \emph{Generalization of frozen spatial query directions}. 5 December 2026. \code{results/2026-12-05-spatial-axes/GENERALIZATION.md}. \href{https://modal.com/apps/cnwangyuhan/main/ap-h41T61SSZerIzqWwKIrupX}{Initial run}. \href{https://modal.com/apps/cnwangyuhan/main/ap-LvpRYf7vQS0xirIpIlOWBL}{Corrected combined-layout run}.
 \bibitem{response} Visual Binding project. \emph{Two-dimensional query response scan}. 5 December 2026. \code{results/2026-12-05-spatial-axes/RESPONSE.md}. \href{https://modal.com/apps/cnwangyuhan/main/ap-Ly2OFV4mcP7teMQmhHhftO}{Completed GPU run}. Native-query summaries and both Scene 1 figures derive from its saved arrays.
+\bibitem{translation} Visual Binding project. \emph{Native query geometry under fixed-identity object translation}. 6 December 2026. \href{https://modal.com/apps/cnwangyuhan/main/ap-cKJiEaioLNirBwlpo7meXE}{Native geometry run}. \href{https://modal.com/apps/cnwangyuhan/main/ap-r7HorJIkfhyURxwhHStyWh}{Fixed receiver run}.
+\bibitem{rescueplane} Visual Binding project. \emph{Linking the L15 referring-token rescue to the spatial query plane}. 6 December 2026. \href{https://modal.com/apps/cnwangyuhan/main/ap-iWhlCRef9o0vfl5jqT8Bxq}{Completed GPU run}.
+\bibitem{nativeablation} Visual Binding project. \emph{Frozen spatial plane ablation during ordinary visual binding}. 6 December 2026. \href{https://modal.com/apps/cnwangyuhan/main/ap-2ykyr92N4T1wJlijkm5PUK}{GPU run}.
+\bibitem{l15write} Visual Binding project. \emph{Two-coordinate L15 write for visual binding}. 6 December 2026. \href{https://modal.com/apps/cnwangyuhan/main/ap-f0L8o0KXxn4SPkHUqbQTWU}{GPU run}.
+\bibitem{diagnostics} Visual Binding project. \emph{Layer and head localization of the frozen spatial edit}. 6 December 2026. \href{https://modal.com/apps/cnwangyuhan/main/ap-ho4aqfGHfxnPRQXuW0bxKp}{GPU run}.
 \bibitem{archive} Visual Binding project. \emph{When can visual evidence change the target of a color answer?} 19 November to 1 December 2026. \code{results/2026-12-01-visual-binding/README.md}. Git archive \code{bdd5527}. \href{https://modal.com/apps/cnwangyuhan/main/ap-SV1lNGdRcvOcu2ikfjSg20}{Visual replacement timing run}.
 \bibitem{assouel} Rim Assouel, Declan Campbell, Yoshua Bengio, and Taylor Webb. \emph{Visual symbolic mechanisms: Emergent symbol processing in vision language models}. 2025. \href{https://arxiv.org/abs/2506.15871}{arXiv:2506.15871}.
 \bibitem{cui} Kelly Cui et al. \emph{The dual mechanisms of spatial variable binding in vision-language models}. 2026. \href{https://arxiv.org/abs/2603.22278}{arXiv:2603.22278}.

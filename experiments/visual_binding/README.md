@@ -14,7 +14,7 @@ These exploratory results describe one checkpoint and seed. They establish a raw
 
 ## Follow-up experiment record
 
-The [December 5 phase report](reports/phase-report/visual-binding-phase-report.pdf) connects the archived timing experiments to the selection and readout circuit, native query transfer, frozen spatial axes, and attention response scans. The [LaTeX source](reports/phase-report/visual-binding-phase-report.tex) and its two figure files are kept together. Run the following command from the report directory to rebuild the PDF.
+The [December 6 phase report](reports/phase-report/visual-binding-phase-report.pdf) connects the archived timing experiments to the selection and readout circuit, native query transfer, frozen spatial axes, attention response scans, fixed-identity object translation, ordinary-binding ablation, L15 rescue and two-coordinate writes, and layer, head, and orthogonal-complement diagnostics. The [LaTeX source](reports/phase-report/visual-binding-phase-report.tex) uses figures from the report and experiment result directories. Run the following command from the report directory to rebuild the PDF.
 
     tectonic visual-binding-phase-report.tex
 
@@ -27,6 +27,14 @@ The circuit follow-up tests grouped image-to-text reads in both intervention dir
 The spatial-axis follow-up fits two query directions using only center and cardinal targets, then tests their composition on held-out corners. [Read the spatial-axis record](results/2026-12-05-spatial-axes/README.md)
 
 The frozen-axis evaluation varies receiver position, spacing, and distractor geometry. The response scan measures attention and color decisions across the query plane and retains complete native Q vectors. [Frozen-axis evaluation](results/2026-12-05-spatial-axes/GENERALIZATION.md) · [Response scan](results/2026-12-05-spatial-axes/RESPONSE.md)
+
+The fixed-identity translation study moves one object while preserving its shape, color and prompt. It measures how native queries move in the frozen plane and compares those changes with the calibrated steering edit. [Native query translation study](results/2026-12-06-native-query-translation/README.md)
+
+The L15 rescue follow-up links an upstream referring-token edit to naturally emerging late-query directions and tests whether subtracting the frozen plane disrupts visual readout. [L15 rescue and the spatial query plane](results/2026-12-06-rescue-spatial-plane/README.md)
+
+The ordinary-binding follow-up subtracts the frozen plane from a native target query. The L15 study separately fits and tests a two-coordinate write at the referring word, then subtracts the downstream plane during that write. [Ordinary binding ablation](results/2026-12-06-native-binding-ablation/README.md) · [L15 spatial write](results/2026-12-06-l15-spatial-write/README.md)
+
+A frozen-plane diagnostic maps the edit norm across all 336 heads, tests layer and head subsets, and measures the complete native query component orthogonal to the learned plane. [Spatial plane diagnostics](results/2026-12-06-spatial-plane-diagnostics/README.md)
 
 ## What runs
 

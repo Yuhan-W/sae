@@ -1,0 +1,367 @@
+{
+  "scenes": 24,
+  "train_groups": 24,
+  "seed": 20261211,
+  "calibration": {
+    "0.5": [
+      0,
+      -8.78515625
+    ],
+    "1.0": [
+      0,
+      -8.42578125
+    ],
+    "2.0": [
+      0,
+      -6.26171875
+    ],
+    "4.0": [
+      6,
+      -0.57421875
+    ]
+  },
+  "scale": 4.0,
+  "full_positive": [
+    19,
+    14,
+    23
+  ],
+  "conditions": {
+    "base": {
+      "target_wins": [
+        0,
+        0,
+        0
+      ],
+      "origin_wins": [
+        24,
+        24,
+        24
+      ],
+      "target_wins_on_full_positive": [
+        0,
+        0,
+        0
+      ],
+      "retained_wins_on_planar_positive": [
+        0,
+        0,
+        0
+      ],
+      "mean_target_minus_origin_margin": [
+        -8.645833333333334,
+        -9.2109375,
+        -9.7734375
+      ],
+      "margin_change_ci": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "axis_gain": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "axis_positive": [
+        0,
+        0,
+        0
+      ],
+      "mean_cardinal_other_coordinate_magnitude": [
+        0.0,
+        0.0
+      ]
+    },
+    "plane_4": {
+      "target_wins": [
+        3,
+        9,
+        15
+      ],
+      "origin_wins": [
+        21,
+        12,
+        5
+      ],
+      "target_wins_on_full_positive": [
+        3,
+        7,
+        14
+      ],
+      "retained_wins_on_planar_positive": [
+        3,
+        9,
+        15
+      ],
+      "mean_target_minus_origin_margin": [
+        -3.09375,
+        0.2526041666666667,
+        1.9817708333333333
+      ],
+      "margin_change_ci": [
+        [
+          4.71875,
+          6.510481770833333
+        ],
+        [
+          8.192643229166666,
+          10.7578125
+        ],
+        [
+          10.5546875,
+          12.9453125
+        ]
+      ],
+      "axis_gain": [
+        0.6015492819901582,
+        0.7472834312243464,
+        0.540382339357538,
+        0.7205530462475765
+      ],
+      "axis_positive": [
+        24,
+        24,
+        24
+      ],
+      "mean_cardinal_other_coordinate_magnitude": [
+        0.10122750795390523,
+        0.2397070884499142
+      ]
+    },
+    "matched_rank_one": {
+      "target_wins": [
+        0,
+        6,
+        4
+      ],
+      "origin_wins": [
+        17,
+        13,
+        11
+      ],
+      "target_wins_on_full_positive": [
+        0,
+        5,
+        4
+      ],
+      "retained_wins_on_planar_positive": [
+        0,
+        6,
+        4
+      ],
+      "mean_target_minus_origin_margin": [
+        -6.333333333333333,
+        -0.2265625,
+        -1.5364583333333333
+      ],
+      "margin_change_ci": [
+        [
+          1.4895182291666667,
+          3.2161458333333335
+        ],
+        [
+          7.731770833333333,
+          10.2630859375
+        ],
+        [
+          6.6119140625,
+          9.945377604166666
+        ]
+      ],
+      "axis_gain": [
+        0.2253996051614123,
+        0.738487912256597,
+        0.09104732461682193,
+        0.779950806777046
+      ],
+      "axis_positive": [
+        24,
+        24,
+        12
+      ],
+      "mean_cardinal_other_coordinate_magnitude": [
+        0.43600905167182713,
+        0.308292006669437
+      ]
+    },
+    "full_l15": {
+      "target_wins": [
+        19,
+        14,
+        23
+      ],
+      "origin_wins": [
+        5,
+        10,
+        0
+      ],
+      "target_wins_on_full_positive": [
+        19,
+        14,
+        23
+      ],
+      "retained_wins_on_planar_positive": [
+        3,
+        7,
+        14
+      ],
+      "mean_target_minus_origin_margin": [
+        2.0651041666666665,
+        1.1354166666666667,
+        3.9713541666666665
+      ],
+      "margin_change_ci": [
+        [
+          9.346289062499999,
+          12.000065104166666
+        ],
+        [
+          9.03125,
+          11.703125
+        ],
+        [
+          12.648307291666667,
+          14.901236979166663
+        ]
+      ],
+      "axis_gain": [
+        0.644950455176169,
+        0.5843191206779222,
+        0.6427156157388855,
+        0.5974931144794698
+      ],
+      "axis_positive": [
+        24,
+        24,
+        24
+      ],
+      "mean_cardinal_other_coordinate_magnitude": [
+        0.10013878013670498,
+        0.10976468867641036
+      ]
+    },
+    "subtract_downstream_plane": {
+      "target_wins": [
+        0,
+        2,
+        2
+      ],
+      "origin_wins": [
+        24,
+        21,
+        22
+      ],
+      "target_wins_on_full_positive": [
+        0,
+        2,
+        2
+      ],
+      "retained_wins_on_planar_positive": [
+        0,
+        2,
+        2
+      ],
+      "mean_target_minus_origin_margin": [
+        -4.783854166666667,
+        -4.393229166666667,
+        -3.53125
+      ],
+      "margin_change_ci": [
+        [
+          3.2994791666666665,
+          4.463541666666667
+        ],
+        [
+          3.9400390625,
+          5.789127604166666
+        ],
+        [
+          5.6328125,
+          6.854166666666667
+        ]
+      ],
+      "axis_gain": [
+        0.6022360207233876,
+        0.7386724133809383,
+        0.5559800332487771,
+        0.7196111016016867
+      ],
+      "axis_positive": [
+        24,
+        24,
+        24
+      ],
+      "mean_cardinal_other_coordinate_magnitude": [
+        0.0927924377644579,
+        0.20838749341517468
+      ]
+    },
+    "subtract_downstream_matched": {
+      "target_wins": [
+        2,
+        8,
+        14
+      ],
+      "origin_wins": [
+        22,
+        12,
+        6
+      ],
+      "target_wins_on_full_positive": [
+        2,
+        7,
+        13
+      ],
+      "retained_wins_on_planar_positive": [
+        2,
+        7,
+        14
+      ],
+      "mean_target_minus_origin_margin": [
+        -3.1458333333333335,
+        -0.34375,
+        1.5104166666666667
+      ],
+      "margin_change_ci": [
+        [
+          4.7734375,
+          6.333398437499999
+        ],
+        [
+          7.653580729166666,
+          10.119791666666666
+        ],
+        [
+          10.049414062499999,
+          12.518359374999998
+        ]
+      ],
+      "axis_gain": [
+        0.578296368457471,
+        0.7046408082298331,
+        0.5157154174073918,
+        0.6829168020186684
+      ],
+      "axis_positive": [
+        24,
+        24,
+        24
+      ],
+      "mean_cardinal_other_coordinate_magnitude": [
+        0.10398868694104034,
+        0.2333315755831714
+      ]
+    }
+  }
+}

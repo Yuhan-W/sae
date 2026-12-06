@@ -1,0 +1,214 @@
+{
+  "perimeter": {
+    "right": {
+      "moving": {
+        "mean_aligned_gain": 0.5995572327182624,
+        "gain_ci_scene_bootstrap": [
+          0.5320452207166452,
+          0.6676321964420355
+        ],
+        "mean_cross_gain": -0.08640423679017546,
+        "positive_aligned_fraction": 1.0,
+        "aligned_gain_by_start": [
+          0.5912330997658102,
+          0.5746552370215902,
+          0.6095621121754039,
+          0.5796129711519491,
+          0.6118975095119781,
+          0.6303824666828427
+        ],
+        "plane_energy_fraction": 0.3243644613507246,
+        "rms_delta": 44.36782266303624,
+        "rms_off_plane": 36.46904234387643,
+        "relative_rmse_frozen": 0.9369191580992166,
+        "relative_rmse_steering": 1.5244200612501393,
+        "mean_attention_progress": 0.4327030821759103,
+        "native_correct": 144,
+        "native_total": 144
+      },
+      "stationary": {
+        "mean_aligned_gain": -0.10537245731055428,
+        "gain_ci_scene_bootstrap": [
+          -0.1371827539900607,
+          -0.07345810453353638
+        ],
+        "mean_cross_gain": 0.03356772538776093,
+        "positive_aligned_fraction": 0.16666666666666666,
+        "aligned_gain_by_start": [
+          -0.17581117155171894,
+          -0.022480983180911553,
+          -0.17291203906761837,
+          -0.03734356528162103,
+          -0.15022686834047427,
+          -0.07346011644098151
+        ],
+        "plane_energy_fraction": 0.1566202293751755,
+        "rms_delta": 17.594712796749484,
+        "rms_off_plane": 16.15822949124391,
+        "relative_rmse_frozen": 2.6368306109527664,
+        "relative_rmse_steering": 4.783062047077278,
+        "mean_attention_progress": -0.03142049684904696,
+        "native_correct": 144,
+        "native_total": 144
+      }
+    },
+    "down": {
+      "moving": {
+        "mean_aligned_gain": 0.6203066867149383,
+        "gain_ci_scene_bootstrap": [
+          0.4691085212742988,
+          0.7731074573405502
+        ],
+        "mean_cross_gain": -0.258775472162581,
+        "positive_aligned_fraction": 1.0,
+        "aligned_gain_by_start": [
+          0.7729536775238968,
+          0.4842803214368805,
+          0.6861966911181447,
+          0.567487023189263,
+          0.7215911098643789,
+          0.4893312971570655
+        ],
+        "plane_energy_fraction": 0.5008977859311168,
+        "rms_delta": 49.18695520005544,
+        "rms_off_plane": 34.74919015808202,
+        "relative_rmse_frozen": 0.9211702843874647,
+        "relative_rmse_steering": 1.6258850859382865,
+        "mean_attention_progress": 0.39804229033433386,
+        "native_correct": 144,
+        "native_total": 144
+      },
+      "stationary": {
+        "mean_aligned_gain": -0.16600732529128945,
+        "gain_ci_scene_bootstrap": [
+          -0.23025000215647495,
+          -0.10870781582470053
+        ],
+        "mean_cross_gain": 0.08844604996160114,
+        "positive_aligned_fraction": 0.07291666666666667,
+        "aligned_gain_by_start": [
+          -0.2917156666386841,
+          -0.12825447101110815,
+          -0.1844207824047355,
+          -0.15573672922473858,
+          -0.14332814910077832,
+          -0.09258815336769208
+        ],
+        "plane_energy_fraction": 0.36577557169284036,
+        "rms_delta": 19.79136315778573,
+        "rms_off_plane": 15.761487093844762,
+        "relative_rmse_frozen": 2.97189435953597,
+        "relative_rmse_steering": 5.355966266946711,
+        "mean_attention_progress": -0.03678142801827844,
+        "native_correct": 144,
+        "native_total": 144
+      }
+    }
+  },
+  "irregular": {
+    "right": {
+      "moving": {
+        "mean_aligned_gain": 0.6315467160120694,
+        "gain_ci_scene_bootstrap": [
+          0.5854949930819541,
+          0.6762966557792777
+        ],
+        "mean_cross_gain": 0.06236179032836322,
+        "positive_aligned_fraction": 1.0,
+        "aligned_gain_by_start": [
+          0.7377313591568426,
+          0.6933886232009352,
+          0.49494405906508804,
+          0.6858472916335928,
+          0.4964344055970986,
+          0.6809345574188597
+        ],
+        "plane_energy_fraction": 0.3112667829910547,
+        "rms_delta": 48.56148977718782,
+        "rms_off_plane": 40.30115716519766,
+        "relative_rmse_frozen": 0.8985245579292076,
+        "relative_rmse_steering": 1.3869942356270057,
+        "mean_attention_progress": 0.4906843816214696,
+        "native_correct": 144,
+        "native_total": 144
+      },
+      "stationary": {
+        "mean_aligned_gain": -0.11699149236086202,
+        "gain_ci_scene_bootstrap": [
+          -0.14784835054591278,
+          -0.08499442731975547
+        ],
+        "mean_cross_gain": -0.0422979705080539,
+        "positive_aligned_fraction": 0.0625,
+        "aligned_gain_by_start": [
+          -0.21802390168749078,
+          -0.16701386597411583,
+          -0.09672297497012981,
+          -0.08215935435508416,
+          -0.07719723821558866,
+          -0.06083161896276287
+        ],
+        "plane_energy_fraction": 0.14508068927030615,
+        "rms_delta": 20.168394240463122,
+        "rms_off_plane": 18.648069777689994,
+        "relative_rmse_frozen": 2.400613365018106,
+        "relative_rmse_steering": 4.256192706596944,
+        "mean_attention_progress": -0.039331497212072075,
+        "native_correct": 144,
+        "native_total": 144
+      }
+    },
+    "down": {
+      "moving": {
+        "mean_aligned_gain": 0.542548917703423,
+        "gain_ci_scene_bootstrap": [
+          0.4997000303095306,
+          0.5861994244725411
+        ],
+        "mean_cross_gain": -0.09577950162721205,
+        "positive_aligned_fraction": 1.0,
+        "aligned_gain_by_start": [
+          0.5022534057044618,
+          0.7079841450140861,
+          0.41448078136911115,
+          0.6897206850504307,
+          0.36006170502346935,
+          0.5807927840589787
+        ],
+        "plane_energy_fraction": 0.3068926774640983,
+        "rms_delta": 49.845563903830225,
+        "rms_off_plane": 41.49796089435532,
+        "relative_rmse_frozen": 0.9742534502258285,
+        "relative_rmse_steering": 1.6714176564573642,
+        "mean_attention_progress": 0.3993373803324223,
+        "native_correct": 144,
+        "native_total": 144
+      },
+      "stationary": {
+        "mean_aligned_gain": -0.12768095037274083,
+        "gain_ci_scene_bootstrap": [
+          -0.16481686111235438,
+          -0.09624058579505711
+        ],
+        "mean_cross_gain": 0.026578403639130666,
+        "positive_aligned_fraction": 0.07291666666666667,
+        "aligned_gain_by_start": [
+          -0.12976558349065317,
+          -0.2127081573559465,
+          -0.08272540157508354,
+          -0.152822766768765,
+          -0.06911571155243525,
+          -0.11894808149356144
+        ],
+        "plane_energy_fraction": 0.1956900389803109,
+        "rms_delta": 21.03735448971312,
+        "rms_off_plane": 18.866999968539655,
+        "relative_rmse_frozen": 2.762640363463915,
+        "relative_rmse_steering": 4.990443192408904,
+        "mean_attention_progress": -0.0611656365899911,
+        "native_correct": 144,
+        "native_total": 144
+      }
+    }
+  }
+}

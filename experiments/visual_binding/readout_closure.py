@@ -105,11 +105,14 @@ def bind_attention(attn, runner, trace, interventions, handles):
                         vv[:, :, vis] = torch.where(region, donor["v"][:, hs], vv[:, :, vis])
                     updated = F.scaled_dot_product_attention(qq.contiguous(), kk.contiguous(), vv.contiguous(),
                                                             attn_mask=mask, scale=attn.scaling)
-                elif mode in ("q", "q_image", "q_image_raw"):
-                    source_q = donor["q_raw" if mode == "q_image_raw" else "q"][:, hs]
+                elif mode in ("q", "q_image", "q_image_raw", "q_image_raw_delta"):
+                    is_raw = mode in ("q_image_raw", "q_image_raw_delta")
+                    source_q = donor["q_raw" if is_raw else "q"][:, hs]
                     if qs == "last":
                         source_q = source_q[:, :, -1:]
-                    if mode == "q_image_raw":
+                    if mode == "q_image_raw_delta":
+                        source_q = (raw_q[:, hs, pos].float() + source_q).to(raw_q.dtype)
+                    if is_raw:
                         cos, sin = (table[..., pos, :] for table in data["position_embeddings"])
                         source_q, _ = apply_multimodal_rotary_pos_emb(
                             source_q, source_q, cos, sin, attn.rope_scaling["mrope_section"])
@@ -120,7 +123,11 @@ def bind_attention(attn, runner, trace, interventions, handles):
                     else:
                         scores = scores_for(qq, kk)
                         live = normalize(scores, mask)
-                        scores[..., vis] = scores_for(source_q, kk[:, :, vis])
+                        replacement = scores_for(source_q, kk[:, :, vis])
+                        if "head_mask" in donor:
+                            replacement = torch.where(donor["head_mask"][:, hs, None, None],
+                                                      replacement, scores[..., vis])
+                        scores[..., vis] = replacement
                         patch = normalize(scores, mask)
                         if trace is not None and trace.get("capture_attention"):
                             assert qs == "last" and len(hs) == nh
