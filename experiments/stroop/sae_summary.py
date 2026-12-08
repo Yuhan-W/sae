@@ -10,7 +10,7 @@ import numpy as np
 from experiments.sae_analysis.sae import TopKSAE
 from experiments.sae_analysis.train import _finite_or_none, evaluate
 from experiments.stroop.sae_collect import completed_layer_paths
-from experiments.visual_binding.common import atomic_json, read_json
+from experiments.visual_binding.common import atomic_json, file_hash, read_json
 
 SAES = {"a6": ("visual", 6), "a12": ("visual", 12), "c21": ("text", 21), "c24": ("text", 24)}
 FVU_MAX = {"visual": 0.05, "text": 0.01}
@@ -42,9 +42,21 @@ def _validation_subsets(shards_dir, layer, kind, val_every):
     return {name: np.concatenate(rows) for name, rows in batches.items()}
 
 
-def summarize(sae_root, collect_root, output, device="cpu") -> dict:
+def summarize(sae_root, collect_root, output, device="cpu", splice=None) -> dict:
     """Evaluate each trained seed on Stroop subsets and write the acceptance reports."""
     sae_root, collect_root, output = Path(sae_root), Path(collect_root), Path(output)
+    pooled = {}
+    if splice is not None:
+        from experiments.stroop.sae_splice import splice_accepted
+
+        report = read_json(splice)
+        if report.get("complete") is not True:
+            raise ValueError("Splice summary is from a truncated run. Use a complete dev-neutral run.")
+        pooled = {(r["name"], r["seed"]): r for r in report["rows"] if r["template"] == "all"}
+        for checkpoint, sha in report["sae_sha256"].items():
+            path = sae_root / checkpoint / "sae.pt"
+            if not path.is_file() or file_hash(path) != sha:
+                raise ValueError(f"Splice summary SAE checkpoints differ for {checkpoint}.")
     rows, verdicts = [], {}
     for name, (kind, layer) in SAES.items():
         shards_dir = collect_root / kind
@@ -86,11 +98,36 @@ def summarize(sae_root, collect_root, output, device="cpu") -> dict:
                     train_dead_fraction=metrics["train"]["dead_fraction"],
                     val_extra_fvu=metrics.get("val_extra", {}).get("fvu"),
                 )
+                train_sources = metrics.get("train_sources")
+                if train_sources and (splice is not None or metrics.get("balance_sources") is True):
+                    row.update(task_train_fvu=train_sources[0]["fvu"],
+                               task_train_dead_fraction=train_sources[0]["dead_fraction"])
                 row.update({key: evaluate(model, h, device)["fvu"] if len(h) else None
                             for key, h in subsets.items()})
+                if splice is not None:
+                    cell = pooled.get((name, seed))
+                    if cell is None:
+                        row.update(accepted=False, splice_status="incomplete")
+                    else:
+                        if cell.get("full_coverage") is not True:
+                            raise ValueError(f"Splice summary has incomplete pooled coverage for {run.name}.")
+                        if run.name not in report["sae_sha256"]:
+                            raise ValueError(f"Splice summary SAE checkpoints differ for {run.name}.")
+                        if kind == "visual" and "recovery_pooled" not in cell:
+                            raise ValueError(f"Regenerate the splice summary with per-position means for {run.name}.")
+                        recovery, gap = cell["recovery"], cell["gap"]
+                        recovery_replay, replay_ok = cell["recovery_replay"], cell["replay_ok"]
+                        dead = row["train_dead_fraction"]
+                        accepted = splice_accepted(gap, recovery_replay, replay_ok)
+                        row.update(splice_recovery=recovery, splice_gap=gap,
+                                   splice_recovery_replay=recovery_replay,
+                                   splice_replay_ratio=cell["replay_ratio"], splice_replay_ok=replay_ok,
+                                   accepted=None if accepted is None else accepted and dead is not None and dead < DEAD_MAX)
             sae_rows.append(row)
         rows.extend(sae_rows)
         verdicts[name] = {"all_seeds_accepted": all(row["accepted"] for row in sae_rows)}
+        if splice is not None and any(row["accepted"] is None for row in sae_rows):
+            verdicts[name] = {"all_seeds_accepted": None, "verdict": "uninformative"}
 
     result = _finite_or_none({
         "rows": rows, "saes": verdicts, "thresholds": {"fvu_max": FVU_MAX, "dead_max": DEAD_MAX},
@@ -101,13 +138,28 @@ def summarize(sae_root, collect_root, output, device="cpu") -> dict:
         ("name", "SAE"), ("seed", "Seed"), ("status", "Status"), ("fvu", "Task-val FVU"),
         ("glyph_fvu", "Glyph FVU"), ("background_fvu", "Background FVU"),
         ("final_fvu", "Final FVU"), ("non_final_fvu", "Non-final FVU"), ("l0", "L0"),
+    ]
+    if any("task_train_fvu" in row for row in rows):
+        columns.append(("task_train_fvu", "Task train FVU"))
+    columns.extend([
         ("train_dead_fraction", "Train dead"), ("val_dead_fraction", "Val dead"),
         ("val_extra_fvu", "C4/shape val FVU"), ("accepted", "Accepted"),
-    ]
+    ])
+    rule = ("Each seed must meet task-val FVU <= 0.05 for visual SAEs or <= 0.01 for text SAEs "
+            "and have a training dead fraction < 0.10.")
+    if splice is not None:
+        result["thresholds"] = {"splice_min": 0.90, "gap_min": 0.1, "replay_ratio_max": 0.10,
+                                "dead_max": DEAD_MAX, "fvu_gating": False}
+        result["inputs"]["splice"] = str(splice)
+        columns[-1:-1] = [("splice_recovery", "Splice recovery"), ("splice_gap", "Replay gap"),
+                          ("splice_recovery_replay", "Replay recovery"), ("splice_replay_ratio", "Replay ratio")]
+        rule = ("Each seed requires replay-reference recovery >= 0.90 across inks and templates, a "
+                "mean-minus-replay loss gap >= 0.1, a replay ratio <= 0.10, and a training dead fraction "
+                "< 0.10. Site a uses the per-position mean. "
+                "Smaller gaps are uninformative.")
     lines = [
         "# Q2 Stroop SAE acceptance", "",
-        "Each seed must meet task-val FVU <= 0.05 for visual SAEs or <= 0.01 for text SAEs "
-        "and have a training dead fraction < 0.10.", "",
+        rule, "",
         "| " + " | ".join(label for _, label in columns) + " |",
         "| " + " | ".join("---" for _ in columns) + " |",
     ]
@@ -116,7 +168,7 @@ def summarize(sae_root, collect_root, output, device="cpu") -> dict:
         for key, _ in columns:
             value = row.get(key)
             if key == "accepted":
-                cells.append("yes" if value else "no")
+                cells.append("n/a" if value is None else "yes" if value else "no")
             elif value is None:
                 cells.append("-")
             else:
@@ -124,7 +176,8 @@ def summarize(sae_root, collect_root, output, device="cpu") -> dict:
         lines.append("| " + " | ".join(cells) + " |")
     lines.extend(["", "All seeds accepted for each SAE"])
     for name, verdict in verdicts.items():
-        lines.append(f"- {name} {'yes' if verdict['all_seeds_accepted'] else 'no'}")
+        label = verdict.get("verdict", "yes" if verdict["all_seeds_accepted"] else "no")
+        lines.append(f"- {name} {label}")
 
     atomic_json(output / "sae_summary.json", result)
     fd, temporary = tempfile.mkstemp(dir=output, prefix=".partial-")
@@ -143,8 +196,9 @@ def main():
     parser.add_argument("--collect-root", required=True)
     parser.add_argument("--output", required=True)
     parser.add_argument("--device", default="cpu")
+    parser.add_argument("--splice", help="Splice recovery summary JSON")
     args = parser.parse_args()
-    summarize(args.sae_root, args.collect_root, args.output, args.device)
+    summarize(args.sae_root, args.collect_root, args.output, args.device, args.splice)
 
 
 if __name__ == "__main__":

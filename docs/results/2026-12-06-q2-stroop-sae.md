@@ -3,6 +3,8 @@
 Date: 2026-12-06. Design: `docs/experiments/2026-12-02-q2-stroop.md` (phase 2, items 1-4). Code:
 `experiments/stroop/` (`sae_collect.py`, `sae_summary.py`, `sae_codes.py`, `sae_transfer.py` and
 their Slurm scripts), uncommitted at the time of the runs on branch `q2-stroop` (base `0bc98c9`).
+The readout (question 4) was recomputed on 2026-12-06 from the saved codes after a code audit; see
+"Readout revision" below. The first readout is superseded and kept only for comparison.
 Model: Qwen2-VL-7B-Instruct, revision `eed13092ef92e448dd6875b2a00151bd3f7db0ac`, bf16, one A100 on
 NYU Burst. Evaluation dataset: the phase 0/1 dataset (seed 20261202): dev 132 groups, test_iid 54,
 test_font 54. SAE training data: the separate `sae_train` split of the same generator.
@@ -47,12 +49,21 @@ autoencoder (SAE) codes at those sites carry the same edit:
    which the SAE meets the pre-registered "carries" rule (>= 0.80 for all three seeds, unscaled) is
    k = 4 at c21 and c24 (0.85-0.93) and k = 64 at a6 and a12 (0.87-0.93). At the image tokens 4
    PCA directions recover 0.91-0.97. The largest norm-matched random point fraction is 0.122.
-4. **The code-level conflict readout disagrees with the raw readout.** At site a the raw ink
-   projection shows no detectable incongruent change (intervals include 0), while ink-selective SAE
-   latents report an increase; the SAE-minus-raw interval excludes 0 in all 12 visual incongruent
-   cells (2 sites x 2 splits x 3 seeds). At site c the raw projection shows attenuation in every
-   incongruent cell (-0.13 to -0.35 of the neutral selectivity); the SAE estimates and flags vary
-   by seed and template (for example c21 t0 iid: +1.08, +0.01, -0.17).
+4. **Revised readout: the color-word change in the ink signal also occurs on congruent trials, and
+   the SAE aggregate matches it only in direction at site a and inconsistently at site c.** With the
+   same within-group ink contrast on both sides, the raw residual changes in the same direction for
+   incongruent and congruent words at every site (the congruent-minus-incongruent difference was not
+   estimated directly). At the final token (site c) the ink contrast in color-word groups is 12-37%
+   below neutral for both cohorts (incongruent -0.12 to -0.33, congruent -0.17 to -0.37); within the
+   neutral font-size range the incongruent reduction persists. At the image tokens (site a) the
+   contrast is higher than neutral for both cohorts (+0.16 to +0.46); within that range the
+   incongruent point estimates are about a quarter (iid) to two fifths (held-out fonts) smaller, and
+   no congruent estimate is available. The SAE aggregate exceeds the raw aggregate in all 24 site a
+   cells (10 intervals exclude 0; the two aggregates weight inks differently) and agrees only
+   inconsistently at site c (18 of 48 flags, both signs, seed-dependent). A permutation-calibrated
+   absorption test flags no latent at site a and 59-82% of eligible latents at site c. The first
+   readout's level-based site a pattern (raw near 0 on incongruent, raw far above SAE on congruent)
+   and its absorption counts are withdrawn (asymmetric metric and an uncalibrated screen).
 5. **Follow-up (conflict pairs, c24, test_iid).** The rank-1 PCA projection fit on dev neutral
    pairs recovers a smaller share of the (already smaller) raw ink effect on color-word pairs than
    on neutral pairs: 0.89 [0.84, 0.92] versus 0.970 [0.945, 1.002] (follow-up run), and 0.75 [0.72, 0.85] on
@@ -75,6 +86,7 @@ autoencoder (SAE) codes at those sites carry the same edit:
 | Codes: capture, prepare, readout | 59920 | 14:10 | `sae_codes/`, `sae_codes/prepared/`, `sae_codes/readout/` |
 | Edit writes (108 test groups) | 59921 | 1:24:54 | `sae_transfer/` (4896 rows, 0 excluded) |
 | Follow-up: conflict budget (c24, test_iid) | 59962 (first submission 59959 held by Slurm, cancelled) | 09:59 | `sae_transfer_conflict/` |
+| Readout revision (CPU only, from saved codes) | interactive OOD session, partition n2c48m24, 2026-12-06 | 12 s | `sae_codes/readout_v2/` |
 
 Run checks:
 - Every run checks provenance: the codes capture against the SAE checkpoint hashes, the prepared
@@ -91,7 +103,8 @@ Run checks:
 - No pair was excluded (the exclusion rule is the phase 1 rule).
 
 Local copies of the four summaries (`sae_summary.md`, `readout.md`, transfer and follow-up
-`summary.md`) are in `runs/q2_stroop_p2_dl/` (not tracked). Per-seed training curves and train FVU
+`summary.md`) are in `runs/q2_stroop_p2_dl/` (not tracked), and the revised
+readout (`readout.md`, `readout.json`) in `runs/q2_stroop_p2_dl/readout_v2/`. Per-seed training curves and train FVU
 are in `sae/<name>_s<seed>/metrics.json` on Burst.
 
 Elapsed times are from the Slurm logs and `sacct`. The c21/c24 node failures (`NODE_FAIL`, each
@@ -140,20 +153,34 @@ phase 1), the receiver is image I and the donor I'. At a site and layer:
   interval (one resampling index matrix per cell, shared by all writes). Random writes were run
   only norm-matched.
 
-**Readout.** Ink selectivity of a latent is the fraction of variance explained by ink on the 48 dev
-neutral groups (eta_ink, after removing each group's mean across inks); word selectivity is the
-fraction explained by printed word on dev neutral and color-word groups (after removing each ink's
-mean across groups). For each ink, latents with eta_ink >= 0.5, nonzero on at least 1% of dev
-neutral observations, preferring that ink, and with a positive preferred-ink effect on test neutral
-groups are compared on test color-word groups against neutral groups:
-attenuation = (mean on conflict - mean on neutral at the preferred ink) / (neutral preferred-ink
-effect). 0 means "as in neutral", -1 means "down to the other-ink level". The same contrast is
-computed for the raw residual projected onto the dev ink direction of each ink (one projection per
-ink). The SAE value averages over eligible latents (counts differ by ink); the raw value averages the
-six inks equally. A flag marks a SAE-minus-raw interval that excludes 0. Test cohorts are small: 12
-neutral and 36 color groups per split. Absorption flags latents whose word-by-ink interaction eta is
-at least 0.5 and that are nonzero on at least 1% of dev color observations; this screen does not
-test that a latent fires only for one conjunction.
+**Readout (revised).** Ink selectivity of a latent is the fraction of variance explained by ink on
+the 48 dev neutral groups (eta_ink, after removing each group's mean across inks); word selectivity
+is the fraction explained by printed word on dev neutral and color-word groups (after removing each
+ink's mean across groups). For each ink c, latents with eta_ink >= 0.5, nonzero on at least 1% of
+dev neutral observations, preferring c, and with a positive contrast on test neutral groups are
+eligible. Each group is rendered in all six inks, so for a value v (a latent, or the raw residual
+projected onto the dev ink direction of c) the within-group ink contrast is
+s_c = v(ink c) - mean of v over the other five inks of the same group. The change is
+(mean s_c on the color cohort - mean s_c on neutral) / (mean s_c on neutral), computed in exactly
+the same way for latents and for raw projections. A shift shared by all inks of a group (for example
+a word-identity or glyph-size offset) cancels on both sides. 0 means "as in neutral"; negative means
+a weaker ink contrast. The cohorts for ink c are incongruent groups (word is another color) and
+congruent groups (word is c). The SAE value averages eligible latents (counts differ by ink); the raw
+value averages the six inks equally. A flag marks a SAE-minus-raw paired group-bootstrap interval
+(1000 draws) that excludes 0. Test cohorts are small: 12 neutral groups, 30 incongruent and 6
+congruent groups per ink and split.
+
+**Font-size control.** Glyph size is read from the dataset manifest (font size) and the saved glyph
+masks (token coverage), checked against the coverage recorded at capture (relative tolerance 1e-6,
+dataset ID matched). The size-matched readout repeats the contrast with color groups restricted to
+the neutral cohort's font-size range of that split, and reports NA when fewer than 6 groups remain
+for any ink.
+
+**Absorption (revised).** For latents nonzero on at least 1% of dev color-word observations, the
+word-by-ink interaction eta is compared with a null made by permuting printed-word labels across
+whole dev color groups (1000 permutations, seed 20261203); p-values are corrected by
+Benjamini-Hochberg at FDR 0.05. This screen does not test that a latent fires only for one
+conjunction.
 
 ## Results
 
@@ -174,6 +201,26 @@ from capacity, optimization or sampling limits, and the other seeds were not ins
 SAEs reconstruct the final prompt token (the site of the writes) worse than the other question
 tokens and held-out C4 poorly (FVU 0.35-0.36), and 45-48% of latents are dead on the task
 validation rows. Why the C4 mix did not yield a better C4 fit was not investigated.
+
+**Diagnosis of the acceptance failure (added 2026-12-06, from seed-0 `metrics.json` and
+`config.json`; no new runs).**
+- The FVU computation is standard: squared reconstruction error over squared deviation from the
+  evaluation set's own mean, in raw units, on group-held-out rows (every tenth group).
+- The thresholds were not calibrated. The visual bar (0.05) had no pilot; the text bar (0.01) was
+  carried over from Q1 arm C (0.008 on Q1 question tokens). The dictionaries are narrow: 4096 latents
+  for a 3584-dimensional residual (about 1.14 times d_model).
+- Visual SAEs meet the bar on their training rows (seed 0 train FVU 0.041 at a6, 0.046 at a12)
+  and miss it on held-out groups (0.066, 0.077). a12 had 89,362 training rows; 6000 steps of batch
+  4096 draw about 275 passes over them. The training rows come from 4 of the 10 layouts per word
+  and font (see Deviations). This pattern points to overfitting a small, repetitive training set
+  rather than to insufficient capacity alone; a6 reaches 0.044 on held-out shape-scene tokens.
+- Text SAEs: on the training mix the mean squared error per token is 3092 (c21) and 10,297 (c24),
+  against 110 and 444 on held-out question tokens and 4619 and 15,162 on held-out C4. Solving
+  p x task + (1 - p) x C4 = mix with the validation values gives a task row share of about 34% at
+  c21 and 33% at c24 (an approximation that uses validation errors for training rows); C4 then
+  supplies about 98% of the training loss, so question tokens have little weight in the objective.
+- Training had flattened under a constant learning rate (train MSE fell about 3% over the second
+  half at a6), so more steps of the same recipe are unlikely to close the gap.
 
 ### Geometry of the decoded edit (ink prompts, test_iid, seed 0)
 
@@ -211,7 +258,7 @@ Over all 144 ink cells (every pair type, including the three conflict subtypes) 
 fractions range from 0.950 to 1.087 (both extremes at c21 on test_font) and the lowest interval
 bound is 0.847 (c21, test_iid, incongruent->congruent, seed 2). On the word question the decoded
 write often tracks the raw write: test_iid neutral a6 raw -1.84 nats, decoded -1.68 to -1.86; c24
-conflict raw -0.17, decoded -0.11 to -0.13 (test_font). The exception is c21 test_font pooled
+conflict raw -0.17, decoded -0.11 to -0.13 (test_font). Divergent examples are c21 test_font pooled
 conflict, raw -0.065 versus decoded -0.003 to -0.011, and c21 test_font incongruent->congruent,
 raw -0.005 versus decoded +0.031 to +0.074; c21 word effects are small and variable, and no
 word-fidelity tolerance was pre-registered. On iid neutral pairs at a6 a real recolor also moves
@@ -274,53 +321,93 @@ edits (the SAE only ranks latents on dev; PCA also chooses its directions on dev
 advantage by construction; the SAE result is still the relevant one for whether its latents
 isolate the variable.
 
-### Stroop readout of the code
+### Stroop readout of the code (revised)
 
-Attenuation of ink-selective latents on test color-word groups relative to neutral (paired group
-bootstrap, 95% intervals), and the same contrast in the raw projection.
+Change in within-group ink contrast on test color-word groups relative to neutral (paired group
+bootstrap, 95% intervals; raw values are identical across SAE seeds). Selected cells; the full
+table (both templates, all seeds) is in `sae_codes/readout_v2/readout.md`.
 
-| Site | Split | Cohort | SAE seeds 0 / 1 / 2 | Raw | Flags (SAE != raw) |
-|---|---|---|---|---|---|
-| a6 | iid | incongruent | 0.72 / 0.73 / 0.77 | 0.14 [-0.02, 0.33] | 3/3 |
-| a6 | iid | congruent | 0.63 / 0.74 / 0.64 | 1.71 [1.38, 2.10] | 2/3 |
-| a12 | iid | incongruent | 0.82 / 0.85 / 0.87 | 0.05 [-0.09, 0.21] | 3/3 |
-| a12 | font | incongruent | 0.35 / 0.39 / 0.46 | -0.12 [-0.23, 0.04] | 3/3 |
-| c21_t0 | iid | incongruent | 1.08 / 0.01 / -0.17 | -0.23 [-0.29, -0.16] | 2/3 |
-| c24_t0 | iid | incongruent | -0.18 / -0.10 / -0.27 | -0.33 [-0.39, -0.27] | 3/3 |
-| c24_t1 | iid | incongruent | -0.30 / -0.30 / 0.01 | -0.23 [-0.26, -0.19] | 1/3 |
-| c24_t1 | font | incongruent | -0.30 / -0.31 / -0.04 | -0.24 [-0.27, -0.21] | 1/3 |
+| Site | Split | Cohort | Raw | SAE seeds 0 / 1 / 2 | Flags (SAE != raw) | Raw, size-matched |
+|---|---|---|---|---|---|---|
+| a6 | iid | incongruent | 0.46 [0.26, 0.71] | 0.72 / 0.79 / 0.76 | 3/3 | 0.34 [0.17, 0.57] |
+| a6 | iid | congruent | 0.45 [0.23, 0.71] | 0.62 / 0.65 / 0.49 | 0/3 | NA |
+| a12 | iid | incongruent | 0.41 [0.23, 0.63] | 0.82 / 0.80 / 0.82 | 3/3 | 0.30 [0.13, 0.52] |
+| a12 | font | incongruent | 0.18 [0.01, 0.42] | 0.31 / 0.33 / 0.39 | 2/3 | 0.11 [-0.06, 0.33] |
+| c21_t0 | iid | incongruent | -0.22 [-0.29, -0.14] | 0.10 / -0.24 / -0.21 | 1/3 | -0.20 [-0.28, -0.11] |
+| c21_t0 | iid | congruent | -0.27 [-0.34, -0.19] | 0.18 / -0.38 / -0.40 | 2/3 | NA |
+| c24_t0 | iid | incongruent | -0.30 [-0.36, -0.21] | -0.31 / -0.22 / -0.25 | 2/3 | -0.29 [-0.36, -0.21] |
+| c24_t0 | iid | congruent | -0.33 [-0.39, -0.26] | -0.31 / -0.12 / -0.43 | 0/3 | NA |
+| c24_t1 | font | incongruent | -0.26 [-0.30, -0.23] | -0.25 / -0.25 / -0.14 | 1/3 | -0.25 [-0.28, -0.21] |
 
-The full table (both splits, both templates, both cohorts, all seeds) is in
-`sae_codes/readout/readout.md`. SAE intervals at site a are wide and skewed (for example a6 seed 0
-iid incongruent 0.72 [0.27, 2.36]).
+Glyph size. Color-word groups are drawn larger than neutral groups: mean font size 64 (neutral)
+versus 70-83 (incongruent, by ink) on test_iid and 76 versus 88-104 on test_font; the congruent
+red groups average 131 and 153. The size-matched readout keeps 19-25 incongruent groups per ink;
+every congruent cell is NA (red keeps 0 groups), so the congruent cohort has no size control.
 
-- **Site a.** The raw projection shows no detectable incongruent change (intervals include 0,
-  though a12 font, -0.12 [-0.23, 0.04], leaves some attenuation possible), and a larger ink signal
-  on congruent trials (the printed word names the
-  ink). The selected-latent readout increases more than the raw projection on incongruent trials
-  (all 12 visual incongruent cells flagged) and, relative to the raw projection, a much smaller increase on congruent trials
-  (raw 1.71 vs SAE 0.63-0.74 at a6 iid). Reading conflict off these latents would suggest an
-  encoding effect that the raw projection does not show. Note that phase 1 tested a different
-  quantity (recolor-direction cosine), and an increase is not the degradation the encoding
-  hypothesis predicts.
-- **Site c.** The raw projection shows attenuation in every incongruent cell (-0.13 to -0.35).
-  Elsewhere at site c (c21 both templates, c24 template 1) the SAE estimates and flags vary by seed
-  (c21 t0 seed 0: +1.08). At c24
-  template 0 the SAE point estimates are negative for every seed on both splits (iid -0.10 to -0.27,
-  font -0.01 to -0.26) and reliably less attenuated than raw (all six SAE-minus-raw intervals exclude
-  0); only seed 2 has an SAE interval wholly below 0. The code alone therefore gives at most weak,
-  seed-dependent evidence of attenuation.
-- **Absorption.** At site a about 240-310 of 4096 latents per seed pass the dev word-by-ink
-  interaction screen; at site c 14-27. The congruent peak fraction (how often a flagged
-  latent peaks on the congruent combination) is 0.12-0.21 at site a and 0.25-0.52 at site c.
+- **The change also occurs on congruent trials.** In every site, template and split the raw
+  incongruent and congruent changes have the same sign (site a +0.16 to +0.46; site c -0.12 to
+  -0.37). At site c the congruent value is more negative in every cell (for example c21 t0 font
+  -0.29 versus -0.22). The intervals compare each cohort with neutral; the congruent-minus-incongruent
+  difference was not estimated, and with 6 congruent groups per ink and no size control for that
+  cohort, the size of any additional congruency effect is unresolved.
+- **Site c.** Final-token ink contrast is lower in color-word groups than in neutral groups at both
+  layers and templates (incongruent -0.12 to -0.33; every interval below 0). Restricting color groups
+  to the neutral font-size range moves the incongruent values by at most about 0.021 (for example
+  c21 t0 iid -0.222 to -0.203), so the reduction persists within that range. The restriction does
+  not balance the size distribution or hold word identity fixed, so size, glyph shape and word
+  identity remain possible contributors.
+- **Site a.** Image-token ink contrast is higher in color-word groups (incongruent +0.18 to +0.46).
+  Within the neutral font-size range it is about a quarter smaller (iid, for example a6 0.461 to
+  0.344) to two fifths smaller (font, a6 0.191 to 0.115, interval including 0). The restriction also
+  changes which words and layouts contribute, so the drop cannot be assigned to glyph size alone.
+- **SAE versus raw.** These compare the two reported aggregates: the SAE value averages eligible
+  latents (for a6 seed 0, 5, 12, 8, 11, 6 and 7 dev-selected latents per ink before the test filter)
+  while raw weights the six inks equally, so a gap can arise from ink weighting even if the two
+  agree within each ink. At site a the SAE aggregate exceeds raw in all 24 cells (2 layers x 2 splits x
+  2 cohorts x 3 seeds; 10 intervals exclude 0, all 6 test_iid incongruent cells among them), with
+  wide, right-skewed intervals (a12 seed 1 iid incongruent 0.80 [0.32, 3.49]). Size matching keeps
+  the excess (SAE-minus-raw 0.17-0.28 on test_iid incongruent) but only 2 of 6 of those intervals
+  then exclude 0. At site c the SAE usually has the raw sign, but 18 of 48 cells are flagged with
+  both signs and no pattern shared across seeds (c21 t0 iid incongruent: raw -0.222, SAE +0.095 / -0.240 / -0.214, only seed 0 flagged;
+  c24 t1 seed 2 is flagged in all four cells, seeds 0 and 1 in three and none).
+- **Absorption.** At site a no latent passes FDR 0.05 in any seed (1301-1668 eligible), and the
+  median observed interaction eta (0.16-0.19) is below the permutation null median (0.20-0.23). At
+  site c 40-71 of 62-93 eligible latents per seed pass (59-82%), with observed median eta 0.18-0.44
+  against null 0.08-0.19. Flagged site c latents peak on the congruent word-ink combination in
+  29-53% of cases (one of six combinations per word would give 17%).
 
-**Interpretation.** At site a the two readouts disagree: the latent readout shows a change on
-incongruent trials that the raw projection does not. Under the design's RQ2 reading this
-discrepancy points to an SAE artifact rather than a model effect, but the two readouts also average
-differently (eligible latents per ink versus six equally weighted ink directions), so the
-discrepancy alone does not prove the latents create the effect. At site c the latent readout is
-unstable across seeds and is not evidence either way, while the raw residual carries the readout
-attenuation found in phase 1.
+**Interpretation.** Under a metric applied identically to latents and raw projections, the raw
+residual shows lower final-token ink contrast in color-word groups than in neutral groups (12-37%),
+on congruent as well as incongruent trials; for the incongruent cohort the reduction persists within
+the neutral font-size range. Whether it reflects word meaning, glyph size or shape, or word identity
+is not resolved. Under the first (level) metric the congruent site c estimates varied by layer and
+template (+0.08 to +0.16 at c24 t0, -0.04 to -0.10 elsewhere); the revised contrast makes the congruent
+reduction consistent across the sampled layers, templates and splits. The level metric compared
+absolute preferred-ink values, which are susceptible to word or glyph offsets that the within-group
+subtraction cancels. The phase 1 behavioral finding that conflict lowers the
+recolor effect is not tested here; this readout measures representation contrast, not margins.
+At the image tokens the SAE aggregate reproduces the direction of the raw change in all 24 cells
+with larger point estimates throughout; at the final token its difference from raw excludes zero in
+18 of 48 cells, with both signs. This aggregate of selected latents is therefore not a dependable
+substitute for the raw readout at either site; because the aggregates weight inks differently, the image-token excess is not yet attributed
+to the SAE representation itself (that needs per-ink averages with equal ink weights on both sides). The site c absorption result means the text-side latents encode word-ink
+combinations beyond additive word and ink effects more often than chance; because font size depends
+on the word (short words are drawn larger, as the congruent red groups show), a size-by-ink
+interaction could produce part of it, and this test does not separate the two.
+
+**Readout revision.** A code audit before this note's revision found three problems in the first
+readout (`sae_codes/readout/`): (1) the SAE side used the absolute latent level at the preferred ink
+while the raw side projected onto ink-centered directions, so the two sides did not treat
+ink-independent offsets the same way; the revised within-group subtraction cancels such an offset
+in each channel on both sides (at a6 test_iid the raw value moved from 0.14 incongruent and 1.71
+congruent under the level metric to 0.46 and 0.45; the a6 SAE values changed little, 0.72 to 0.72
+and 0.63 to 0.62 for seed 0, although some SAE cells changed materially, for example a12 seed 2
+iid congruent 1.02 to 0.52);
+(2) color-word groups are larger than neutral groups, which no readout controlled; (3) the
+absorption screen (interaction eta >= 0.5) had no calibrated null for the observed latents, so its
+counts (242-308 at site a, 14-27 at site c) were not evidence. The revised code uses the symmetric contrast, adds the glyph-size
+table and size-matched readout, and replaces the screen with the permutation test; the level
+readout is still written (`conflict_level`) for comparison. The capture data and SAEs are unchanged.
 
 ### Follow-up: budget writes on conflict pairs (c24, test_iid)
 
@@ -383,6 +470,14 @@ cohorts, and it rests on one split and one site.
   k in {1, 4}, test_iid only, because of the GPU cap, and includes all trials (no correct-only
   comparison).
 - Fractions are ratios of group medians, as in phase 1.
+- The readout metric, the font-size control and the absorption test were changed after the first
+  readout results were seen, prompted by an audit of the code and design (see "Readout revision").
+  The revised readout is a post hoc correction, not a pre-registered analysis.
+- Readout eligibility (both the first and the revised readout) also requires a positive contrast on
+  the 12 test neutral groups of that split, which supply the denominator, and the filter is
+  reapplied in each bootstrap draw. The design has dev choose sparse components, so the readout is
+  conditional on a positive observed neutral contrast and is not a held-out test of dev-selected
+  latents.
 
 ## Limitations
 
@@ -390,7 +485,11 @@ cohorts, and it rests on one split and one site.
   might pass acceptance and change the budget and readout results.
 - PCA bases and latent rankings are fit on 48 dev neutral groups per ordered ink pair; at site c the
   PCA rank is capped at 48.
-- Small test cohorts (12 neutral, 36 color groups per split) make the readout intervals wide.
+- Small test cohorts (12 neutral groups, 30 incongruent and 6 congruent groups per ink and split)
+  make the readout intervals wide; the congruent cohort has no size-matched estimate.
+- The size control matches the font-size range, not the distribution, and font size is tied to the
+  printed word, so size and word identity are partly confounded in both the readout and the
+  absorption test.
 - The writes test sufficiency at one site and layer at a time; they do not show that the model uses
   the SAE latents.
 - Same synthetic-stimulus limits as phases 0 and 1.

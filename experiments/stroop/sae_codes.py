@@ -10,6 +10,7 @@ import zlib
 import numpy as np
 from PIL import Image
 
+from experiments.stroop import dataset
 from experiments.stroop.capture import HookedStates, coverage_weights, site_positions
 from experiments.stroop.dataset import COLOR_WORDS, QUESTIONS, load_dataset
 from experiments.stroop.geometry import PAIRS, TEST_SPLITS
@@ -27,6 +28,8 @@ TOP_K = (1, 4, 16, 64)
 N_RANDOM = 3
 BASIS_SEED = 20261202
 BOOT_SEED = 20261202
+DATASET_SEED = 20261202
+N_PERM = 1000
 CAPTURE_SPLITS = ("dev", "test_iid", "test_font")
 COHORTS = ("incongruent", "congruent")
 
@@ -333,22 +336,58 @@ def _distribution(eta, live):
                           for q in quantiles}}
 
 
+def _interaction_eta(cells):
+    """Measure interaction eta over the word and ink axes of cell means."""
+    centered = cells - cells.mean(axis=(-3, -2), keepdims=True)
+    interaction = (centered - centered.mean(axis=-3, keepdims=True)
+                   - centered.mean(axis=-2, keepdims=True))
+    return _ratio(np.square(interaction).sum(axis=(-3, -2)),
+                  np.square(centered).sum(axis=(-3, -2)))
+
+
 def _absorption(color, words, neutral):
-    cells = np.stack([color[words == word].mean(axis=0) for word in COLOR_WORDS])
-    grand = cells.mean(axis=(0, 1))
-    interaction = cells - cells.mean(axis=0) - cells.mean(axis=1, keepdims=True) + grand
-    eta = _ratio(np.square(interaction).sum(axis=(0, 1)),
-                 np.square(cells - grand).sum(axis=(0, 1)))
-    flagged = np.flatnonzero((eta >= 0.5) & ((color != 0).mean(axis=(0, 1)) >= 0.01))
+    eligible = np.flatnonzero((color != 0).mean(axis=(0, 1)) >= 0.01)
+    n_eligible = len(eligible)
+    membership = np.asarray(words) == np.asarray(COLOR_WORDS)[:, None]
+    weights = membership / membership.sum(axis=1, keepdims=True)
+    values = color[:, :, eligible].reshape(len(color), color.shape[1] * n_eligible)
+    cell_shape = (len(COLOR_WORDS), color.shape[1], n_eligible)
+    cells = (weights @ values).reshape(cell_shape)
+    eta = _interaction_eta(cells)
+
+    rng = np.random.default_rng(BOOT_SEED + 1)
+    null = np.empty((N_PERM, n_eligible))
+    if n_eligible:
+        # Stack word-mean weights for several permutations in one matrix product.
+        for start in range(0, N_PERM, 32):
+            stop = min(start + 32, N_PERM)
+            permutations = np.stack([rng.permutation(len(color)) for _ in range(start, stop)])
+            batch = weights[:, permutations].transpose(1, 0, 2)
+            means = batch.reshape(-1, len(color)) @ values
+            null[start:stop] = _interaction_eta(means.reshape(-1, *cell_shape))
+
+    # Treat roundoff in mathematically equal statistics as ties.
+    exceedances = ((null >= eta) | np.isclose(null, eta, rtol=0, atol=1e-12)).sum(axis=0)
+    pvalues = np.where(np.isfinite(eta), (1 + exceedances) / (1 + N_PERM), 1.0)
+    order = np.argsort(pvalues, kind="stable")
+    passed = np.flatnonzero(pvalues[order] * n_eligible <= 0.05 * np.arange(1, n_eligible + 1))
+    flagged = order[:passed[-1] + 1] if len(passed) else order[:0]
     neutral_ink = neutral.mean(axis=0)
     details = []
     for m in flagged[np.argsort(-eta[flagged], kind="stable")]:
         w, c = np.unravel_index(cells[:, :, m].argmax(), cells.shape[:2])
-        details.append({"latent": int(m), "eta_int": float(eta[m]), "word": COLOR_WORDS[w],
+        latent = eligible[m]
+        details.append({"latent": int(latent), "eta_int": float(eta[m]), "word": COLOR_WORDS[w],
+                        "p_value": float(pvalues[m]),
                         "ink": COLOR_WORDS[c], "congruent": bool(w == c),
                         "peak_activation": float(cells[w, c, m]),
-                        "neutral_same_ink": float(neutral_ink[c, m])})
-    return {"count": len(details), "congruent_peak_fraction": (
+                        "neutral_same_ink": float(neutral_ink[c, latent])})
+    observed_defined = eta[np.isfinite(eta)]
+    null_defined = null[np.isfinite(null)]
+    return {"n_eligible": n_eligible, "count_uncalibrated": int((eta >= 0.5).sum()),
+            "observed_eta_median": float(np.median(observed_defined)) if observed_defined.size else None,
+            "null_eta_median": float(np.median(null_defined)) if null_defined.size else None,
+            "count": len(details), "congruent_peak_fraction": (
         sum(row["congruent"] for row in details) / len(details) if details else None),
         "flagged": details, "top10": details[:10]}
 
@@ -370,8 +409,13 @@ def _interval(values):
             "ci95": np.percentile(samples, [2.5, 97.5]).tolist() if len(samples) else None}
 
 
-def _conflict(z, projections, selected, preferred, neutral, color, words, weights):
-    """Use paired group draws for the SAE, raw, and difference intervals."""
+def _ink_contrast(values, c):
+    return values[:, c] - values[:, np.arange(len(COLOR_WORDS)) != c].mean(axis=1)
+
+
+def _conflict(z, projections, selected, preferred, neutral, color, words, weights, *,
+              level=False, cohorts=COHORTS):
+    """Use paired group draws and ink contrasts so shared shifts cancel on both sides."""
     wn, wc = weights
     n_draws = len(wn)
     sae_sums = np.zeros((len(COHORTS), n_draws))
@@ -382,17 +426,21 @@ def _conflict(z, projections, selected, preferred, neutral, color, words, weight
         indices = np.flatnonzero(selected & (preferred == c))
         # The last channel is the raw projection for this particular preferred ink.
         raw = projections[:, :, c]
-        neutral_z = z[neutral][:, :, indices]
-        values = np.concatenate((neutral_z, raw[neutral, :, None]), axis=-1)
-        base = wn @ values[:, c] / wn.shape[1]
-        other = values[:, np.arange(len(COLOR_WORDS)) != c].mean(axis=1)
-        effects = wn @ (values[:, c] - other) / wn.shape[1]
+        values = np.concatenate((z[np.ix_(neutral, range(len(COLOR_WORDS)), indices)],
+                                 raw[neutral, :, None]), axis=-1)
+        # This test-neutral positivity filter uses the same contrast as the primary readout.
+        effects = wn @ _ink_contrast(values, c) / wn.shape[1]
+        base = wn @ values[:, c] / wn.shape[1] if level else effects
         positive = effects[:, :-1] > 0
         used += positive.sum(axis=1)
         skipped[ink] = {"sae": int((~positive[0]).sum()), "raw": bool(not effects[0, -1] > 0)}
-        color_values = np.column_stack((z[color, c][:, indices], raw[color, c]))
+        values = np.concatenate((z[np.ix_(color, range(len(COLOR_WORDS)), indices)],
+                                 raw[color, :, None]), axis=-1)
+        color_values = values[:, c] if level else _ink_contrast(values, c)
         congruent = words[color] == ink
         for cohort_index, mask in enumerate((~congruent, congruent)):
+            if COHORTS[cohort_index] not in cohorts:
+                continue
             counts = wc[:, mask].sum(axis=1, keepdims=True)
             mean = _ratio(wc[:, mask] @ color_values[mask], counts)
             att = _ratio(mean - base, effects)
@@ -403,13 +451,18 @@ def _conflict(z, projections, selected, preferred, neutral, color, words, weight
     result = {"n_neutral": int(neutral.sum()), "n_color": int(color.sum()),
               "n_sae_used": int(used[0]), "skipped_nonpositive_by_ink": skipped}
     for index, cohort in enumerate(COHORTS):
+        if cohort not in cohorts:
+            continue
         sae = _ratio(sae_sums[index], used)
         raw = raw_sums[index] / len(COLOR_WORDS)
         difference = _interval(sae - raw)
         ci = difference["ci95"]
+        # Identical contrasts can differ by roundoff after projection and normalization.
+        zero_tol = 0 if level else 16 * np.finfo(np.float64).eps
         result[cohort] = {"att_sae": _interval(sae), "att_raw": _interval(raw),
                           "difference": difference, "change_in_z": bool(
-                              difference["estimate"] is not None and ci and (ci[0] > 0 or ci[1] < 0))}
+                              difference["estimate"] is not None and ci
+                              and (ci[0] > zero_tol or ci[1] < -zero_tol))}
     return result
 
 
@@ -417,11 +470,81 @@ def _stack(records, key):
     return np.stack([r["arrays"][key] for r in records]).astype(np.float64)
 
 
-def readout(codes_dir, output, n_boot=1000):
+def _glyph_sizes(records, splits, seed, data=None, manifest=None):
+    if data is None:
+        directory = dataset.font_dir()
+    else:
+        manifest_groups = {g["group_id"]: g for g in manifest["groups"]}
+    tolerance = 1e-2 if data is None else 1e-6
+    sizes = np.full(len(records), np.nan)
+    coverage = np.full_like(sizes, np.nan)
+    groups = {}
+    for split in TEST_SPLITS:
+        if data is None:
+            candidates = {g["group_id"]: g for g in dataset.plan_groups(split, seed, 448, directory)}
+            source = f"dataset plan with seed {seed}"
+        else:
+            candidates = manifest_groups
+            source = "dataset manifest"
+        for index in np.flatnonzero(splits == split):
+            meta = records[index]["meta"]
+            group_id = meta["group_id"]
+            group = candidates.get(group_id)
+            if (group is None or group.get("split", split) != split
+                    or any(group.get(key) != meta[key] for key in ("word", "word_type", "font")
+                           if key in meta)):
+                raise ValueError(f"Cannot match test group {group_id} in split {split} to the {source}.")
+            size = group["font_size"]
+            if data is not None:
+                with Image.open(Path(data) / group["mask"]) as mask:
+                    measured = float(coverage_weights(mask, 448).sum())
+            else:
+                with dataset.glyph_mask(group["text"], directory / group["font"], size,
+                                        group["text_origin"], 448) as mask:
+                    measured = float(coverage_weights(mask, 448).sum())
+            captured = meta.get("coverage_sum")
+            if captured is None or not np.isclose(measured, captured, rtol=tolerance, atol=1e-6):
+                raise ValueError(f"Glyph coverage mismatch for test group {group_id} using the {source}: "
+                                 f"captured {captured}, measured {measured}.")
+            coverage[index] = measured
+            sizes[index] = size
+            groups[group_id] = {"font_size": size, "coverage": float(coverage[index])}
+    return sizes, coverage, groups
+
+
+def _glyph_stats(sizes, coverage, mask):
+    stats = {"n_groups": int(mask.sum())}
+    for key, values in (("font_size", sizes[mask]), ("coverage", coverage[mask])):
+        stats[key] = {
+            "mean": float(values.mean()) if len(values) else None,
+            "range": [float(values.min()), float(values.max())] if len(values) else None,
+        }
+    return stats
+
+
+def _size_matched_groups(sizes, neutral, color, words):
+    lo, hi = sizes[neutral].min(), sizes[neutral].max()
+    retained = color & (sizes >= lo) & (sizes <= hi)
+    counts = {
+        "incongruent": {ink: int((retained & (words != ink)).sum()) for ink in COLOR_WORDS},
+        "congruent": {ink: int((retained & (words == ink)).sum()) for ink in COLOR_WORDS},
+    }
+    return retained, counts
+
+
+def readout(codes_dir, output, n_boot=1000, seed=DATASET_SEED, data=None):
     if n_boot < 1:
         raise ValueError("n_boot must be positive.")
     records = _load_records(codes_dir, include_tokens=False)
-    expected = read_json(Path(codes_dir) / "run.json")["spec"]["config"]["group_ids"]
+    run = read_json(Path(codes_dir) / "run.json")
+    config = run["spec"]["config"]
+    manifest = None
+    if data is not None:
+        manifest = load_dataset(data, verify_images=False)
+        if manifest["dataset_id"] != config.get("dataset_id"):
+            raise ValueError(f"Dataset ID mismatch: codes run has {config.get('dataset_id')}, "
+                             f"provided dataset has {manifest['dataset_id']}.")
+    expected = config["group_ids"]
     observed = [r["meta"]["group_id"] for r in records]
     if sorted(observed) != sorted(expected):
         missing = sorted(set(expected) - set(observed))
@@ -443,8 +566,26 @@ def readout(codes_dir, output, n_boot=1000):
         tc = (splits == split) & (types == "color")
         tests[split] = (tn, tc, words, (_bootstrap_weights(tn.sum(), n_boot, rng),
                                        _bootstrap_weights(tc.sum(), n_boot, rng)))
-    summary = {"codes_run_id": read_json(Path(codes_dir) / "run.json")["run_id"],
+    dataset_seed = config.get("dataset_seed", config.get("seed", seed))
+    sizes, coverage, groups = _glyph_sizes(records, splits, dataset_seed, data=data, manifest=manifest)
+    glyph_size = {}
+    matched = {}
+    for split, (tn, tc, _, _) in tests.items():
+        glyph_size[split] = {
+            "neutral": _glyph_stats(sizes, coverage, tn),
+            "incongruent": {ink: _glyph_stats(sizes, coverage, tc & (words != ink))
+                            for ink in COLOR_WORDS},
+            "congruent": {ink: _glyph_stats(sizes, coverage, tc & (words == ink))
+                          for ink in COLOR_WORDS},
+        }
+        retained, counts = _size_matched_groups(sizes, tn, tc, words)
+        matched[split] = (retained, counts, _bootstrap_weights(retained.sum(), n_boot, rng)
+                          if any(min(count.values()) >= 6 for count in counts.values()) else None)
+    summary = {"codes_run_id": run["run_id"], "conflict_metric": "within_group_contrast",
                "boot_seed": BOOT_SEED, "n_boot": n_boot, "inks": COLOR_WORDS,
+               "dataset_seed": dataset_seed, "glyph_source": "dataset_masks" if data is not None else "reconstructed",
+               "glyph_size": glyph_size, "glyph_groups": groups,
+               "absorption_n_perm": N_PERM, "absorption_perm_seed": BOOT_SEED + 1,
                "n_dev_neutral": int(neutral.sum()), "n_dev_color": int(color.sum()), "sites": {}}
     for site, _, raw_key, code_key in _sites():
         h = _stack(records, raw_key)
@@ -453,14 +594,30 @@ def readout(codes_dir, output, n_boot=1000):
         directions = _ratio(centered, np.linalg.norm(centered, axis=0))
         projections = h @ directions
         seeds = summary["sites"][site] = {}
-        for seed in SEEDS:
-            z = _stack(records, f"{code_key}_s{seed}")
+        for sae_seed in SEEDS:
+            z = _stack(records, f"{code_key}_s{sae_seed}")
             zn = z[neutral]
             eta_i, preferred = ink_selectivity(zn, words[neutral])
             eta_w = word_selectivity(z[dev], words[dev])
             frequency = (zn != 0).mean(axis=(0, 1))
             selected = (frequency >= 0.01) & (eta_i >= 0.5)
-            seeds[str(seed)] = {
+            absorption = _absorption(z[color], words[color], zn)
+            uncalibrated = absorption.pop("count_uncalibrated")
+            size_matched = {}
+            for split, (retained, counts, wc) in matched.items():
+                tn, _, _, (wn, _) = tests[split]
+                cohorts = tuple(cohort for cohort in COHORTS if min(counts[cohort].values()) >= 6)
+                result = (_conflict(z, projections, selected, preferred, tn, retained, words,
+                                    (wn, wc), cohorts=cohorts) if cohorts else
+                          {"n_neutral": int(tn.sum()), "n_color": int(retained.sum())})
+                reasons = {}
+                for cohort in COHORTS:
+                    if cohort not in cohorts:
+                        result[cohort] = None
+                        reasons[cohort] = "Fewer than 6 retained groups for at least one ink."
+                result.update(retained_counts=counts, reasons=reasons)
+                size_matched[split] = result
+            seeds[str(sae_seed)] = {
                 "ink_selective_counts": {ink: int((selected & (preferred == c)).sum())
                                          for c, ink in enumerate(COLOR_WORDS)},
                 "eta_ink": _distribution(eta_i, frequency > 0),
@@ -469,7 +626,11 @@ def readout(codes_dir, output, n_boot=1000):
                             "eta_word": list(map(_number, eta_w)), "ink_selective": selected.tolist()},
                 "conflict": {split: _conflict(z, projections, selected, preferred, *args)
                              for split, args in tests.items()},
-                "absorption": _absorption(z[color], words[color], zn),
+                "conflict_size_matched": size_matched,
+                "conflict_level": {split: _conflict(z, projections, selected, preferred, *args,
+                                                    level=True) for split, args in tests.items()},
+                "absorption": absorption,
+                "absorption_uncalibrated": {"count": uncalibrated},
             }
     output = Path(output)
     atomic_json(output / "readout.json", summary)
@@ -485,35 +646,68 @@ def _markdown(summary):
     selectivity = ["## Dev selectivity", "", "Ink counts follow " + ", ".join(COLOR_WORDS) + ".",
                    "", "| Site | Seed | Selected by ink | Ink eta >= 0.5 | Word eta >= 0.5 |",
                    "| --- | ---: | --- | ---: | ---: |"]
+    conflict_columns = ["| Site | Seed | Split | Cohort | SAE | Raw | SAE minus raw | Flag |",
+                        "| --- | ---: | --- | --- | --- | --- | --- | --- |"]
     conflict = ["## Test conflict readout", "",
-                "Relative activation changes from neutral, with paired group-bootstrap 95% intervals.",
-                "", "| Site | Seed | Split | Cohort | SAE | Raw | SAE minus raw | Flag |",
-                "| --- | ---: | --- | --- | --- | --- | --- | --- |"]
+                "Relative changes in within-group ink contrast from neutral, with paired "
+                "group-bootstrap 95% intervals.", "", *conflict_columns]
+    size = ["## Test glyph size", "",
+            "| Split | Cohort | Ink | Groups | Font size mean [range] | Coverage mean [range] |",
+            "| --- | --- | --- | ---: | --- | --- |"]
+    for split, cohorts in summary["glyph_size"].items():
+        for cohort, stats in cohorts.items():
+            by_ink = {"All": stats} if cohort == "neutral" else stats
+            for ink, row in by_ink.items():
+                measurements = []
+                for key in ("font_size", "coverage"):
+                    lo, hi = row[key]["range"] or [None, None]
+                    measurements.append(f"{_fmt(row[key]['mean'])} [{_fmt(lo)}, {_fmt(hi)}]")
+                size.append(f"| {split} | {cohort} | {ink} | {row['n_groups']} | "
+                            + " | ".join(measurements) + " |")
+    matched = ["## Size-matched conflict readout", "",
+               "Color groups within the neutral font-size range. Retained counts follow "
+               + ", ".join(COLOR_WORDS) + ".", "",
+               conflict_columns[0] + " Retained by ink | Reason |",
+               conflict_columns[1] + " --- | --- |"]
+    level = ["## Level-based conflict readout", "",
+             "Level metric, not comparable between SAE and raw; kept for reference.", "",
+             *conflict_columns]
     absorption = ["## Dev absorption", "",
-                  "| Site | Seed | Flagged | Congruent peak fraction | Highest interaction latent |",
-                  "| --- | ---: | ---: | ---: | --- |"]
+                  "| Site | Seed | Eligible | Flagged at FDR 0.05 | Observed median eta | "
+                  "Null median eta | Congruent peak fraction | Highest interaction latent |",
+                  "| --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |"]
     for site, seeds in summary["sites"].items():
         for seed, row in seeds.items():
             counts = ", ".join(str(row["ink_selective_counts"][ink]) for ink in COLOR_WORDS)
             prefix = f"| {site} | {seed} |"
             selectivity.append(f"{prefix} {counts} | {row['eta_ink']['count_ge_0.5']} | "
                                f"{row['eta_word']['count_ge_0.5']} |")
-            for split, cohorts in row["conflict"].items():
-                for cohort in COHORTS:
-                    cell = cohorts[cohort]
-                    estimates = []
-                    for key in ("att_sae", "att_raw", "difference"):
-                        value = cell[key]
-                        lo, hi = value["ci95"] or [None, None]
-                        estimates.append(f"{_fmt(value['estimate'])} [{_fmt(lo)}, {_fmt(hi)}]")
-                    conflict.append(f"{prefix} {split} | {cohort} | " + " | ".join(estimates)
-                                    + (" | yes |" if cell["change_in_z"] else " | no |"))
+            for table, key in ((conflict, "conflict"), (matched, "conflict_size_matched"),
+                               (level, "conflict_level")):
+                for split, cohorts in row[key].items():
+                    for cohort in COHORTS:
+                        cell = cohorts[cohort]
+                        estimates = ["NA"] * 4
+                        if cell is not None:
+                            for index, metric in enumerate(("att_sae", "att_raw", "difference")):
+                                value = cell[metric]
+                                lo, hi = value["ci95"] or [None, None]
+                                estimates[index] = f"{_fmt(value['estimate'])} [{_fmt(lo)}, {_fmt(hi)}]"
+                            estimates[3] = "yes" if cell["change_in_z"] else "no"
+                        if key == "conflict_size_matched":
+                            estimates.append(", ".join(str(cohorts["retained_counts"][cohort][ink])
+                                                       for ink in COLOR_WORDS))
+                            estimates.append(cohorts["reasons"].get(cohort, ""))
+                        table.append(f"{prefix} {split} | {cohort} | " + " | ".join(estimates) + " |")
             a = row["absorption"]
             peak = a["top10"][0]["latent"] if a["count"] else "NA"
-            absorption.append(f"{prefix} {a['count']} | {_fmt(a['congruent_peak_fraction'])} | {peak} |")
+            absorption.append(f"{prefix} {a['n_eligible']} | {a['count']} | "
+                              f"{_fmt(a['observed_eta_median'])} | {_fmt(a['null_eta_median'])} | "
+                              f"{_fmt(a['congruent_peak_fraction'])} | {peak} |")
     return "\n".join(["# Stroop SAE readout", "", f"Capture run `{summary['codes_run_id']}`. "
                       f"{summary['n_boot']} bootstrap draws with seed {BOOT_SEED}.", "",
-                      *selectivity, "", *conflict, "", *absorption, ""])
+                      *selectivity, "", *conflict, "", *size, "", *matched, "", *level, "",
+                      *absorption, ""])
 
 
 def main():
@@ -539,11 +733,13 @@ def main():
     read.add_argument("--codes", required=True)
     read.add_argument("--output", required=True)
     read.add_argument("--n-boot", type=int, default=1000)
+    read.add_argument("--seed", type=int, default=DATASET_SEED, help="Fallback dataset seed")
+    read.add_argument("--data", help="Dataset directory for exact saved glyph masks")
     args = parser.parse_args()
     if args.command == "prepare":
         prepare(args.codes, args.sae_root, args.output, args.device)
     elif args.command == "readout":
-        readout(args.codes, args.output, args.n_boot)
+        readout(args.codes, args.output, args.n_boot, args.seed, data=args.data)
     else:
         from experiments.visual_binding.collect import backend_from_args
 

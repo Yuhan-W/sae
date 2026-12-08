@@ -38,7 +38,8 @@ step capture "$PY" -m experiments.stroop.sae_codes capture "${capture_args[@]}"
 if [[ -z "$MAX_GROUPS" ]]; then
     step prepare "$PY" -m experiments.stroop.sae_codes prepare --codes "$OUT" \
         --sae-root "$SAE_ROOT" --output "$OUT/prepared" --device cuda
-    step readout "$PY" -m experiments.stroop.sae_codes readout --codes "$OUT" --output "$OUT/readout"
+    step readout "$PY" -m experiments.stroop.sae_codes readout --codes "$OUT" --output "$OUT/readout" \
+        --data "$DATA"
 fi
 if [[ -n "${SLURM_JOB_ID:-}" ]]; then
     sacct -j "$SLURM_JOB_ID" --format=JobID,JobName,Elapsed,MaxRSS,State || true

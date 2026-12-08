@@ -33,11 +33,22 @@ The synthetic stand-in checks the pipeline. It has no layer structure, repeats
 the same activations at all three layer keys, and supports no claims about
 Qwen2-VL. The stand-in and training seeds both default to 0.
 
+For the Stroop SAE retrain, use `--lr-warmup` for linear warmup in steps and
+`--lr-decay-frac` for linear decay to zero over the final fraction of training.
+`--balance-sources` draws equally from task rows and extra training tokens, apart
+from batch remainders, and weights both reconstruction and AuxK errors by inverse
+source variance. `--eval-every` records task and available extra validation FVU at
+the requested interval and at the final step. In the Phase 2b Slurm jobs, set
+`PER_WORD_FONT=10`, `LR_WARMUP=300`, `LR_DECAY_FRAC=0.3`, and `EVAL_EVERY=500`.
+Use `BALANCE=1` for text SAEs and set `WIDTH` to the pilot-selected width
+(4096, 16384, or 28672). Set `SUMMARY=0` to skip the final summary for pilot roots.
+
 ## Checkpoints, resume and timing
 
 Use `--checkpoint-every INT` for periodic saves, `--max-minutes FLOAT` for a per-session training budget, or `--stop-at-step INT` to stop at a specific step.
 `--resume` continues from `<output>/train_state.pt` and rejects changes to the training configuration or training activations. The state file is deleted after completion.
 Each history entry includes `elapsed_s` and `tokens_per_s`. The completed run's `metrics.json` reports per-session seconds, throughput, and peak allocated CUDA memory.
+The history field `lr` stores the schedule multiplier applied to the configured learning rate.
 Bit-identical resume is guaranteed only on CPU. CUDA kernels such as `scatter_` and `topk` may be nondeterministic.
 
 ```powershell

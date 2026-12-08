@@ -59,17 +59,21 @@ class Backend:
         self.candidate_batch = candidate_batch
 
     def processor_spec(self):
-        tokenization = json.loads(self.processor.tokenizer.backend_tokenizer.to_str())
+        return self.describe_processor(self.processor)
+
+    @staticmethod
+    def describe_processor(processor):
+        tokenization = json.loads(processor.tokenizer.backend_tokenizer.to_str())
         # Fast tokenizers mutate transient padding/truncation settings during encoding.
         tokenization.pop("padding", None)
         tokenization.pop("truncation", None)
-        return {"image_config": self.processor.image_processor.to_dict(),
-                "chat_template": self.processor.chat_template,
-                "padding_side": self.processor.tokenizer.padding_side,
+        return {"image_config": processor.image_processor.to_dict(),
+                "chat_template": processor.chat_template,
+                "padding_side": processor.tokenizer.padding_side,
                 "tokenizer_sha256": digest(tokenization)}
 
-    @classmethod
-    def load(cls, model_name, revision, device="cuda", dtype="bfloat16", layers=None, candidate_batch=8, size=448):
+    @staticmethod
+    def load_processor(model_name, revision, size):
         if not revision:
             raise ValueError("Pass an immutable model revision (40-character commit SHA).")
         if len(revision) != 40 or any(c not in "0123456789abcdef" for c in revision.lower()):
@@ -79,6 +83,11 @@ class Backend:
         processor.image_processor = Qwen2VLImageProcessor.from_pretrained(
             model_name, revision=revision, min_pixels=size*size, max_pixels=size*size)
         processor.tokenizer.padding_side = "left"
+        return processor
+
+    @classmethod
+    def load(cls, model_name, revision, device="cuda", dtype="bfloat16", layers=None, candidate_batch=8, size=448):
+        processor = cls.load_processor(model_name, revision, size)
         model = Qwen2VLForConditionalGeneration.from_pretrained(
             model_name, revision=revision, dtype=getattr(torch, dtype), attn_implementation="sdpa")
         model.to(device)

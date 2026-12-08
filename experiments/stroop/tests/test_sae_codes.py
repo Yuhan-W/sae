@@ -209,10 +209,107 @@ def test_selectivity_zero_variance_and_balanced_ink_noise():
     assert sc.word_selectivity(a, words)[1] > 0.999
 
 
-def test_readout_paired_attenuation_and_absorption(tmp_path):
+@pytest.mark.parametrize(("scale", "offset", "expected", "expected_level"), [
+    (1.0, 0.7, 0.0, 0.7),
+    (0.6, 0.0, -0.4, -0.4),
+])
+def test_conflict_identity_codes(scale, offset, expected, expected_level):
+    words = np.asarray(["lamp"] * 6 + list(sc.COLOR_WORDS) * 6)
+    neutral = words == "lamp"
+    color = ~neutral
+    h = np.broadcast_to(np.eye(6), (len(words), 6, 6)).copy()
+    h[color] = h[color] * scale + offset
+    centered = np.eye(6) - 1 / 6
+    projections = h @ (centered / np.linalg.norm(centered, axis=0))
+    rng = np.random.default_rng(sc.BOOT_SEED)
+    weights = tuple(sc._bootstrap_weights(mask.sum(), 80, rng) for mask in (neutral, color))
+    args = (h, projections, np.ones(6, dtype=bool), np.arange(6), neutral, color, words, weights)
+    contrast = sc._conflict(*args)
+    level = sc._conflict(*args, level=True)
+    for cohort in sc.COHORTS:
+        for key in ("att_sae", "att_raw"):
+            assert contrast[cohort][key]["estimate"] == pytest.approx(expected, abs=1e-9)
+        assert not contrast[cohort]["change_in_z"]
+        assert level[cohort]["att_sae"]["estimate"] == pytest.approx(expected_level)
+        if offset:
+            assert level[cohort]["att_raw"]["estimate"] == pytest.approx(0, abs=1e-9)
+            assert level[cohort]["change_in_z"]
+
+
+@pytest.mark.parametrize("sparse", [False, True])
+def test_absorption_permutation_null(sparse):
+    rng = np.random.default_rng(345)
+    words = np.repeat(sc.COLOR_WORDS, 8)
+    color = rng.random((len(words), 6, 4096))
+    if sparse:
+        indices = np.argpartition(color, 32, axis=-1)[:, :, :32]
+        values = np.take_along_axis(color, indices, axis=-1)
+        color.fill(0)
+        np.put_along_axis(color, indices, values, axis=-1)
+    result = sc._absorption(color, words, color[:1])
+    assert result["n_eligible"] > 0
+    assert result["count"] <= 0.01 * result["n_eligible"]
+    assert result["count_uncalibrated"] > 0.5 * result["n_eligible"]
+    assert result["null_eta_median"] == pytest.approx(0.7, abs=0.08)
+
+
+def test_glyph_sizes_uses_dataset_masks_and_checks_dataset_id(tmp_path, monkeypatch):
+    codes = tmp_path / "codes"
+    data = tmp_path / "dataset"
+    (data / "masks").mkdir(parents=True)
+    ids = []
+    groups = []
+    for split in sc.CAPTURE_SPLITS:
+        for index, word in enumerate(("lamp", *sc.COLOR_WORDS)):
+            kind = "neutral" if index == 0 else "color"
+            group_id = f"{split}-{index}"
+            ids.append(group_id)
+            if split in sc.TEST_SPLITS:
+                mask_path = f"masks/{group_id}.png"
+                mask = Image.new("L", (448, 448))
+                mask.paste(255, (0, 0, 28, 28))
+                mask.save(data / mask_path)
+                groups.append({"group_id": group_id, "split": split, "word": word,
+                               "word_type": kind, "font": "fake", "font_size": 64 + index,
+                               "mask": mask_path})
+            arrays = {raw: np.ones((6, 2), dtype=np.float32)
+                      for _, _, raw, _ in sc._sites()}
+            for _, _, _, code in sc._sites():
+                for seed in sc.SEEDS:
+                    arrays[f"{code}_s{seed}"] = np.ones((6, 2), dtype=np.float32)
+            _shard(codes, group_id, arrays, split=split, word=word, word_type=kind,
+                   font="fake", coverage_sum=1.0)
+    config = {"group_ids": ids, "dataset_id": "matching"}
+    atomic_json(codes / "run.json", {"run_id": "synthetic", "spec": {"config": config}})
+    monkeypatch.setattr(sc, "load_dataset", lambda path, verify_images=False: {
+        "dataset_id": "matching", "groups": groups})
+    def unexpected_reconstruction(*args):
+        pytest.fail("Dataset masks should bypass reconstruction.")
+
+    monkeypatch.setattr(sc.dataset, "plan_groups", unexpected_reconstruction)
+    monkeypatch.setattr(sc.dataset, "glyph_mask", unexpected_reconstruction)
+    summary = sc.readout(codes, tmp_path / "out", n_boot=2, data=data)
+    assert summary["glyph_source"] == "dataset_masks"
+    for group in groups:
+        assert summary["glyph_groups"][group["group_id"]] == {
+            "font_size": group["font_size"], "coverage": 1.0}
+    group = groups[0]
+    split = group["split"]
+    group["split"] = "dev"
+    with pytest.raises(ValueError, match=f"Cannot match test group {group['group_id']}.*dataset manifest"):
+        sc.readout(codes, tmp_path / "other", n_boot=2, data=data)
+    group["split"] = split
+    monkeypatch.setattr(sc, "load_dataset", lambda path, verify_images=False: {
+        "dataset_id": "different", "groups": groups})
+    with pytest.raises(ValueError, match="Dataset ID mismatch"):
+        sc.readout(codes, tmp_path / "other", n_boot=2, data=data)
+
+
+def test_readout_paired_attenuation_and_absorption(tmp_path, monkeypatch):
     codes = tmp_path / "codes"
     peak = 2
     ids = []
+    plans = {split: [] for split in sc.TEST_SPLITS}
     group_index = 0
     for split in sc.CAPTURE_SPLITS:
         for w in range(-1, 6):
@@ -234,7 +331,13 @@ def test_readout_paired_attenuation_and_absorption(tmp_path):
                     for seed in sc.SEEDS:
                         arrays[f"{code}_s{seed}"] = z
                 ids.append(f"g{group_index:03d}")
-                _shard(codes, ids[-1], arrays, split=split, word=word, word_type=kind)
+                size = (60 + 10 * layout) if w < 0 else (60, 90, 59, 91)[layout]
+                _shard(codes, ids[-1], arrays, split=split, word=word, word_type=kind,
+                       font="fake", coverage_sum=size / 28)
+                if split in plans:
+                    plans[split].append({"group_id": ids[-1], "word": word, "word_type": kind,
+                                         "text": word, "font": "fake", "font_size": size,
+                                         "text_origin": (0, 0)})
                 group_index += 1
     out = tmp_path / "report"
     # A missing group must fail even when every word stays represented.
@@ -242,7 +345,8 @@ def test_readout_paired_attenuation_and_absorption(tmp_path):
                                      "spec": {"config": {"group_ids": ids + ["g999"]}}})
     with pytest.raises(ValueError, match="1 missing"):
         sc.readout(codes, out, n_boot=80)
-    atomic_json(codes / "run.json", {"run_id": "synthetic", "spec": {"config": {"group_ids": ids}}})
+    atomic_json(codes / "run.json", {"run_id": "synthetic",
+                                     "spec": {"config": {"group_ids": ids, "dataset_seed": 123}}})
     # A duplicated shard (same group id and meta in another folder) must also fail: the id sets
     # match, only the multiplicity differs.
     duplicate = codes / "groups" / "zz_copy"
@@ -250,13 +354,46 @@ def test_readout_paired_attenuation_and_absorption(tmp_path):
     with pytest.raises(ValueError, match="exactly once"):
         sc.readout(codes, out, n_boot=80)
     shutil.rmtree(duplicate)
-    sc.readout(codes, out, n_boot=80)
+
+    def plan_groups(split, seed, size, directory):
+        assert seed in (123, 456) and size == 448
+        return [dict(group, font_size=group["font_size"] + (2 if seed == 456 else 0))
+                for group in reversed(plans[split])]
+
+    def glyph_mask(text, font, font_size, origin, size):
+        mask = Image.new("L", (size, size))
+        mask.paste(255, (0, 0, font_size, 28))
+        return mask
+
+    monkeypatch.setattr(sc.dataset, "plan_groups", plan_groups)
+    monkeypatch.setattr(sc.dataset, "glyph_mask", glyph_mask)
+    group = plans["test_iid"].pop()
+    with pytest.raises(ValueError, match=f"Cannot match test group {group['group_id']}"):
+        sc.readout(codes, out, n_boot=80)
+    plans["test_iid"].append(group)
+    run = read_json(codes / "run.json")
+    config = run["spec"]["config"]
+    del config["dataset_seed"]
+    atomic_json(codes / "run.json", run)
+    first_test_group = plans["test_iid"][0]["group_id"]
+    with pytest.raises(ValueError, match=f"Glyph coverage mismatch.*{first_test_group}.*seed 456"):
+        sc.readout(codes, out, n_boot=80, seed=456)
+    config["dataset_seed"] = 123
+    atomic_json(codes / "run.json", run)
+    sc.readout(codes, out, n_boot=80, seed=456)
 
     def invalid(value):
         raise ValueError(f"Invalid JSON number {value}")
 
     report = json.loads((out / "readout.json").read_text(), parse_constant=invalid)
-    assert (out / "readout.md").read_text().count("## ") == 3
+    assert (out / "readout.md").read_text().count("## ") == 6
+    assert report["conflict_metric"] == "within_group_contrast"
+    assert report["dataset_seed"] == 123
+    for split in sc.TEST_SPLITS:
+        neutral_size = report["glyph_size"][split]["neutral"]
+        assert neutral_size["n_groups"] == 4
+        assert neutral_size["font_size"] == {"mean": 75, "range": [60, 90]}
+        assert neutral_size["coverage"]["mean"] == pytest.approx(75 / 28)
     for seeds in report["sites"].values():
         for row in seeds.values():
             assert row["ink_selective_counts"][sc.COLOR_WORDS[peak]] == 1
@@ -264,6 +401,7 @@ def test_readout_paired_attenuation_and_absorption(tmp_path):
             assert row["latents"]["eta_ink"][4] is None
             absorption = row["absorption"]
             assert absorption["count"] == absorption["congruent_peak_fraction"] == 1
+            assert row["absorption_uncalibrated"]["count"] == 1
             top = absorption["top10"][0]
             assert top["latent"] == 2 and top["congruent"]
             assert top["word"] == top["ink"] == sc.COLOR_WORDS[peak]
@@ -278,3 +416,10 @@ def test_readout_paired_attenuation_and_absorption(tmp_path):
                 assert cell["difference"]["ci95"] == pytest.approx([-0.5, -0.5])
                 assert cell["change_in_z"]
                 assert result["congruent"]["att_sae"]["estimate"] == pytest.approx(0)
+                matched = row["conflict_size_matched"][split]
+                assert matched["n_neutral"] == 4 and matched["n_color"] == 12
+                assert set(matched["retained_counts"]["incongruent"].values()) == {10}
+                assert set(matched["retained_counts"]["congruent"].values()) == {2}
+                assert matched["incongruent"]["att_sae"]["estimate"] == pytest.approx(-0.5)
+                assert matched["congruent"] is None
+                assert "Fewer than 6" in matched["reasons"]["congruent"]

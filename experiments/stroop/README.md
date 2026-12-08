@@ -108,6 +108,7 @@ python -m experiments.stroop.transfer summarize --runs runs/q2_stroop/transfer_t
 ## Phase 2: SAE training
 
 Train three TopK SAEs per site and layer with seeds 0, 1, and 2. Each SAE uses width 4096, k = 32, and 6000 steps with AuxK and resampling from the Q1 arm C recipe.
+For phase 2b on Modal, see the [operator guide](MODAL.md).
 
 | SAE | Site | Layer | Training data |
 | --- | --- | ---: | --- |
@@ -116,29 +117,66 @@ Train three TopK SAEs per site and layer with seeds 0, 1, and 2. Each SAE uses w
 | c21 | Question tokens | 21 | Stroop question tokens and Q1 generic C4 text activations |
 | c24 | Question tokens | 24 | Stroop question tokens and newly collected generic C4 text activations |
 
-From the repository root on NYU Burst, generate the dedicated SAE dataset and submit the collection job. The collection job also generates the dataset if the manifest is missing.
+From the repository root on NYU Burst, submit the independent one-GPU C4 job alongside the Stroop jobs. Stroop collection follows CPU dataset preparation, and CPU shape export follows Stroop collection. Start this version of the collector in a fresh `runs/q2_stroop/sae_collect_v4`. Edits to Stroop Python sources change the collection identity, including changes since the first v4 implementation.
 
 ```sh
-python -m experiments.stroop.dataset --output data/stroop/sae_train_seed20261202 --splits sae_train
-sbatch experiments/stroop/sae_collect.sbatch
+c4=$(sbatch --parsable experiments/stroop/sae_generic.sbatch)
+prep=$(PREP=dataset sbatch --parsable experiments/stroop/sae_prep_cpu.sbatch)
+collect=$(sbatch --parsable --kill-on-invalid-dep=yes --dependency=afterok:"${prep%%;*}" \
+    experiments/stroop/sae_collect.sbatch)
+shape=$(PREP=shape sbatch --parsable --kill-on-invalid-dep=yes --dependency=afterok:"${collect%%;*}" \
+    experiments/stroop/sae_prep_cpu.sbatch)
 ```
+
+For two-GPU collection, add `--partition=c24m170-a100-2 --gres=gpu:2` to the collection submission. Both workers launch together. Worker 0 publishes the run records, and the other worker waits up to 15 minutes for both records before validating them. Each GPU processes a disjoint set of groups, and a resumed job can use a different GPU count. `MAX_GROUPS` limits new groups per worker. Submit shape export after a full Stroop collection. GPU batch jobs log utilization and memory every 30 seconds to `gpu_util-<job-id>.csv` by default. Set `UTIL_LOG` to override the path.
+
+For an initial collection job and two retries, use this workflow instead. The retry helper prints one job ID per line. A retry requires the previous and all earlier attempts to have failed, so cancellation of an unused retry cannot cause another attempt after success. The jobs resume from completed shards or training checkpoints as applicable. Put scheduler flags before the script path and attach values as `--option=value` or `-ovalue`. [Slurm dependency reference](https://slurm.schedmd.com/sbatch.html#OPT_dependency)
+
+```sh
+c4=$(sbatch --parsable experiments/stroop/sae_generic.sbatch)
+prep=$(PREP=dataset sbatch --parsable experiments/stroop/sae_prep_cpu.sbatch)
+collection_ids=$(bash experiments/stroop/submit_retry.sh 2 --dependency=afterok:"${prep%%;*}" \
+    --kill-on-invalid-dep=yes --partition=c24m170-a100-2 --gres=gpu:2 \
+    experiments/stroop/sae_collect.sbatch)
+chain=$(printf '%s\n' "$collection_ids" | paste -s -d ':' -)
+shape=$(PREP=shape sbatch --parsable --kill-on-invalid-dep=yes --dependency=afterany:"$chain" \
+    experiments/stroop/sae_prep_cpu.sbatch)
+```
+
+Shape export waits for the retry chain to finish, then runs the collection `check` and proceeds only when every selected group is complete. The independent C4 job reuses verified arrays when they cover all requested layers. It recollects incomplete outputs and publishes a new completion record after writing the arrays. If the C4 job is cancelled, resubmit it and use the new job ID in the training dependency.
 
 The dataset uses seed 20261202 and 448 × 448 images. Collection takes the first four layouts per word and font, for 312 groups, and runs all seven inks (including black) under all four prompts. It saves visual rows from ink template 0, with the same glyph and sampled background cells across variants. It saves text rows from immediately after the vision-end token through the final prompt token. Groups whose zero-based index is divisible by ten are held out for Stroop validation. The shape export matches the count of Stroop visual training rows before holding out 5% of the shape sample for validation. Each C4 mix holds out 5% for validation and uses at most 352,000 C4 training rows.
 
-Once collection finishes, submit one training job per SAE.
+Submit six two-GPU jobs, each with two SAE and seed pairs. The three visual jobs wait for shape export. The three text jobs below wait for both shape export and the verified C4 job. c21 uses the existing Q1 activations by default. All text tasks require the token array and its sibling `run.json` before training starts.
 
 ```sh
-SAE=a6 sbatch experiments/stroop/sae_train.sbatch
-SAE=a12 sbatch experiments/stroop/sae_train.sbatch
-SAE=c21 sbatch experiments/stroop/sae_train.sbatch
-SAE=c24 sbatch experiments/stroop/sae_train.sbatch
+for seed in 0 1 2; do
+    TASKS="a6:$seed a12:$seed" sbatch --partition=c24m170-a100-2 --gres=gpu:2 \
+        --kill-on-invalid-dep=yes --dependency=afterok:"${shape%%;*}" \
+        experiments/stroop/sae_train.sbatch
+    TASKS="c21:$seed c24:$seed" sbatch --partition=c24m170-a100-2 --gres=gpu:2 \
+        --kill-on-invalid-dep=yes --dependency=afterok:"${shape%%;*}:${c4%%;*}" \
+        experiments/stroop/sae_train.sbatch
+done
 ```
 
-- `runs/q2_stroop/sae_collect/visual` and `runs/q2_stroop/sae_collect/text` contain run metadata and completed group shards with float16 residuals and token metadata. `shape_L6.npy` contains the matched shape sample, and `shape_L6.json` records its provenance and hash.
-- `runs/q2_stroop/generic/layer_24.npy` contains the newly collected C4 activations.
+Multi-GPU training checks completed seeds before launching new work. Set `CONCURRENT` to the GPU count and supply `TASKS` in multiples of that count for jobs with several waves. If one or more seeds have already finished and the remaining tasks fit in a single undersized wave, the job warns and runs them. You can also submit a single pending seed on the default one-GPU partition.
+
+To run one seed each for a12 and c24 at a pilot width, depend on both shape export and verified C4.
+
+```sh
+TASKS="a12:0 c24:0" WIDTH=8192 sbatch --partition=c24m170-a100-2 --gres=gpu:2 \
+    --kill-on-invalid-dep=yes --dependency=afterok:"${shape%%;*}:${c4%%;*}" \
+    experiments/stroop/sae_train.sbatch
+```
+
+Each job checks that both visual and text collections contain every selected group before training. Set `DATA` or `PER_WORD_FONT` if collection used a different dataset directory or layout count. Completed seeds are reused only when their settings, collection run and shard count, and extra-token file hashes match. Text SAE jobs also check the saved `MAX_EXTRA` cap. Training metrics include separate task and extra-token evaluations for runs that use extra training tokens.
+
+- `runs/q2_stroop/sae_collect_v4/visual` and `runs/q2_stroop/sae_collect_v4/text` contain run metadata and completed group shards with float16 residuals and token metadata. `shape_L6.npy` contains the matched shape sample, and `shape_L6.json` records its provenance and hash.
+- `runs/q2_stroop/generic_v4` contains the verified layer 21 and layer 24 C4 activations. Set `GENERIC_OUT` consistently for the C4 job and c24 training to use a different directory.
 - `runs/q2_stroop/sae` contains each checkpoint and its metrics in `<name>_s<seed>/`, a log per seed, and the combined `sae_summary.json` and `sae_summary.md` reports. Each seed must have a Stroop validation FVU of at most 0.05 for visual SAEs or 0.01 for text SAEs and a training-mix dead fraction below 10%. An SAE passes when all three seeds pass. The summary also reports FVU for glyph and background rows or for final and non-final prompt rows, plus held-out shape or C4 FVU when available.
 
-The shape-scene collection has layers 6, 13, and 27, so a12 uses only Stroop image tokens. Q1 retained generic C4 activations at layers 12 and 21. The collection job adds layer 24 using the same text, 400,000-token budget, and seed 20261130.
+The shape-scene collection has layers 6, 13, and 27, so a12 uses only Stroop image tokens. Q1 retained generic C4 activations at layers 12 and 21. The dedicated C4 job collects layers 21 and 24 together using the same text, 400,000-token budget, and seed 20261130. Training defaults to the Q1 layer 21 file. Set `GENERIC_L21` to use the new layer 21 file.
 
 ## Phase 2: SAE codes and readout
 
@@ -150,7 +188,11 @@ sbatch experiments/stroop/sae_codes.sbatch
 
 1. **Capture.** For all six inks and both ink prompts on dev, test_iid and test_font, each completed group shard contains float32 residuals and SAE codes. Site a pools the 256 residuals and the individually encoded tokens using glyph coverage. It checks exact agreement of image states across prompts and retains float16 image tokens for dev-neutral groups. Site c retains the final token separately for each prompt. The run config records the dataset, SAE hashes and model revision. Set `MAX_GROUPS=N` to capture up to N new groups. Submitting again without the limit resumes capture and runs both analyses.
 2. **Prepare.** All 48 manifest dev-neutral groups contribute to the latent rankings and uncentered PCA. Site a re-encodes the saved float16 tokens in float32 and measures edit energy across all token positions. Site c uses the captured final-token codes. In `prepared/prepared.npz`, index `rank_{site}_s{seed}` and `pca_{site}` by the ordered ink pair in `prepared/prepared.json`. Take the first k indices or basis columns. For `random_{site}`, select a draw and its first k columns. The JSON reports the fraction of summed individual latent energies or raw edit energy captured at k = 1, 4, 16 and 64.
-3. **Readout.** Open `readout/readout.md` for dev selectivity, test conflict contrasts and dev word-by-ink interactions. Relative attenuation uses each latent's preferred-ink effect on neutral test groups as its denominator. A negative estimate indicates lower activation than on matched-ink neutral samples. The raw comparison projects residuals onto dev-neutral ink directions. A flag means the paired 95% bootstrap interval for SAE minus raw excludes zero. The JSON records full-sample estimates, skipped nonpositive effects and valid replicate counts. Undefined quantities are null. A bootstrap draw missing a required cohort has no estimate for that aggregate. The absorption table counts latents whose word-by-ink interaction explains at least half of the cell-mean variance and that fire on at least 1% of dev color samples. Inspect their peak cells and neutral activations in `readout/readout.json`.
+3. **Readout.** Open `readout/readout.md` for dev selectivity, test conflict and dev word-by-ink interactions. For each ink, the primary metric subtracts the mean of the other five ink renderings within each group. It measures the change in this contrast from neutral as a fraction of the neutral contrast. The SAE uses preferred-ink latents and the raw readout uses residual projections onto dev-neutral ink directions. Shared shifts across inks cancel in both. A flag means the paired 95% group-bootstrap interval for SAE minus raw excludes zero. The report also includes the historical level metric.
+
+   The glyph-size check summarizes font size and glyph-token coverage in each test split and cohort. Pass `--data` to readout to use manifest font sizes and saved mask PNGs after checking the dataset ID and any recorded group split. Without `--data`, readout reconstructs layouts and masks using the dataset seed, with `--seed` as the fallback (default `20261202`). The reconstruction fallback allows a 1% coverage tolerance for rendering differences, while saved-mask coverage is checked against capture metadata at 1e-6 relative and absolute tolerance. The size-matched readout restricts color groups to the neutral font-size range and reports the retained counts by ink. With six congruent groups per ink before matching, any exclusion makes the congruent aggregate undefined. Glyph size may also scale the ink contrast itself, and restricting the font-size range only partly addresses that possibility.
+
+   The absorption test compares each eligible latent's dev word-by-ink interaction eta with 1,000 whole-group word-label permutations and applies Benjamini–Hochberg FDR control at 0.05. Latents must fire on at least 1% of dev color observations to be eligible. The JSON includes observed and null medians, flagged peak cells and neutral activations, the historical threshold count, and bootstrap diagnostics. Undefined quantities are null.
 
 To rerun either analysis independently from a completed capture:
 
@@ -181,3 +223,17 @@ python -m experiments.stroop.sae_transfer summarize --runs runs/q2_stroop/sae_tr
 ```
 
 Set `BUDGET_PAIRS=all` to apply budget writes to every ink pair type and compare their fractions with pooled conflict pairs. To limit the follow-up, select `TOP_K=1,4`, `QUESTIONS=ink`, and `SPLITS=test_iid`. Choose a separate `OUT` directory when changing run settings.
+
+### Dev-neutral splice recovery
+
+Replace all image-token states (site a) or the final prompt state (site c) with their SAE reconstructions. Recovery measures the fraction of the mean-replacement loss increase recovered on the six-way ink question. Replaying the captured clean states through the same replacement path provides the reference for acceptance. The report gives both clean-reference and replay-reference recovery with paired group-bootstrap intervals. All inks and templates contribute, including incorrect clean predictions. Site c uses a separate mean vector per template. Both sites report pooled and template-specific results.
+
+Site a uses a separate mean vector for each image-token position, averaged across prompts. Its secondary baseline broadcasts one vector averaged over all prompts and image tokens. The report shows both recoveries and their intervals. Acceptance uses the per-position baseline. The per-ink table pools templates within each ink.
+
+```sh
+python -m experiments.stroop.sae_splice run --data "$DATA" --sae-root "$SAE_ROOT" --output "$OUT" --revision "$MODEL_REVISION"
+python -m experiments.stroop.sae_splice summarize --runs "$OUT"
+python -m experiments.stroop.sae_summary --sae-root "$SAE_ROOT" --collect-root "$COLLECT" --output "$SAE_ROOT" --splice "$OUT/splice_summary.json"
+```
+
+Submit splice on `c12m85-a100-1` with one GPU. Concurrent name subsets would overwrite the top-level `run.json` that summarization reads. For a smoke test, set `NAMES=a12,c24 SEEDS=0 MAX_GROUPS=1` when submitting `experiments/stroop/sae_splice.sbatch`. Runs with `MAX_GROUPS=1` only check that the pipeline runs. Use full dev-neutral runs with `MAX_GROUPS` unset for pilot decisions about width or steps. The job defaults to `OUT=$SAE_ROOT/splice`. For a complete run, leave `MAX_GROUPS` unset and set `COLLECT` to also produce the training acceptance report. Splice acceptance requires pooled replay-reference recovery of at least 0.90, an absolute replay-to-clean shift of at most 10% of the mean-minus-replay loss gap, and a training dead fraction below 0.10. A mean-minus-replay gap below 0.1 is uninformative. Omitting `--splice` preserves FVU acceptance.

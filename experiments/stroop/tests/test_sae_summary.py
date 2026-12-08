@@ -122,6 +122,57 @@ class SAESummaryTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "a6_s1: text_val_every 10 differs from 3"):
                 sae_summary.summarize(sae_root, collect_root, output)
 
+    def test_summary_includes_task_training_metrics_when_available(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            collect_root, sae_root, output = root / "collect", root / "saes", root / "report"
+            shards = collect_root / "text"
+            run_id = initialize_run(shards, {"dataset_id": "fake"})
+            rng = np.random.default_rng(5)
+            for index in (0, 1):
+                folder = shards / "shards" / f"s{index:05d}"
+                atomic_npz(folder / "layer_21.npz", h=rng.normal(size=(8, 4)).astype(np.float16),
+                           group_index=np.full(8, index), is_final=np.arange(8) % 2 == 0)
+                finish_shard(folder, run_id, ["layer_21.npz"])
+            extra = root / "extra.npy"
+            np.save(extra, rng.normal(size=(8, 4)).astype(np.float16))
+            for seed in (0, 1):
+                args = [
+                    "--text-shards", str(shards), "--layer", "21",
+                    "--output", str(sae_root / f"c21_s{seed}"), "--seed", str(seed),
+                    "--width", "8", "--k", "2", "--steps", "2", "--batch-size", "8", "--device", "cpu",
+                ]
+                args.extend(["--extra-train-tokens", str(extra)])
+                if seed == 0:
+                    args.append("--balance-sources")
+                train.main(args)
+
+            sae_summary.summarize(sae_root, collect_root, output)
+            metrics = json.loads((sae_root / "c21_s0" / "metrics.json").read_text(encoding="utf-8"))
+            task_train = metrics["train_sources"][0]
+            report = json.loads((output / "sae_summary.json").read_text(encoding="utf-8"))
+            text_rows = [row for row in report["rows"] if row["name"] == "c21"]
+            self.assertEqual(text_rows[0]["task_train_fvu"], task_train["fvu"])
+            self.assertEqual(text_rows[0]["task_train_dead_fraction"], task_train["dead_fraction"])
+            for row in text_rows[1:]:
+                self.assertNotIn("task_train_fvu", row)
+                self.assertNotIn("task_train_dead_fraction", row)
+            lines = (output / "sae_summary.md").read_text(encoding="utf-8").splitlines()
+            header = next(line for line in lines if line.startswith("| SAE |"))
+            column = header.split("|").index(" Task train FVU ")
+            for seed, expected in enumerate((f"{task_train['fvu']:.4f}", "-", "-")):
+                line = next(line for line in lines if line.startswith(f"| c21 | {seed} |"))
+                self.assertEqual(line.split("|")[column].strip(), expected)
+
+            unbalanced = json.loads((sae_root / "c21_s1" / "metrics.json").read_text(encoding="utf-8"))
+            self.assertIs(unbalanced["balance_sources"], False)
+            report_path = root / "splice.json"
+            atomic_json(report_path, {"complete": True, "rows": [], "sae_sha256": {}})
+            result = sae_summary.summarize(sae_root, collect_root, output, splice=report_path)
+            row = next(row for row in result["rows"] if (row["name"], row["seed"]) == ("c21", 1))
+            self.assertEqual(row["task_train_fvu"], unbalanced["train_sources"][0]["fvu"])
+            self.assertEqual(row["task_train_dead_fraction"], unbalanced["train_sources"][0]["dead_fraction"])
+
 
 if __name__ == "__main__":
     unittest.main()

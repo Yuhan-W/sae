@@ -1,10 +1,12 @@
 """Collect Stroop tokens for SAE training and export shape-scene tokens."""
 
 import argparse
-from collections import defaultdict
+from collections import defaultdict, deque
+from concurrent.futures import ThreadPoolExecutor
 import os
 from pathlib import Path
 import tempfile
+import time
 import zlib
 
 import numpy as np
@@ -151,10 +153,28 @@ def collect_group(data, group, group_index, size, backend, states_fn, visual_lay
     } for rows in (visual, text))
 
 
+def write_group(folders, completed, run_ids, meta, visual, text):
+    """Write both kinds of shard and publish their completion markers."""
+    for kind, arrays in (("visual", visual), ("text", text)):
+        folder = folders[kind]
+        if completed[kind]:
+            (folder / "complete.json").unlink()
+        filenames = ["meta.json"]
+        for layer, rows in arrays.items():
+            filename = f"layer_{layer}.npz"
+            atomic_npz(folder / filename, **rows)
+            filenames.append(filename)
+        atomic_json(folder / "meta.json", meta)
+        finish_shard(folder, run_ids[kind], filenames)
+
+
 def collect_dataset(data, output, backend, states_fn, model_spec, visual_layers, text_layers,
                     per_word_font=GROUPS_PER_WORD_FONT, seed=20261202,
-                    max_groups=None) -> dict[str, str]:
+                    max_groups=None, *, num_workers=1, worker_index=0,
+                    init_only=False) -> dict[str, str]:
     """Collect paired visual and text shards with group-level resume."""
+    if not 0 <= worker_index < num_workers:
+        raise ValueError("Require 0 <= worker-index < num-workers.")
     data, output = Path(data), Path(output)
     manifest = load_dataset(data)
     groups = select_groups(manifest, per_word_font)
@@ -169,38 +189,47 @@ def collect_dataset(data, output, backend, states_fn, model_spec, visual_layers,
         "text_rows": "after vision_end through final prompt token",
         "dtype_saved": "float16", "stroop_source_sha256": digest(source),
     }
+    if worker_index > 0 and not init_only:
+        deadline = time.monotonic() + 15 * 60
+        while missing := [kind for kind in layers_by_kind
+                          if not (output / kind / "run.json").is_file()]:
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                raise TimeoutError(f"Timed out waiting for worker 0 to initialize {', '.join(missing)} in {output}.")
+            time.sleep(min(5, remaining))
     run_ids = {
         kind: initialize_run(output / kind, {**config, "kind": kind, "layers": layers})
         for kind, layers in layers_by_kind.items()
     }
+    if init_only:
+        return run_ids
     size = manifest["config"]["size"]
     vision_end_id = backend.model.config.vision_end_token_id
     done = 0
-    for i, group in enumerate(groups):
-        if max_groups is not None and done >= max_groups:
-            break
-        folders = {kind: output / kind / "shards" / f"s{i:05d}" for kind in run_ids}
-        completed = {kind: complete_shard(folder, run_ids[kind])
-                     for kind, folder in folders.items()}
-        if all(completed.values()):
-            continue
-        meta = {}
-        visual, text = collect_group(data, group, i, size, backend, states_fn, visual_layers,
-                                     text_layers, seed, vision_end_id, meta=meta)
-        for kind, arrays in (("visual", visual), ("text", text)):
-            folder = folders[kind]
-            if completed[kind]:
-                (folder / "complete.json").unlink()
-            filenames = ["meta.json"]
-            for layer, rows in arrays.items():
-                filename = f"layer_{layer}.npz"
-                atomic_npz(folder / filename, **rows)
-                filenames.append(filename)
-            atomic_json(folder / "meta.json", meta)
-            finish_shard(folder, run_ids[kind], filenames)
-        done += 1
-        if done % 10 == 0:
-            print(f"{done}/{len(groups)} groups written", flush=True)
+    pending = deque()
+    indices = range(worker_index, len(groups), num_workers)
+    with ThreadPoolExecutor(max_workers=1) as writer:
+        for i in indices:
+            while pending and pending[0].done():
+                pending.popleft().result()
+            if max_groups is not None and done >= max_groups:
+                break
+            folders = {kind: output / kind / "shards" / f"s{i:05d}" for kind in run_ids}
+            completed = {kind: complete_shard(folder, run_ids[kind])
+                         for kind, folder in folders.items()}
+            if all(completed.values()):
+                continue
+            meta = {}
+            visual, text = collect_group(data, groups[i], i, size, backend, states_fn,
+                                         visual_layers, text_layers, seed, vision_end_id, meta=meta)
+            if len(pending) == 2:
+                pending.popleft().result()
+            pending.append(writer.submit(write_group, folders, completed, run_ids, meta, visual, text))
+            done += 1
+            if done % 10 == 0:
+                print(f"{done}/{len(indices)} new groups collected", flush=True)
+        for future in pending:
+            future.result()
     return run_ids
 
 
@@ -218,6 +247,35 @@ def completed_layer_paths(shards_dir, layer):
         yield path
 
 
+def check_collection(data, output, per_word_font):
+    """Print and check completed shards for the selected training groups."""
+    manifest = load_dataset(Path(data), verify_images=False)
+    group_ids = [group["group_id"] for group in select_groups(manifest, per_word_font)]
+    complete = True
+    for kind in ("visual", "text"):
+        directory = Path(output) / kind
+        count = 0
+        loader_count = 0
+        if (directory / "run.json").is_file():
+            run = read_json(directory / "run.json")
+            config = run["spec"]["config"]
+            if config["dataset_id"] == manifest["dataset_id"] and config["group_ids"] == group_ids:
+                shards = directory / "shards"
+                expected = {shards / f"s{i:05d}" for i in range(len(group_ids))}
+                count = sum(complete_shard(shard, run["run_id"]) for shard in expected)
+                completed = set()
+                for shard in shards.glob("s*/"):
+                    marker = shard / "complete.json"
+                    if marker.is_file() and read_json(marker)["run_id"] == run["run_id"]:
+                        completed.add(shard)
+                loader_count = len(completed)
+                for shard in sorted(completed - expected):
+                    print(f"{kind}: extra completed shard {shard}")
+        print(f"{kind}: {count}/{len(group_ids)} completed shards")
+        complete = complete and count == loader_count == len(group_ids)
+    return complete
+
+
 def count_training_rows(shards_dir, layer, val_every=10) -> int:
     """Count training rows (group_index % val_every != 0) in completed shards of one layer."""
     if val_every < 2:
@@ -230,7 +288,7 @@ def count_training_rows(shards_dir, layer, val_every=10) -> int:
 
 
 def export_collection(data, collection, layer, splits, output, max_tokens=None, match_shards=None,
-                      val_every=10, seed=0) -> dict:
+                      val_every=10, seed=0, cap_to_available: bool = False) -> dict:
     """Export a deterministic shape-scene sample with its source and file hash."""
     if (max_tokens is None) == (match_shards is None):
         raise ValueError("Specify exactly one of max_tokens or match_shards.")
@@ -244,7 +302,7 @@ def export_collection(data, collection, layer, splits, output, max_tokens=None, 
         raise ValueError("The requested token count must be positive.")
     splits = list(splits)
     tokens, prov = collect_tokens(collection, manifest, layer, splits, max_tokens=max_tokens, seed=seed)
-    if len(tokens) < max_tokens:
+    if len(tokens) < max_tokens and not cap_to_available:
         raise ValueError(f"Requested {max_tokens} tokens, but the collection supplied {len(tokens)}.")
 
     output = Path(output)
@@ -260,6 +318,8 @@ def export_collection(data, collection, layer, splits, output, max_tokens=None, 
             "seed": seed, "sha256": file_hash(temporary),
             "provenance": {key: value for key, value in prov.items() if key != "group_ids"},
         }
+        if cap_to_available:
+            record["capped"] = len(tokens) < max_tokens
         atomic_json(output.with_suffix(".json"), record)
         os.replace(temporary, output)
     finally:
@@ -279,11 +339,19 @@ def main():
                              default=default)
     collect.add_argument("--per-word-font", type=int, default=GROUPS_PER_WORD_FONT)
     collect.add_argument("--max-groups", type=int)
+    collect.add_argument("--num-workers", type=int, default=1)
+    collect.add_argument("--worker-index", type=int, default=0)
+    collect.add_argument("--init-only", action="store_true", help="Write run records without collecting shards")
     collect.add_argument("--model", default="Qwen/Qwen2-VL-7B-Instruct")
     collect.add_argument("--device", default="cuda")
     collect.add_argument("--dtype", choices=("float32", "bfloat16", "float16"), default="bfloat16")
     collect.add_argument("--candidate-batch", type=int, default=8)
     collect.add_argument("--seed", type=int, default=20261202)
+
+    check = subcommands.add_parser("check", help="Check that selected training groups were collected")
+    check.add_argument("--data", required=True)
+    check.add_argument("--output", required=True)
+    check.add_argument("--per-word-font", type=int, default=GROUPS_PER_WORD_FONT)
 
     export = subcommands.add_parser("export-collection", help="Export shape-scene image tokens")
     export.add_argument("--data", required=True)
@@ -296,24 +364,41 @@ def main():
     size.add_argument("--match-shards")
     export.add_argument("--val-every", type=int, default=10)
     export.add_argument("--seed", type=int, default=0)
+    export.add_argument("--cap-to-available", action="store_true")
 
     args = parser.parse_args()
+    if args.command == "check":
+        if not check_collection(args.data, args.output, args.per_word_font):
+            raise SystemExit(1)
+        return
     if args.command == "export-collection":
         export_collection(args.data, args.collection, args.layer, args.splits.split(","),
-                          args.output, args.max_tokens, args.match_shards, args.val_every, args.seed)
+                          args.output, args.max_tokens, args.match_shards, args.val_every, args.seed,
+                          cap_to_available=args.cap_to_available)
         return
-    from experiments.visual_binding.collect import backend_from_args
-
-    args.layers = None
+    if not 0 <= args.worker_index < args.num_workers:
+        parser.error("require 0 <= worker-index < num-workers")
     size = load_dataset(args.data, verify_images=False)["config"]["size"]
-    backend = backend_from_args(args, size)
     model_spec = {key: getattr(args, key) for key in (
         "model", "revision", "dtype", "seed", "device", "candidate_batch",
     )}
-    model_spec["processor"] = backend.processor_spec()
-    collect_dataset(args.data, args.output, backend, HookedStates(), model_spec,
+    if args.init_only:
+        from experiments.visual_binding.model import Backend
+
+        processor = Backend.load_processor(args.model, args.revision, size)
+        model_spec["processor"] = Backend.describe_processor(processor)
+        backend, states_fn = None, None
+    else:
+        from experiments.visual_binding.collect import backend_from_args
+
+        args.layers = None
+        backend = backend_from_args(args, size)
+        model_spec["processor"] = backend.processor_spec()
+        states_fn = HookedStates()
+    collect_dataset(args.data, args.output, backend, states_fn, model_spec,
                     args.visual_layers, args.text_layers, args.per_word_font, args.seed,
-                    args.max_groups)
+                    args.max_groups, num_workers=args.num_workers, worker_index=args.worker_index,
+                    init_only=args.init_only)
 
 
 if __name__ == "__main__":
