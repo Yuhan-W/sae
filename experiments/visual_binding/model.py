@@ -59,17 +59,21 @@ class Backend:
         self.candidate_batch = candidate_batch
 
     def processor_spec(self):
-        tokenization = json.loads(self.processor.tokenizer.backend_tokenizer.to_str())
+        return self.describe_processor(self.processor)
+
+    @staticmethod
+    def describe_processor(processor):
+        tokenization = json.loads(processor.tokenizer.backend_tokenizer.to_str())
         # Fast tokenizers mutate transient padding/truncation settings during encoding.
         tokenization.pop("padding", None)
         tokenization.pop("truncation", None)
-        return {"image_config": self.processor.image_processor.to_dict(),
-                "chat_template": self.processor.chat_template,
-                "padding_side": self.processor.tokenizer.padding_side,
+        return {"image_config": processor.image_processor.to_dict(),
+                "chat_template": processor.chat_template,
+                "padding_side": processor.tokenizer.padding_side,
                 "tokenizer_sha256": digest(tokenization)}
 
-    @classmethod
-    def load(cls, model_name, revision, device="cuda", dtype="bfloat16", layers=None, candidate_batch=8, size=448):
+    @staticmethod
+    def load_processor(model_name, revision, size):
         if not revision:
             raise ValueError("Pass an immutable model revision (40-character commit SHA).")
         if len(revision) != 40 or any(c not in "0123456789abcdef" for c in revision.lower()):
@@ -79,6 +83,11 @@ class Backend:
         processor.image_processor = Qwen2VLImageProcessor.from_pretrained(
             model_name, revision=revision, min_pixels=size*size, max_pixels=size*size)
         processor.tokenizer.padding_side = "left"
+        return processor
+
+    @classmethod
+    def load(cls, model_name, revision, device="cuda", dtype="bfloat16", layers=None, candidate_batch=8, size=448):
+        processor = cls.load_processor(model_name, revision, size)
         model = Qwen2VLForConditionalGeneration.from_pretrained(
             model_name, revision=revision, dtype=getattr(torch, dtype), attn_implementation="sdpa")
         model.to(device)
@@ -155,21 +164,27 @@ class Backend:
             raise ValueError("Empty or duplicate candidate token sequence.")
         return ids
 
-    def score(self, inputs, candidates, prefix_logits=None, patch=None):
+    def score(self, inputs, candidates, prefix_logits=None, patch=None, *, patch_position: int | None = None):
         """One prompt. Sum token log-probabilities; no EOS or length normalization.
 
-        Multi-token candidates are teacher-forced in bounded batches. The intervention
-        remains at the *prompt* final token, never the final candidate token.
+        Multi-token candidates are teacher-forced in bounded batches.
+        The intervention defaults to the final prompt token unless patch_position selects another prompt token.
         """
         if inputs["input_ids"].shape[0] != 1 or not inputs["attention_mask"].all():
             raise ValueError("score expects one unpadded prompt.")
+        prefix_len = inputs["input_ids"].shape[1]
+        if patch_position is not None and not 0 <= patch_position < prefix_len:
+            raise ValueError("patch_position must be an index within the prompt.")
         sequences = self.candidate_ids(candidates)
         if prefix_logits is None:
-            prefix_logits, _ = self.forward(inputs, patch=patch, logit_start=-1)
+            if patch_position is None:
+                prefix_logits, _ = self.forward(inputs, patch=patch, logit_start=-1)
+            else:
+                positions = torch.tensor([patch_position], device=self.device)
+                prefix_logits, _ = self.forward(inputs, patch=patch, patch_positions=positions, logit_start=-1)
         prefix_logp = prefix_logits[0, -1].float().log_softmax(-1)
         scores = [float(prefix_logp[seq[0]]) for seq in sequences]
         multi = [i for i, seq in enumerate(sequences) if len(seq) > 1]
-        prefix_len = inputs["input_ids"].shape[1]
         for start in range(0, len(multi), self.candidate_batch):
             chosen = multi[start:start+self.candidate_batch]
             rows = [torch.cat([inputs["input_ids"][0], torch.tensor(sequences[i][:-1], device=self.device)]) for i in chosen]
@@ -184,7 +199,8 @@ class Backend:
                      "image_grid_thw": inputs["image_grid_thw"].repeat(len(rows), 1)}
             expanded_patch = None if patch is None else Patch(patch.layer, None if patch.values is None else
                                        patch.values.expand(len(rows), -1))
-            positions = torch.full((len(rows),), prefix_len-1, device=self.device, dtype=torch.long)
+            position = prefix_len-1 if patch_position is None else patch_position
+            positions = torch.full((len(rows),), position, device=self.device, dtype=torch.long)
             logits, _ = self.forward(batch, patch=expanded_patch, patch_positions=positions, logit_start=prefix_len-1)
             logp = logits.float().log_softmax(-1)
             for j, index in enumerate(chosen):
