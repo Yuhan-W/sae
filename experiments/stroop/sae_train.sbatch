@@ -35,6 +35,7 @@ LR_WARMUP="${LR_WARMUP:-0}"
 LR_DECAY_FRAC="${LR_DECAY_FRAC:-0}"
 BALANCE="${BALANCE:-0}"
 EVAL_EVERY="${EVAL_EVERY:-0}"
+MATRYOSHKA="${MATRYOSHKA:-}"
 SUMMARY="${SUMMARY:-1}"
 
 configure_sae() {
@@ -81,6 +82,7 @@ configure_sae() {
         balance_sources=1
     fi
     if [[ "$EVAL_EVERY" != 0 ]]; then training_args+=(--eval-every "$EVAL_EVERY"); fi
+    if [[ -n "$MATRYOSHKA" ]]; then training_args+=(--matryoshka-prefixes "$MATRYOSHKA"); fi
 }
 
 if ! "$PY" -m experiments.stroop.sae_collect check --data "$DATA" --output "$COLLECT" \
@@ -181,7 +183,7 @@ import sys
 from experiments.stroop.sae_collect import completed_layer_paths
 from experiments.visual_binding.common import file_hash, read_json
 
-(output, width, k, steps, warmup, decay, balance, eval_every, shards, layer, max_extra,
+(output, width, k, steps, warmup, decay, balance, eval_every, matryoshka, shards, layer, max_extra,
  seed, text_val_every, extra_val_fraction, *extra_paths) = sys.argv[1:]
 output = Path(output)
 
@@ -231,12 +233,15 @@ expected = {
     "extra_val_fraction": float(extra_val_fraction),
     "lr_warmup": int(warmup), "lr_decay_frac": float(decay),
     "balance_sources": balance == "1", "eval_every": int(eval_every),
+    "matryoshka_prefixes": checked("matryoshka_prefixes",
+                                   lambda: [int(p) for p in matryoshka.split(",")] if matryoshka else None),
     "shards_dir": checked("shards_dir", lambda: Path(shards).resolve()),
     "run_id": checked("run_id", current_run_id),
     "n_shards": checked("n_shards", lambda: sum(1 for _ in completed_layer_paths(shards, int(layer)))),
     "extra_train_token_sources": checked("extra_train_token_sources", lambda: [file_hash(path) for path in extra_paths]),
 }
-saved = {"lr_warmup": 0, "lr_decay_frac": 0.0, "balance_sources": False, "eval_every": 0, **metrics}
+saved = {"lr_warmup": 0, "lr_decay_frac": 0.0, "balance_sources": False, "eval_every": 0,
+         "matryoshka_prefixes": None, **metrics}
 for key in ("layer", "seed", "text_val_every", "extra_val_fraction"):
     types = (int, float) if key == "extra_val_fraction" else (int,)
     saved[key] = checked(key, lambda: saved_number(config, key, types))
@@ -260,7 +265,7 @@ if differences:
           file=sys.stderr)
     sys.exit(3)
 ' "$output" "$WIDTH" "$K" "$STEPS" "$LR_WARMUP" "$LR_DECAY_FRAC" \
-            "$balance_sources" "$EVAL_EVERY" "$COLLECT/$kind" "$layer" "$extra_limit" \
+            "$balance_sources" "$EVAL_EVERY" "$MATRYOSHKA" "$COLLECT/$kind" "$layer" "$extra_limit" \
             "$seed" "$text_val_every" "$extra_val_fraction" "${extra_paths[@]}"; then
             printf 'Skipping completed seed %s_s%s.\n' "$SAE" "$seed"
             continue

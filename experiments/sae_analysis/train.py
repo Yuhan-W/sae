@@ -168,6 +168,29 @@ def _source_variances(train_x: torch.Tensor, source_sizes: tuple[int, ...]) -> n
     return np.asarray(variances, dtype=np.float64)
 
 
+def _validate_prefixes(prefixes, width: int) -> tuple[int, ...]:
+    """Return Matryoshka prefix sizes, which must increase strictly and stay below width."""
+    if (not prefixes or any(isinstance(p, bool) or not isinstance(p, Integral) for p in prefixes)):
+        raise ValueError("matryoshka_prefixes must be a non-empty sequence of integers")
+    prefixes = tuple(int(p) for p in prefixes)
+    if prefixes[0] < 1 or prefixes[-1] >= width or any(a >= b for a, b in zip(prefixes, prefixes[1:])):
+        raise ValueError("matryoshka_prefixes must increase strictly within [1, width)")
+    return prefixes
+
+
+def _matryoshka_error(model: TopKSAE, x: torch.Tensor, z: torch.Tensor, prefixes: tuple[int, ...],
+                      full_error: torch.Tensor) -> torch.Tensor:
+    """Average the per-row squared error of each prefix reconstruction and the full one.
+
+    For prefix size p, x_hat_p = W_d[:, :p] z[:p] + b_d keeps the decoder bias.
+    """
+    total = full_error
+    for p in prefixes:
+        x_hat_p = z[:, :p] @ model.W_dec[:, :p].T + model.b_dec
+        total = total + (x - x_hat_p).square().sum(dim=-1)
+    return total / (len(prefixes) + 1)
+
+
 def _validate_schedule(steps: int, lr_warmup: int, lr_decay_frac: float, eval_every: int) -> None:
     if not isinstance(lr_warmup, int) or isinstance(lr_warmup, bool) or not 0 <= lr_warmup <= steps:
         raise ValueError("lr_warmup must be an integer between 0 and steps")
@@ -188,6 +211,7 @@ def train_sae(
     lr_warmup: int = 0, lr_decay_frac: float = 0.0,
     source_sizes: tuple[int, ...] | None = None, balance_sources: bool = False,
     eval_every: int = 0, extra_val_h: np.ndarray | None = None,
+    matryoshka_prefixes: tuple[int, ...] | None = None,
 ) -> tuple[TopKSAE, dict]:
     """Train on image-token rows and evaluate the train and validation sets on completion."""
     if (not isinstance(checkpoint_every, int) or isinstance(checkpoint_every, bool)
@@ -221,6 +245,8 @@ def train_sae(
         source_sizes = tuple(int(size) for size in source_sizes)
     if balance_sources and (source_sizes is None or len(source_sizes) < 2):
         raise ValueError("balance_sources requires at least two training sources")
+    if matryoshka_prefixes is not None:
+        matryoshka_prefixes = _validate_prefixes(matryoshka_prefixes, width)
 
     torch.manual_seed(seed)
     arrays = [("train_h", train_h), ("val_h", val_h)]
@@ -247,7 +273,7 @@ def train_sae(
         "resample_every": 0, "resample_until": None, "resample_pool": 16384,
         "resample_enc_scale": 0.2, "data_on_device": False,
         "lr_warmup": 0, "lr_decay_frac": 0.0, "source_sizes": None, "balance_sources": False,
-        "eval_every": 0, "extra_val_sha256": None, "val_sha256": None,
+        "eval_every": 0, "extra_val_sha256": None, "val_sha256": None, "matryoshka_prefixes": None,
     }
     train_config = {
         "width": width, "k": k, "steps": steps, "batch_size": batch_size, "lr": lr,
@@ -258,6 +284,9 @@ def train_sae(
         "lr_warmup": lr_warmup, "lr_decay_frac": lr_decay_frac, "source_sizes": source_sizes,
         "balance_sources": balance_sources, "eval_every": eval_every, "extra_val_sha256": extra_val_sha256,
     }
+    if matryoshka_prefixes is not None:
+        # Added only when used so that runs without prefixes keep their outputs and resume states.
+        train_config["matryoshka_prefixes"] = list(matryoshka_prefixes)
     if eval_every:
         train_config["val_sha256"] = hashlib.sha256(
             memoryview(np.ascontiguousarray(val_h, dtype=np.float32))
@@ -384,7 +413,11 @@ def train_sae(
         residual = x - x_hat
         squared_error = residual.square().sum(dim=-1)
         mse = squared_error.mean()
-        train_loss = mse if batch_weights is None else (batch_weights * squared_error).mean()
+        if matryoshka_prefixes is None:
+            rec_error = squared_error
+        else:
+            rec_error = _matryoshka_error(model, x, z, matryoshka_prefixes, squared_error)
+        train_loss = rec_error.mean() if batch_weights is None else (batch_weights * rec_error).mean()
         with torch.no_grad():
             steps_since_fired.add_(1)
             steps_since_fired.masked_fill_(z.ne(0).any(dim=0), 0)
@@ -507,6 +540,13 @@ def _read_extra_tokens(path: Path, d: int) -> tuple[np.ndarray, dict]:
     return tokens, {"path": str(path), "sha256": digest.hexdigest()}
 
 
+def _prefix_list(text: str) -> list[int]:
+    try:
+        return [int(part) for part in text.split(",")]
+    except ValueError as error:
+        raise argparse.ArgumentTypeError("expected comma-separated integers") from error
+
+
 def main(argv: list[str] | None = None) -> None:
     """Train from a collection, text shards, or a stand-in and write the outputs."""
     parser = argparse.ArgumentParser(description=__doc__)
@@ -535,6 +575,8 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--lr-warmup", type=int, default=0)
     parser.add_argument("--lr-decay-frac", type=float, default=0.0)
     parser.add_argument("--balance-sources", action="store_true")
+    parser.add_argument("--matryoshka-prefixes", type=_prefix_list,
+                        help="Comma-separated nested prefix sizes below --width; the full width is implied.")
     parser.add_argument("--eval-every", type=int, default=0)
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--aux-k", type=int)
@@ -571,6 +613,11 @@ def main(argv: list[str] | None = None) -> None:
         parser.error("--" + str(error).replace("_", "-"))
     if args.balance_sources and not args.extra_train_tokens:
         parser.error("--balance-sources requires --extra-train-tokens")
+    if args.matryoshka_prefixes is not None:
+        try:
+            args.matryoshka_prefixes = list(_validate_prefixes(args.matryoshka_prefixes, args.width))
+        except ValueError as error:
+            parser.error("--" + str(error).replace("_", "-"))
 
     output = args.output
     state_path = output / "train_state.pt" if (
@@ -666,6 +713,7 @@ def main(argv: list[str] | None = None) -> None:
             lr_warmup=args.lr_warmup, lr_decay_frac=args.lr_decay_frac,
             source_sizes=source_sizes, balance_sources=args.balance_sources,
             eval_every=args.eval_every, extra_val_h=extra_val_h,
+            matryoshka_prefixes=tuple(args.matryoshka_prefixes) if args.matryoshka_prefixes else None,
         )
     except _SourceVarianceError as error:
         parser.error("--" + str(error).replace("_", "-"))
@@ -680,6 +728,8 @@ def main(argv: list[str] | None = None) -> None:
     git_commit = _git_output("rev-parse", "HEAD")
     git_status = _git_output("status", "--porcelain")
     config_args = vars(args).copy()
+    if args.matryoshka_prefixes is None:
+        del config_args["matryoshka_prefixes"]  # Keep configs of runs without prefixes unchanged.
     if args.text_shards is None:
         del config_args["text_shards"], config_args["text_val_every"]
     else:
