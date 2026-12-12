@@ -217,7 +217,7 @@ def test_completed_seed_settings_check(tmp_path):
     metrics = {"width": 16, "k": 32, "steps": 6000}
     (output / "metrics.json").write_text(json.dumps(metrics), encoding="utf-8")
     args = [sys.executable, "-c", snippet, str(output)]
-    requested = ["16", "32", "6000", "0", "0", "0", "0", "", str(shards), "21", "352000", "0", "10", "0.05",
+    requested = ["16", "32", "6000", "0", "0", "0", "0", "", "", str(shards), "21", "352000", "0", "10", "0.05",
                  str(extra)]
     matching = subprocess.run([*args, *requested], capture_output=True, text=True)
     assert matching.returncode == 0, matching.stderr
@@ -225,11 +225,11 @@ def test_completed_seed_settings_check(tmp_path):
         (0, "width", "32"), (1, "k", "16"), (2, "steps", "3000"),
         (3, "lr_warmup", "10"), (4, "lr_decay_frac", "0.5"),
         (5, "balance_sources", "1"), (6, "eval_every", "10"),
-        (7, "matryoshka_prefixes", "4,8"),
-        (8, "shards_dir", str(other_shards)),
-        (9, "layer", "24"), (10, "max_extra_tokens", "1000"),
-        (11, "seed", "1"), (12, "text_val_every", "5"), (13, "extra_val_fraction", "0.1"),
-        (14, "extra_train_token_sources", str(other_extra)),
+        (7, "matryoshka_prefixes", "4,8"), (8, "matryoshka_prefix_weight", "0.5"),
+        (9, "shards_dir", str(other_shards)),
+        (10, "layer", "24"), (11, "max_extra_tokens", "1000"),
+        (12, "seed", "1"), (13, "text_val_every", "5"), (14, "extra_val_fraction", "0.1"),
+        (15, "extra_train_token_sources", str(other_extra)),
     ):
         changed = requested.copy()
         changed[index] = replacement
@@ -266,15 +266,22 @@ def test_completed_seed_settings_check(tmp_path):
 
     no_extra = {k: v for k, v in config.items() if k not in ("extra_train_token_sources", "max_extra_tokens")}
     atomic_json(output / "config.json", {**no_extra, "extra_val_fraction": 0.0})
-    matching = subprocess.run([*args, *requested[:10], "", "0", "10", "0.0"], capture_output=True, text=True)
+    matching = subprocess.run([*args, *requested[:11], "", "0", "10", "0.0"], capture_output=True, text=True)
     assert matching.returncode == 0, matching.stderr
 
     atomic_json(output / "metrics.json", {**metrics, "matryoshka_prefixes": [4, 8]})
-    nested = [*requested[:7], "4,8", *requested[8:10], "", "0", "10", "0.0"]
+    nested = [*requested[:7], "4,8", *requested[8:11], "", "0", "10", "0.0"]
     matching = subprocess.run([*args, *nested], capture_output=True, text=True)
     assert matching.returncode == 0, matching.stderr
-    mismatch = subprocess.run([*args, *requested[:10], "", "0", "10", "0.0"], capture_output=True, text=True)
+    mismatch = subprocess.run([*args, *requested[:11], "", "0", "10", "0.0"], capture_output=True, text=True)
     assert mismatch.returncode == 3 and "matryoshka_prefixes (saved=" in mismatch.stderr, mismatch.stderr
+
+    atomic_json(output / "metrics.json", {**metrics, "matryoshka_prefixes": [4, 8], "matryoshka_prefix_weight": 0.25})
+    weighted = [*requested[:7], "4,8", "0.25", *requested[9:11], "", "0", "10", "0.0"]
+    matching = subprocess.run([*args, *weighted], capture_output=True, text=True)
+    assert matching.returncode == 0, matching.stderr
+    mismatch = subprocess.run([*args, *nested], capture_output=True, text=True)
+    assert mismatch.returncode == 3 and "matryoshka_prefix_weight (saved=" in mismatch.stderr, mismatch.stderr
 
 
 @pytest.mark.skipif(not shutil.which("bash"), reason="bash is unavailable")

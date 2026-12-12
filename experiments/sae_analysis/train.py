@@ -178,17 +178,28 @@ def _validate_prefixes(prefixes, width: int) -> tuple[int, ...]:
     return prefixes
 
 
+def _validate_prefix_weight(weight: float | None, prefixes) -> None:
+    if weight is None:
+        return
+    if isinstance(weight, bool) or not isinstance(weight, (int, float)) or not 0 < weight < 1:
+        raise ValueError("matryoshka_prefix_weight must be a real number in (0, 1)")
+    if prefixes is None:
+        raise ValueError("matryoshka_prefix_weight requires matryoshka_prefixes")
+
+
 def _matryoshka_error(model: TopKSAE, x: torch.Tensor, z: torch.Tensor, prefixes: tuple[int, ...],
-                      full_error: torch.Tensor) -> torch.Tensor:
+                      full_error: torch.Tensor, weight: float | None = None) -> torch.Tensor:
     """Average the per-row squared error of each prefix reconstruction and the full one.
 
     For prefix size p, x_hat_p = W_d[:, :p] z[:p] + b_d keeps the decoder bias.
     """
-    total = full_error
+    total = full_error if weight is None else torch.zeros_like(full_error)
     for p in prefixes:
         x_hat_p = z[:, :p] @ model.W_dec[:, :p].T + model.b_dec
         total = total + (x - x_hat_p).square().sum(dim=-1)
-    return total / (len(prefixes) + 1)
+    if weight is None:
+        return total / (len(prefixes) + 1)
+    return (1 - weight) * full_error + (weight / len(prefixes)) * total
 
 
 def _validate_schedule(steps: int, lr_warmup: int, lr_decay_frac: float, eval_every: int) -> None:
@@ -212,6 +223,7 @@ def train_sae(
     source_sizes: tuple[int, ...] | None = None, balance_sources: bool = False,
     eval_every: int = 0, extra_val_h: np.ndarray | None = None,
     matryoshka_prefixes: tuple[int, ...] | None = None,
+    matryoshka_prefix_weight: float | None = None,
 ) -> tuple[TopKSAE, dict]:
     """Train on image-token rows and evaluate the train and validation sets on completion."""
     if (not isinstance(checkpoint_every, int) or isinstance(checkpoint_every, bool)
@@ -245,6 +257,7 @@ def train_sae(
         source_sizes = tuple(int(size) for size in source_sizes)
     if balance_sources and (source_sizes is None or len(source_sizes) < 2):
         raise ValueError("balance_sources requires at least two training sources")
+    _validate_prefix_weight(matryoshka_prefix_weight, matryoshka_prefixes)
     if matryoshka_prefixes is not None:
         matryoshka_prefixes = _validate_prefixes(matryoshka_prefixes, width)
 
@@ -274,6 +287,7 @@ def train_sae(
         "resample_enc_scale": 0.2, "data_on_device": False,
         "lr_warmup": 0, "lr_decay_frac": 0.0, "source_sizes": None, "balance_sources": False,
         "eval_every": 0, "extra_val_sha256": None, "val_sha256": None, "matryoshka_prefixes": None,
+        "matryoshka_prefix_weight": None,
     }
     train_config = {
         "width": width, "k": k, "steps": steps, "batch_size": batch_size, "lr": lr,
@@ -287,6 +301,9 @@ def train_sae(
     if matryoshka_prefixes is not None:
         # Added only when used so that runs without prefixes keep their outputs and resume states.
         train_config["matryoshka_prefixes"] = list(matryoshka_prefixes)
+    if matryoshka_prefix_weight is not None:
+        matryoshka_prefix_weight = float(matryoshka_prefix_weight)
+        train_config["matryoshka_prefix_weight"] = matryoshka_prefix_weight
     if eval_every:
         train_config["val_sha256"] = hashlib.sha256(
             memoryview(np.ascontiguousarray(val_h, dtype=np.float32))
@@ -416,7 +433,9 @@ def train_sae(
         if matryoshka_prefixes is None:
             rec_error = squared_error
         else:
-            rec_error = _matryoshka_error(model, x, z, matryoshka_prefixes, squared_error)
+            rec_error = _matryoshka_error(
+                model, x, z, matryoshka_prefixes, squared_error, weight=matryoshka_prefix_weight,
+            )
         train_loss = rec_error.mean() if batch_weights is None else (batch_weights * rec_error).mean()
         with torch.no_grad():
             steps_since_fired.add_(1)
@@ -577,6 +596,8 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--balance-sources", action="store_true")
     parser.add_argument("--matryoshka-prefixes", type=_prefix_list,
                         help="Comma-separated nested prefix sizes below --width; the full width is implied.")
+    parser.add_argument("--matryoshka-prefix-weight", type=float, default=None,
+                        help="Total reconstruction loss weight for the prefixes, in (0, 1).")
     parser.add_argument("--eval-every", type=int, default=0)
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--aux-k", type=int)
@@ -618,6 +639,11 @@ def main(argv: list[str] | None = None) -> None:
             args.matryoshka_prefixes = list(_validate_prefixes(args.matryoshka_prefixes, args.width))
         except ValueError as error:
             parser.error("--" + str(error).replace("_", "-"))
+
+    try:
+        _validate_prefix_weight(args.matryoshka_prefix_weight, args.matryoshka_prefixes)
+    except ValueError as error:
+        parser.error("--" + str(error).replace("_", "-"))
 
     output = args.output
     state_path = output / "train_state.pt" if (
@@ -714,6 +740,7 @@ def main(argv: list[str] | None = None) -> None:
             source_sizes=source_sizes, balance_sources=args.balance_sources,
             eval_every=args.eval_every, extra_val_h=extra_val_h,
             matryoshka_prefixes=tuple(args.matryoshka_prefixes) if args.matryoshka_prefixes else None,
+            matryoshka_prefix_weight=args.matryoshka_prefix_weight,
         )
     except _SourceVarianceError as error:
         parser.error("--" + str(error).replace("_", "-"))
@@ -730,6 +757,8 @@ def main(argv: list[str] | None = None) -> None:
     config_args = vars(args).copy()
     if args.matryoshka_prefixes is None:
         del config_args["matryoshka_prefixes"]  # Keep configs of runs without prefixes unchanged.
+    if args.matryoshka_prefix_weight is None:
+        del config_args["matryoshka_prefix_weight"]
     if args.text_shards is None:
         del config_args["text_shards"], config_args["text_val_every"]
     else:
