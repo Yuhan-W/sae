@@ -33,16 +33,17 @@ def scene(index, split):
     return slots, objects, str(rng.choice(["#ffffff", "#f3f3f3", "#e8e8e8"]))
 
 
-def render_grid(slots, objects, background):
+def render_grid(slots, objects, background, *, grid=True):
     import numpy as np
     from PIL import Image, ImageDraw
 
     image = Image.new("RGB", (SIZE, SIZE), background)
     draw = ImageDraw.Draw(image)
-    for i in (1, 2):
-        edge = SIZE * i // 3
-        draw.line((edge, 0, edge, SIZE), fill="#bfc3c7", width=1)
-        draw.line((0, edge, SIZE, edge), fill="#bfc3c7", width=1)
+    if grid:
+        for i in (1, 2):
+            edge = SIZE * i // 3
+            draw.line((edge, 0, edge, SIZE), fill="#bfc3c7", width=1)
+            draw.line((0, edge, SIZE, edge), fill="#bfc3c7", width=1)
     coverage = []
     for (x, y), obj in zip(slots, objects):
         center = (SIZE * (0.5 + x/3), SIZE * (0.5 + y/3))

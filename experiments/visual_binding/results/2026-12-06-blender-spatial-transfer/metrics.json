@@ -1,0 +1,240 @@
+{
+  "scene_groups": 12,
+  "conditions": {
+    "grid_2d": {
+      "fixed_native_correct": 48,
+      "motion_native_correct": [
+        36,
+        36
+      ],
+      "top1_diagonal_horizontal_vertical": [
+        11,
+        8,
+        10
+      ],
+      "full_q_top1_horizontal_vertical_diagonal": [
+        12,
+        12,
+        12
+      ],
+      "margin_gain_diagonal_horizontal_vertical": [
+        17.1875,
+        11.161458015441895,
+        12.401041984558105
+      ],
+      "destination_attention_along_sweep": [
+        0.0043449099175632,
+        0.011072575114667416,
+        0.046393293887376785,
+        0.12344630807638168,
+        0.20807228982448578
+      ],
+      "adjacent_moves_both_signs_correct_mover_stationary": [
+        24,
+        0
+      ],
+      "mean_native_coefficient_gain_mover_stationary": [
+        [
+          0.7214270004945077,
+          0.5545779308148547
+        ],
+        [
+          -0.20492564662123255,
+          -0.14702726553033355
+        ]
+      ],
+      "native_plane_energy_mover_stationary": [
+        0.3449501121951638,
+        0.21767682462696064
+      ]
+    },
+    "flat_2d": {
+      "fixed_native_correct": 48,
+      "motion_native_correct": [
+        36,
+        36
+      ],
+      "top1_diagonal_horizontal_vertical": [
+        11,
+        9,
+        10
+      ],
+      "full_q_top1_horizontal_vertical_diagonal": [
+        12,
+        12,
+        12
+      ],
+      "margin_gain_diagonal_horizontal_vertical": [
+        18.328125,
+        11.833333015441895,
+        13.65625
+      ],
+      "destination_attention_along_sweep": [
+        0.004196283873170614,
+        0.010382129810750484,
+        0.04460819065570831,
+        0.12145673483610153,
+        0.2092902809381485
+      ],
+      "adjacent_moves_both_signs_correct_mover_stationary": [
+        24,
+        0
+      ],
+      "mean_native_coefficient_gain_mover_stationary": [
+        [
+          0.6981010339675806,
+          0.5630512453356449
+        ],
+        [
+          -0.2039072048624069,
+          -0.13248885717313622
+        ]
+      ],
+      "native_plane_energy_mover_stationary": [
+        0.34594295176267426,
+        0.23246324503248156
+      ]
+    },
+    "blender_3d": {
+      "fixed_native_correct": 48,
+      "motion_native_correct": [
+        36,
+        36
+      ],
+      "top1_diagonal_horizontal_vertical": [
+        12,
+        9,
+        6
+      ],
+      "full_q_top1_horizontal_vertical_diagonal": [
+        12,
+        12,
+        12
+      ],
+      "margin_gain_diagonal_horizontal_vertical": [
+        20.85416603088379,
+        13.458333015441895,
+        14.010416984558105
+      ],
+      "destination_attention_along_sweep": [
+        0.005795621778815985,
+        0.013718950562179089,
+        0.04846004769206047,
+        0.11823064833879471,
+        0.19653062522411346
+      ],
+      "adjacent_moves_both_signs_correct_mover_stationary": [
+        24,
+        1
+      ],
+      "mean_native_coefficient_gain_mover_stationary": [
+        [
+          0.6180593672976379,
+          0.43534849593441277
+        ],
+        [
+          -0.14333859283717798,
+          -0.0896949247676732
+        ]
+      ],
+      "native_plane_energy_mover_stationary": [
+        0.3172020542901374,
+        0.14296138404234127
+      ]
+    }
+  },
+  "paired_comparisons": {
+    "blender_minus_flat_2d": {
+      "margin_gain_diagonal_horizontal_vertical": {
+        "mean": [
+          2.5260417461395264,
+          1.625,
+          0.3541666567325592
+        ],
+        "ci95": [
+          [
+            0.13007812015712267,
+            4.864583492279053
+          ],
+          [
+            -0.8074218943715095,
+            4.3542967200279215
+          ],
+          [
+            -2.36471346616745,
+            3.26575520634651
+          ]
+        ]
+      },
+      "endpoint_footprint_attention": {
+        "mean": -0.012759651057422161,
+        "ci95": [
+          -0.042031871248036624,
+          0.018541786726564126
+        ]
+      },
+      "mean_mover_gain_xy": {
+        "mean": [
+          -0.08004166666994258,
+          -0.127702749401232
+        ],
+        "ci95": [
+          [
+            -0.1684596992880068,
+            -0.014327816419087723
+          ],
+          [
+            -0.18573034158820526,
+            -0.0748468458679285
+          ]
+        ]
+      }
+    },
+    "blender_minus_grid_2d": {
+      "margin_gain_diagonal_horizontal_vertical": {
+        "mean": [
+          3.6666667461395264,
+          2.296875,
+          1.609375
+        ],
+        "ci95": [
+          [
+            1.2604166269302368,
+            6.0625
+          ],
+          [
+            0.0729166641831398,
+            4.802083492279053
+          ],
+          [
+            -1.161718788743019,
+            4.281380212306974
+          ]
+        ]
+      },
+      "endpoint_footprint_attention": {
+        "mean": -0.011541660875082016,
+        "ci95": [
+          -0.03692901078611612,
+          0.015823521139100193
+        ]
+      },
+      "mean_mover_gain_xy": {
+        "mean": [
+          -0.10336763319686983,
+          -0.11922943488044184
+        ],
+        "ci95": [
+          [
+            -0.1869139931864447,
+            -0.030676327572406598
+          ],
+          [
+            -0.17474182983286146,
+            -0.07058394553178365
+          ]
+        ]
+      }
+    }
+  }
+}

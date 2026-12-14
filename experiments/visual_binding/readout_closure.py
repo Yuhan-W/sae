@@ -72,6 +72,8 @@ def bind_attention(attn, runner, trace, interventions, handles):
                           "right": (image_weights * trace["regions"][1]) @ v[:, :, vis].float()})
             if trace.get("capture_attention"):
                 trace["attention"] = image_weights[:, :, -1].mean(dim=1)
+            if trace.get("capture_head_attention"):
+                trace["head_attention"] = image_weights[:, :, -1].clone()
 
         if interventions:
             output = native.view(batch, length, nh, dim).clone()
@@ -155,7 +157,7 @@ def bind_attention(attn, runner, trace, interventions, handles):
 
 
 def run_trace(runner, image, regions, groups, plan=(), text_edit=None, capture=False, prefix=None, edge_span=None,
-              capture_attention=False):
+              capture_attention=False, capture_head_attention=False):
     scheduled = defaultdict(list)
     for mode, query, group, region, donor, kind in plan:
         for layer, heads in groups[group].items():
@@ -166,6 +168,7 @@ def run_trace(runner, image, regions, groups, plan=(), text_edit=None, capture=F
         for layer in range(LATE + 1, len(runner.blocks)):
             trace = {"regions": regions, "capture_attention": capture_attention} if capture else None
             if trace is not None:
+                trace["capture_head_attention"] = capture_head_attention
                 traces[layer] = trace
             if capture or scheduled[layer]:
                 bind_attention(runner.blocks[layer].self_attn, span, trace, scheduled[layer], handles)

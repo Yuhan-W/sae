@@ -1,0 +1,289 @@
+{
+  "scenes": 12,
+  "fixed_native_correct": 48,
+  "motion_native_correct": [
+    36,
+    36
+  ],
+  "steering_top1_x_y_diagonal": [
+    5,
+    8,
+    12
+  ],
+  "full_q_top1_x_y_diagonal": [
+    12,
+    12,
+    12
+  ],
+  "steering_margin_gain_x_y_diagonal": [
+    14.625,
+    17.97916603088379,
+    23.45833396911621
+  ],
+  "diagonal_destination_attention_sweep": [
+    0.005263777449727058,
+    0.01104037556797266,
+    0.03942326828837395,
+    0.09915358573198318,
+    0.1694740206003189
+  ],
+  "motion_both_signs_mover_stationary": [
+    24,
+    1
+  ],
+  "motion_mean_gain_mover_stationary": [
+    [
+      0.6782246926400854,
+      0.4869742281390783
+    ],
+    [
+      -0.22756905539442984,
+      -0.09533260366274764
+    ]
+  ],
+  "motion_plane_energy_mover_stationary": [
+    0.3483152240979037,
+    0.24310352331411614
+  ],
+  "ablation_eligible": 36,
+  "ablation": {
+    "base": {
+      "target_wins": 36,
+      "center_wins": 0,
+      "margin": 14.84375
+    },
+    "plane": {
+      "target_wins": 30,
+      "center_wins": 6,
+      "margin": 5.947916666666667
+    },
+    "matched_residual": {
+      "target_wins": 36,
+      "center_wins": 0,
+      "margin": 12.586805555555555
+    },
+    "matched_random": {
+      "target_wins": 36,
+      "center_wins": 0,
+      "margin": 14.159722222222221
+    },
+    "full_delta": {
+      "target_wins": 8,
+      "center_wins": 28,
+      "margin": -2.4166666666666665
+    },
+    "center_clamp": {
+      "target_wins": 0,
+      "center_wins": 36,
+      "margin": -9.256944444444445
+    }
+  },
+  "l15_top1_x_y_diagonal": [
+    2,
+    5,
+    10
+  ],
+  "l15_mean_margin_gain_x_y_diagonal": [
+    8.020833015441895,
+    12.802083015441895,
+    16.8125
+  ],
+  "l15_correct_sign_x_y_diagonal": [
+    12,
+    12,
+    12
+  ],
+  "l15_gain_x_y_diag_x_diag_y": [
+    0.5778392027446159,
+    0.7549216477711097,
+    0.5554052415786865,
+    0.7052856208490077
+  ],
+  "masked_steer": {
+    "full": {
+      "wins": [
+        5,
+        8,
+        12
+      ],
+      "mean_margin_gain": [
+        14.614583015441895,
+        17.98958396911621,
+        23.34375
+      ]
+    },
+    "window": {
+      "wins": [
+        2,
+        7,
+        12
+      ],
+      "mean_margin_gain": [
+        11.166666984558105,
+        13.302083015441895,
+        17.71875
+      ]
+    },
+    "outside": {
+      "wins": [
+        0,
+        0,
+        0
+      ],
+      "mean_margin_gain": [
+        4.864583492279053,
+        6.916666507720947,
+        8.270833015441895
+      ]
+    },
+    "top_25": {
+      "wins": [
+        2,
+        7,
+        10
+      ],
+      "mean_margin_gain": [
+        11.364583015441895,
+        13.6875,
+        17.48958396911621
+      ]
+    },
+    "random_25_1": {
+      "wins": [
+        0,
+        0,
+        0
+      ],
+      "mean_margin_gain": [
+        1.5416666269302368,
+        2.2604167461395264,
+        4.927083492279053
+      ]
+    },
+    "random_25_2": {
+      "wins": [
+        0,
+        1,
+        6
+      ],
+      "mean_margin_gain": [
+        7.625,
+        9.708333015441895,
+        14.09375
+      ]
+    },
+    "random_25_3": {
+      "wins": [
+        0,
+        0,
+        0
+      ],
+      "mean_margin_gain": [
+        5.302083492279053,
+        6.791666507720947,
+        9.020833015441895
+      ]
+    }
+  },
+  "split_query": {
+    "start": {
+      "target_wins": [
+        0,
+        0,
+        0
+      ],
+      "mean_margin_gain": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "plane": {
+      "target_wins": [
+        3,
+        4,
+        7
+      ],
+      "mean_margin_gain": [
+        8.916666984558105,
+        11.541666984558105,
+        17.0
+      ]
+    },
+    "orthogonal": {
+      "target_wins": [
+        6,
+        5,
+        0
+      ],
+      "mean_margin_gain": [
+        15.083333015441895,
+        10.78125,
+        6.5
+      ]
+    },
+    "full": {
+      "target_wins": [
+        12,
+        12,
+        12
+      ],
+      "mean_margin_gain": [
+        21.875,
+        21.27083396911621,
+        21.28125
+      ]
+    }
+  },
+  "split_margin_interaction": [
+    -2.125,
+    -1.0520833730697632,
+    -2.21875
+  ],
+  "split_margin_interaction_ci": [
+    [
+      -4.197916507720947,
+      -0.375
+    ],
+    [
+      -3.25,
+      0.9270833134651184
+    ],
+    [
+      -4.208593904972076,
+      -0.08307291902602097
+    ]
+  ],
+  "l15_downstream": {
+    "plane": {
+      "target_wins": [
+        0,
+        0,
+        1
+      ],
+      "retained_on_l15_success": 1,
+      "mean_margin_drop": [
+        2.3541667461395264,
+        6.177083492279053,
+        6.770833492279053
+      ]
+    },
+    "matched_residual": {
+      "target_wins": [
+        1,
+        3,
+        9
+      ],
+      "retained_on_l15_success": 13,
+      "mean_margin_drop": [
+        -0.2395833283662796,
+        0.875,
+        0.8020833134651184
+      ]
+    }
+  },
+  "diagonal_steering_gain_ci": [
+    21.67708396911621,
+    25.26041603088379
+  ]
+}
