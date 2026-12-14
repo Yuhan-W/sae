@@ -62,14 +62,16 @@ def model_specification(args):
 
 @app.function(image=image, cpu=2, memory=4096, timeout=20 * 60,
               volumes={MODEL_ROOT: models}, env={"HF_HOME": str(MODEL_ROOT)})
-def prefetch():
+def prefetch(model: str = DEFAULT_MODEL, revision: str = DEFAULT_REVISION):
     """Cache the pinned public weights without holding a GPU."""
     from huggingface_hub import snapshot_download
 
-    snapshot_download(DEFAULT_MODEL, revision=DEFAULT_REVISION,
+    if not re.fullmatch(r"[0-9a-f]{40}", revision):
+        raise ValueError("Use a pinned model revision.")
+    snapshot_download(model, revision=revision,
                       allow_patterns=["*.json", "*.txt", "*.jinja", "*.safetensors"])
     models.commit()
-    print(f"Cached {DEFAULT_MODEL}@{DEFAULT_REVISION}")
+    print(f"Cached {model}@{revision}")
 
 
 @app.function(image=image, cpu=1, memory=4096, timeout=10 * 60, volumes={DATA_ROOT: runs})

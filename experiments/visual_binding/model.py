@@ -6,7 +6,7 @@ from dataclasses import dataclass
 import numpy as np
 import torch
 from PIL import Image
-from transformers import AutoProcessor, Qwen2VLForConditionalGeneration, Qwen2VLImageProcessor
+from transformers import AutoProcessor, Qwen2VLForConditionalGeneration, Qwen2VLImageProcessor, Qwen2_5_VLForConditionalGeneration
 from .dataset import object_mask
 from .common import digest
 
@@ -88,7 +88,8 @@ class Backend:
     @classmethod
     def load(cls, model_name, revision, device="cuda", dtype="bfloat16", layers=None, candidate_batch=8, size=448):
         processor = cls.load_processor(model_name, revision, size)
-        model = Qwen2VLForConditionalGeneration.from_pretrained(
+        model_cls = Qwen2_5_VLForConditionalGeneration if model_name.startswith("Qwen/Qwen2.5-VL-") else Qwen2VLForConditionalGeneration
+        model = model_cls.from_pretrained(
             model_name, revision=revision, dtype=getattr(torch, dtype), attn_implementation="sdpa")
         model.to(device)
         return cls(model, processor, layers, candidate_batch)

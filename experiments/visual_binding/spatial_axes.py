@@ -64,11 +64,11 @@ def questions(slots, objects, task):
 
 
 class QueryExperiment:
-    def __init__(self):
+    def __init__(self, args=None):
         import torch
         from experiments.visual_binding.collect import backend_from_args
 
-        self.backend = backend_from_args(model_args(SEED), SIZE)
+        self.backend = backend_from_args(model_args(SEED) if args is None else args, SIZE)
         blocks = self.backend.model.model.language_model.layers
         self.layers = tuple(range(LATE+1, len(blocks)))
         self.heads = {"all": {layer: list(range(blocks[layer].self_attn.num_heads)) for layer in self.layers}}
