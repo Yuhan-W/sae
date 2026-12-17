@@ -1,0 +1,56 @@
+{
+  "historical": {
+    "n_pilot": 1980,
+    "n_prior": 990,
+    "pilot": "dc517f5a9c3ab89b8770e4c7c3fa982af3febaf18021392a9facdea5a4f662ff",
+    "prior": "87aecb5ac13300270e1a0fc3c8fcb23c8d7e8c354b23edb2a8ca32e6ad8ce3ab",
+    "roster": "e92f04980ac3e6e80f19b852bf7e985287f3303c00d64b9ae9203f3528a384e3",
+    "script": "6e8b5e99556c1e2c9afdb6221367cf01d37cd89947d2a9134df831deef46510f",
+    "versions": [
+      "2.2.6",
+      "12.3.0",
+      "5047a1286f7234b27433a06574d2ac9403e093298b243ff562440f271c59c123"
+    ]
+  },
+  "identical": true,
+  "legacy_check": "16e4f77db24ed17e4f7d09088df54f595578be50646f44f556aa5204111a47b1",
+  "pilot_rasters": 7920,
+  "prior_rasters": 3960,
+  "school": {
+    "changed": [
+      "generator_sha256",
+      "numpy_version",
+      "pillow_version",
+      "split_specs",
+      "splits"
+    ],
+    "labels": [
+      "rgb",
+      "arm",
+      "button",
+      "base"
+    ],
+    "n_old": 990,
+    "n_pilot": 1980,
+    "old_pixels": "87aecb5ac13300270e1a0fc3c8fcb23c8d7e8c354b23edb2a8ca32e6ad8ce3ab",
+    "pilot": "45031f505f06967f9d968a8d7174ab70ad34b61333a323280e931fd542156767",
+    "pilot_pixels": "dc517f5a9c3ab89b8770e4c7c3fa982af3febaf18021392a9facdea5a4f662ff",
+    "pixel_mismatches": {},
+    "png_mismatches": 3960,
+    "preflight": "b4e4a166bbd49323d0cad4752e007fff3be1736dfc64d1e3276a2e8054351f90",
+    "previous": "8b96b3433c6c8cd4a9da34b8ee89e8831fafe77388de3d700abe8b22b90c4830",
+    "program": "6e8b5e99556c1e2c9afdb6221367cf01d37cd89947d2a9134df831deef46510f",
+    "roster": "e92f04980ac3e6e80f19b852bf7e985287f3303c00d64b9ae9203f3528a384e3",
+    "versions_burst": [
+      "2.5.5",
+      "13.0.0",
+      "a9a45461c5b7f3da0de27ac0352df078d145ae695c9161771b81a5a43afcc439"
+    ],
+    "versions_v1": [
+      "2.2.6",
+      "12.3.0",
+      "5047a1286f7234b27433a06574d2ac9403e093298b243ff562440f271c59c123"
+    ]
+  },
+  "source": "5e2f0df9c3ec19f9afdc01578eecb9c698a5a8064b0ff23cc7946ca4444abef1"
+}
