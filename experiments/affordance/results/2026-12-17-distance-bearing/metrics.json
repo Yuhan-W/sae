@@ -1,0 +1,612 @@
+{
+  "acquisition": {
+    "arrays_sha256": "d093d871fe2e59fa3d7a909e880209edab010e49d1145e46f7582aa8c74f46af",
+    "maximum_absolute_affine_discrepancy": 2.0463630789890885e-12,
+    "server_verifier": "c7d0c083f1b0c9debb496c37a2a6eae68133ad593958ec36e0ef3c2c5410ac26",
+    "verified_groups": 480
+  },
+  "allocation": {
+    "allocation_s": 1663,
+    "phase1_planning_h": 5,
+    "phase1_room_after_reserve_s": 1914,
+    "phase1_s": 11543,
+    "previous_phase1_s": 9880,
+    "previous_q4_s": 13669,
+    "program_limit_h": 200,
+    "protected_reserve_s": 4543,
+    "q4_remaining_h": 195.7411111111111,
+    "q4_s": 15332,
+    "run": "6d159cc345eedea2d3f36d8d507cb635a8b5c08f3dddc4aa617b80c52e5e7dfc",
+    "status": "Scheduler and archive evidence verified. CPU hours excluded."
+  },
+  "analysis": {
+    "primary": [
+      {
+        "mean": -129.59721239216486,
+        "mean_abs": 138.80608073772018,
+        "mean_df": 97.71200393389049,
+        "mean_hi": -116.37728565655435,
+        "mean_lo": -142.81713912777536,
+        "mean_se": 6.661454543045329,
+        "metric": "matched_ms_difference",
+        "mode": "clipped",
+        "observations": 240,
+        "panel": "A",
+        "q95_abs": 305.63727277323756,
+        "readout": "n120_arm_to_radial",
+        "rms": 170.74256419535337,
+        "rms_hi": 185.88609664332273,
+        "rms_lo": 154.1181544488449,
+        "scenes": 240,
+        "unit": "px^2"
+      },
+      {
+        "mean": -31.05567521344701,
+        "mean_abs": 86.28233068372037,
+        "mean_df": 81.35112647293465,
+        "mean_hi": -19.722437026301414,
+        "mean_lo": -42.38891340059261,
+        "mean_se": 5.696365096690876,
+        "metric": "coupled_mse_difference",
+        "mode": "clipped",
+        "observations": 480,
+        "panel": "B",
+        "q95_abs": 260.99111687177026,
+        "readout": "n120_arm_to_radial",
+        "rms": 129.4734279462668,
+        "rms_hi": 143.6897890267985,
+        "rms_lo": 113.49000668670537,
+        "scenes": 240,
+        "unit": "px^2"
+      }
+    ],
+    "scripts": {
+      "polar_export.py": "c7d0c083f1b0c9debb496c37a2a6eae68133ad593958ec36e0ef3c2c5410ac26",
+      "polar_metrics.py": "2216cadc7287cc813bbdbb969587c9dbaecac42e61886f99003106e7c707cbd5",
+      "polar_tables.py": "d9a227757b816a614047a82de6e18808beedd45f8d0984bd8ec949433e0de8ce"
+    },
+    "source": "9093cae938f09eb491927fb1445045ed05c70cf72b7e65913ff2ea976465c0a5",
+    "tables": {
+      "all": {
+        "rows": 2112,
+        "sha": "4e0a357328828cbb7002e98a74f5d001c050352ef233dcd78e9679b961c24db6"
+      },
+      "answer": {
+        "rows": 33,
+        "sha": "c7f5a7a5e1c99636ed2d80ccb9bf066f19d3b6d0ec20ecc8c386ca67637eb2fa"
+      },
+      "clipping": {
+        "rows": 132,
+        "sha": "59d85dd596e95fb4e259b6379a78990d52b3e0b04f8c8b39c0bfaf656f77cc76"
+      },
+      "crossing": {
+        "rows": 756,
+        "sha": "028b498b02647995445e59259d8da189273f1c6ae1b3484708a09e4936d8dc55"
+      },
+      "design": {
+        "rows": 480,
+        "sha": "ebbca642089727ae784559394c64b55a6d248ae65213bc4de4c7138dddb28b35"
+      },
+      "groups": {
+        "rows": 2400,
+        "sha": "fd4822d91e5e523f00f5879999c3f032a62f1a7048ce76460ba5848f14862d7a"
+      },
+      "levels": {
+        "rows": 7920,
+        "sha": "8c6f4b69ccc26d049464c8b53eb893298030fc6fbfc5dbc0ce212e7a09bca429"
+      },
+      "nuisance": {
+        "rows": 49,
+        "sha": "ee3dd3a2ab5850c69d975a8a4e29a1e69fea588faeaaf1df703d7b8de0372acc"
+      },
+      "strata": {
+        "rows": 17229,
+        "sha": "5254a04321128796a45b9e03ddc642b6d298974bad1a1adce028f967032f07bc"
+      }
+    }
+  },
+  "date": "2026-12-17",
+  "design": {
+    "audit": {
+      "blanks": 2,
+      "draws": [
+        {
+          "cell": 0,
+          "n": 16,
+          "panel": "A",
+          "phi_rejections": 88,
+          "pin_rejections": 0
+        },
+        {
+          "cell": 1,
+          "n": 16,
+          "panel": "A",
+          "phi_rejections": 64,
+          "pin_rejections": 0
+        },
+        {
+          "cell": 2,
+          "n": 16,
+          "panel": "A",
+          "phi_rejections": 61,
+          "pin_rejections": 0
+        },
+        {
+          "cell": 3,
+          "n": 16,
+          "panel": "A",
+          "phi_rejections": 71,
+          "pin_rejections": 0
+        },
+        {
+          "cell": 4,
+          "n": 16,
+          "panel": "A",
+          "phi_rejections": 41,
+          "pin_rejections": 3
+        },
+        {
+          "cell": 5,
+          "n": 16,
+          "panel": "A",
+          "phi_rejections": 64,
+          "pin_rejections": 0
+        },
+        {
+          "cell": 6,
+          "n": 16,
+          "panel": "A",
+          "phi_rejections": 107,
+          "pin_rejections": 0
+        },
+        {
+          "cell": 7,
+          "n": 16,
+          "panel": "A",
+          "phi_rejections": 71,
+          "pin_rejections": 0
+        },
+        {
+          "cell": 8,
+          "n": 16,
+          "panel": "A",
+          "phi_rejections": 52,
+          "pin_rejections": 0
+        },
+        {
+          "cell": 9,
+          "n": 16,
+          "panel": "A",
+          "phi_rejections": 50,
+          "pin_rejections": 0
+        },
+        {
+          "cell": 10,
+          "n": 16,
+          "panel": "A",
+          "phi_rejections": 48,
+          "pin_rejections": 0
+        },
+        {
+          "cell": 11,
+          "n": 16,
+          "panel": "A",
+          "phi_rejections": 83,
+          "pin_rejections": 0
+        },
+        {
+          "cell": 12,
+          "n": 16,
+          "panel": "A",
+          "phi_rejections": 102,
+          "pin_rejections": 0
+        },
+        {
+          "cell": 13,
+          "n": 16,
+          "panel": "A",
+          "phi_rejections": 63,
+          "pin_rejections": 0
+        },
+        {
+          "cell": 14,
+          "n": 16,
+          "panel": "A",
+          "phi_rejections": 86,
+          "pin_rejections": 0
+        },
+        {
+          "cell": 0,
+          "n": 16,
+          "panel": "B",
+          "phi_rejections": 12,
+          "pin_rejections": 0
+        },
+        {
+          "cell": 1,
+          "n": 16,
+          "panel": "B",
+          "phi_rejections": 21,
+          "pin_rejections": 0
+        },
+        {
+          "cell": 2,
+          "n": 16,
+          "panel": "B",
+          "phi_rejections": 30,
+          "pin_rejections": 0
+        },
+        {
+          "cell": 3,
+          "n": 16,
+          "panel": "B",
+          "phi_rejections": 26,
+          "pin_rejections": 0
+        },
+        {
+          "cell": 4,
+          "n": 16,
+          "panel": "B",
+          "phi_rejections": 28,
+          "pin_rejections": 0
+        },
+        {
+          "cell": 5,
+          "n": 16,
+          "panel": "B",
+          "phi_rejections": 28,
+          "pin_rejections": 0
+        },
+        {
+          "cell": 6,
+          "n": 16,
+          "panel": "B",
+          "phi_rejections": 29,
+          "pin_rejections": 0
+        },
+        {
+          "cell": 7,
+          "n": 16,
+          "panel": "B",
+          "phi_rejections": 15,
+          "pin_rejections": 0
+        },
+        {
+          "cell": 8,
+          "n": 16,
+          "panel": "B",
+          "phi_rejections": 24,
+          "pin_rejections": 0
+        },
+        {
+          "cell": 9,
+          "n": 16,
+          "panel": "B",
+          "phi_rejections": 26,
+          "pin_rejections": 0
+        },
+        {
+          "cell": 10,
+          "n": 16,
+          "panel": "B",
+          "phi_rejections": 22,
+          "pin_rejections": 0
+        },
+        {
+          "cell": 11,
+          "n": 16,
+          "panel": "B",
+          "phi_rejections": 35,
+          "pin_rejections": 0
+        },
+        {
+          "cell": 12,
+          "n": 16,
+          "panel": "B",
+          "phi_rejections": 31,
+          "pin_rejections": 0
+        },
+        {
+          "cell": 13,
+          "n": 16,
+          "panel": "B",
+          "phi_rejections": 37,
+          "pin_rejections": 0
+        },
+        {
+          "cell": 14,
+          "n": 16,
+          "panel": "B",
+          "phi_rejections": 37,
+          "pin_rejections": 0
+        }
+      ],
+      "edge_stats": "a56b8b19bdbf44a2b9b71f8b35d930193387d80005779d45038d0a7ee3d45d98",
+      "levels": 7920,
+      "links": 8160,
+      "nonblank": 7440,
+      "old_rgb": 2970,
+      "pixels": "2881727be91b030f022f6c218b35d4ffd64d6ef2528517e1577f70ef1e8dc92a",
+      "roster": "3f83867aeea6602badc5b9cb8fd1fcf653046a02a41956633bd7c6468e2e65a8",
+      "scores": 15840
+    },
+    "block_index": 6,
+    "clip_px": [
+      -64,
+      64
+    ],
+    "local_render_versions": {
+      "numpy": "2.2.6",
+      "pillow": "12.3.0"
+    },
+    "primary_readout": "n120_arm_to_radial",
+    "replicates_per_stratum": 4,
+    "seeds": {
+      "A": 2026121711,
+      "B": 2026121712
+    },
+    "site": "image_mean"
+  },
+  "local_reconstruction": {
+    "bundle": "9093cae938f09eb491927fb1445045ed05c70cf72b7e65913ff2ea976465c0a5",
+    "code": "caab3fdec255419d63e583ca346ac0065b24c21ef96c7cd243a123f6a276f375",
+    "features": [
+      "A00_0_0",
+      "A14_1_0",
+      "B00_0_0",
+      "B14_1_0"
+    ],
+    "limitations": "Only four raw feature shards were downloaded. All 480 were checked on the server.",
+    "main": {
+      "A": {
+        "mean": -129.59721239216486,
+        "mean_df": 97.71200393389046,
+        "mean_hi": -116.37728565644628,
+        "mean_lo": -142.81713912788345,
+        "mean_se": 6.661454543045329
+      },
+      "B": {
+        "mean": -31.055675213447014,
+        "mean_df": 81.35112647293468,
+        "mean_hi": -19.722437026301414,
+        "mean_lo": -42.388913400592614,
+        "mean_se": 5.696365096690876
+      }
+    },
+    "recalculated_cells": {
+      "all": 35904,
+      "answer": 396,
+      "clipping": 1320,
+      "crossing": 9828,
+      "design": 17280,
+      "groups": 309600,
+      "levels": 102960,
+      "nuisance": 196,
+      "strata": 223977
+    },
+    "tables": "94059c42fdb3a4bf4f4c8e282a1a5720b0716eb650e2dc3aa8f0b65451570906"
+  },
+  "publication": {
+    "notes": [
+      "The run ID refers to the original configuration. Scheduler identifiers, receipts and launchers are omitted.",
+      "The adapted unit tests regenerate only the fresh panels. Other locked scientific sources and the protocol retain their recorded bytes.",
+      "The reading copy changes links, inline math delimiters, job references and navigation. The prompt provenance sentence omits the scheduler identifier. Prompt and audit JSON files use LF line endings.",
+      "The nine tables are byte-identical exports. The extra surfaces CSV projects four answer log probabilities and cache flags from the verified arrays."
+    ],
+    "original_sha256": {
+      "additional.json": "61aee21e1fe7eef9b1934a45b3a36e9982a56337b7a62ec02b87bc8f24afd2bc",
+      "allocation.json": "001f9d21c586bef8871c36b02a2b712158adc3443af821ddb51d3d20fc8558e8",
+      "geometry.png": "4e1f21b8afa2cea8ba97a80b3c84ac06dade1d6c6d7d1e2858c1e1e315f34533",
+      "geometry_figure.py": "c4f36e87afdbfab702b886822cf0bc2c8973c1a0f0d433ddc00e6aea3a2d9e96",
+      "local_locked.json": "7fafa551802ceb3031b991a4cb66a0c84ac4645b6ab9c7015c330dea070a9eeb",
+      "prompt_trace.json": "38979c487455f3cd9c119003fab14d4fb9c9fcc7cf7b2f3d137b573681902a83",
+      "raster_stats.py": "aaeeb67623cf1c04a2c85e0ba7ccee185e654204487bbb225ccdd0eadf222bce",
+      "raster_steps.csv": "28892b4fd14d14fa2773786ed6babff8aefca82de0bf0b44c9bc47811456adbb",
+      "raster_steps.json": "99e74db917b015f4acca4b3a0e501bc17117c0b4a516689807a7e304f0058f17",
+      "report.md": "76d5335dbfa0f32759e93760a83b28f423f230a298e1a8946f814488e3f7d931",
+      "results.png": "dfa299d28e00b34b7028fe0097c15b9f10eb6b455f5bff50045acd27a9a9ae5e",
+      "results/tables.json": "fea20f4d35d2607212bf4a7b1b7a34bafadc86312c581b468547508265e7a950",
+      "results_figure.py": "80294d959ea79dcf5cf8245a5e1595357a78aaedea08b8ffe82c4e3d2b362252",
+      "school/run.json": "8acb37648b15ff00c9b23111899a178a20fc97de8ba155ffd96f7476986d6077",
+      "school/summary.json": "d2d032038775c31be7f39f314c65bec96f5427951524a6771dec589378a2af5d",
+      "school/verification.json": "d979b4e2996ad2a2a1ff3ca386fcc11f0f083aaa90e1e6d407bbb79b521f268f",
+      "verified.json": "3c11a6cb6bc5cece3101dc79af94a902d1698ed612743718fa779c96ede7e17c"
+    },
+    "retained_sha256": {
+      "additional.json": "c6e648363dff8a987c199c1d7ead1178804b797cdfe236f8e184614de6b1e005",
+      "geometry.png": "4e1f21b8afa2cea8ba97a80b3c84ac06dade1d6c6d7d1e2858c1e1e315f34533",
+      "prompt_trace.json": "c06bae8f5936e5475378db2811967d735108484490baa1dae4184a578f31ad3e",
+      "raster_steps.csv": "28892b4fd14d14fa2773786ed6babff8aefca82de0bf0b44c9bc47811456adbb",
+      "raster_steps.json": "e624a005d54478f36371f9bf347c5cafe7ff8e42d42f008df6ac2c8fb70c590c",
+      "results.png": "dfa299d28e00b34b7028fe0097c15b9f10eb6b455f5bff50045acd27a9a9ae5e",
+      "surfaces.csv": "588d98dc20aac1a62055e9411e731ea1f4c40094a78f605a423269cad0767d89"
+    },
+    "review": {
+      "first": "REVISE",
+      "reviewer": "Claude CLI",
+      "scope": "The original distance and bearing results note only. No independent model replication.",
+      "second": "ACCEPT"
+    },
+    "sources": {
+      "polar_capture.py": "081c9e30e946bc79faec0cb2e8d9ef33eba066d754b271d07860830f8cf271ff",
+      "polar_design.py": "9bebcdc1095658f145315ca689456326656c71a53c98ddf0407907a74c4dc794",
+      "polar_export.py": "c7d0c083f1b0c9debb496c37a2a6eae68133ad593958ec36e0ef3c2c5410ac26",
+      "polar_metrics.py": "2216cadc7287cc813bbdbb969587c9dbaecac42e61886f99003106e7c707cbd5",
+      "polar_raster.py": "f7cce89d95b9b30a26317c6ca443e76ba220b9865c5f77f08a58bbdd440201d3",
+      "polar_ready.py": "5178cfdb1a991262a3605b4c68bd94cf2f629baa8bc2b3a9d4543f3fe9e996e4",
+      "polar_tables.py": "d9a227757b816a614047a82de6e18808beedd45f8d0984bd8ec949433e0de8ce",
+      "protocol.md": "2ced9d402166689fda9e7a9f88e090e7df14891870152f2cf3df37b731356212",
+      "test_polar.py": "07517b7d545044c58796d2fe1e73903bc4f4c68c91ca1a318079adf2f434813e"
+    }
+  },
+  "run": {
+    "config": {
+      "archive": "381a2cb0ca5e55bc69901517d5217f0f267cee4d70789deb4e3995da1a5266d2",
+      "dependencies": {
+        "affordance/behavior": "2da5f25339d7c1c22fe99e4cb271ffb396be0f387e35f5b40419eeaa142be4e8",
+        "affordance/dataset": "a9a45461c5b7f3da0de27ac0352df078d145ae695c9161771b81a5a43afcc439",
+        "protocol": "7234b8dd6b6a5cbe1c9806a469572248a43060000def5727bb8a7e8a5427e893",
+        "visual_binding/common": "a326ec6c7c44fa4574a1cfe9453cf7320be918da239d352f126dba8bae76ae62",
+        "visual_binding/dataset": "1eb1a9c70ea01c81a7d5296cb9af31cb6bd543fe6a4789d425a6b50ffb62c9de",
+        "visual_binding/model": "104b1b57e311223b8b13ee9e6e33da710f173514d278d02d9911ff26efbef419"
+      },
+      "gpu": "NVIDIA A100-SXM4-40GB",
+      "historical": {
+        "counts": {
+          "extra_replay_forwards": 24,
+          "images": 1,
+          "scheduled_forwards": 18,
+          "suffix_forwards": 0,
+          "unequal_across_lengths": 0
+        },
+        "reference": "train_c02_r1",
+        "rows": 18,
+        "status": "exact"
+      },
+      "keys": [
+        "n120_arm_to_radial",
+        "n120_radial_to_arm",
+        "n60_arm_to_radial",
+        "n60_radial_to_arm"
+      ],
+      "layers": [
+        6,
+        14,
+        24
+      ],
+      "levels": {
+        "A": [
+          "reference",
+          "in",
+          "out",
+          "wide",
+          "wide_in",
+          "wide_out",
+          "turn_arm",
+          "turn_both",
+          "chord_minus",
+          "chord_plus",
+          "wide_long",
+          "wide_short",
+          "long",
+          "short",
+          "arc",
+          "rotation",
+          "translation",
+          "mirror",
+          "blank"
+        ],
+        "B": [
+          "reference",
+          "in",
+          "out",
+          "beta_in",
+          "beta_out",
+          "joint_in",
+          "joint_out",
+          "long",
+          "short",
+          "arc",
+          "rotation",
+          "translation",
+          "mirror",
+          "blank"
+        ]
+      },
+      "model": "Qwen/Qwen2-VL-7B-Instruct",
+      "numerics": [
+        "bfloat16",
+        "sdpa"
+      ],
+      "orders": [
+        "forward",
+        "reverse"
+      ],
+      "preregistered": "300378e40d98059231836ca0aad0e73f397f3abafd9a1af05556034659782eba",
+      "processor": "5d70e85cd8f548ea57407e6f57cab284f0c2ea04dbd6655dd7d4067aca0fa677",
+      "reference_pool": {
+        "extra_replay_forwards": 2,
+        "scheduled_forwards": 1,
+        "suffix_forwards": 0
+      },
+      "replay": [
+        "A00_0_0",
+        "B00_0_0"
+      ],
+      "revision": "eed13092ef92e448dd6875b2a00151bd3f7db0ac",
+      "roster": "3f83867aeea6602badc5b9cb8fd1fcf653046a02a41956633bd7c6468e2e65a8",
+      "seed": 20261115,
+      "smoke": [
+        "A00_0_0",
+        "A00_1_0",
+        "A14_0_0",
+        "A14_1_0",
+        "B00_0_0",
+        "B00_1_0",
+        "B14_0_0",
+        "B14_1_0"
+      ],
+      "software": [
+        "3.12.16",
+        "2.5.5",
+        "13.0.0",
+        "2.15.0+cu132",
+        "13.2",
+        "4.57.1"
+      ],
+      "sources": {
+        "polar.sbatch": "86d9de0a70afca3eea86dc2ec683e21759e3813936fe55685b69d9df6fc85ac4",
+        "polar_capture.py": "081c9e30e946bc79faec0cb2e8d9ef33eba066d754b271d07860830f8cf271ff",
+        "polar_design.py": "9bebcdc1095658f145315ca689456326656c71a53c98ddf0407907a74c4dc794",
+        "polar_export.py": "c7d0c083f1b0c9debb496c37a2a6eae68133ad593958ec36e0ef3c2c5410ac26",
+        "polar_metrics.py": "2216cadc7287cc813bbdbb969587c9dbaecac42e61886f99003106e7c707cbd5",
+        "polar_raster.py": "f7cce89d95b9b30a26317c6ca443e76ba220b9865c5f77f08a58bbdd440201d3",
+        "polar_ready.py": "5178cfdb1a991262a3605b4c68bd94cf2f629baa8bc2b3a9d4543f3fe9e996e4",
+        "polar_tables.py": "d9a227757b816a614047a82de6e18808beedd45f8d0984bd8ec949433e0de8ce",
+        "protocol.md": "2ced9d402166689fda9e7a9f88e090e7df14891870152f2cf3df37b731356212",
+        "test_polar.py": "8ada66631b06877980a4cd2cb5789f36e659f37913f3f496bea6084780cc07b5"
+      },
+      "surfaces": [
+        "yes",
+        "Yes",
+        "no",
+        "No"
+      ],
+      "token_schedule": "912f3fd452e5cd0a719b3c42ba426a1f3bfe8c414847779fc003eb8b1b2b2ff3",
+      "weights": "a692edaf6b214a35d063313c7df1b812e162cb598064fbdea6a4a302ff890054"
+    },
+    "run_id": "6d159cc345eedea2d3f36d8d507cb635a8b5c08f3dddc4aa617b80c52e5e7dfc"
+  },
+  "scope": "Two new diagnostic panels. No official test, inference rerun, refit, gate change or intervention.",
+  "software_order": [
+    "Python",
+    "NumPy",
+    "Pillow",
+    "PyTorch",
+    "CUDA",
+    "Transformers"
+  ],
+  "study": "Q4 Phase 1 distance and bearing diagnostic",
+  "summary": {
+    "fresh_repeats": 4,
+    "groups": 480,
+    "historical": 45,
+    "index": "e25808d6ebc953a982fb2caf7d6b4f0f77bb6ed5f92c4d28406517eb1fc752ab",
+    "levels": 7920,
+    "logical": 15840,
+    "metadata": "8acb37648b15ff00c9b23111899a178a20fc97de8ba155ffd96f7476986d6077",
+    "peak_bytes": 16692023808,
+    "prompt_replays": 16,
+    "raw_counts": {
+      "blank_cache_hits": 928,
+      "extra_replay_forwards": 16,
+      "scheduled_forwards": 14916,
+      "suffix_forwards": 0
+    },
+    "run_id": "6d159cc345eedea2d3f36d8d507cb635a8b5c08f3dddc4aa617b80c52e5e7dfc",
+    "scheduled": 14912,
+    "seconds": 1655.064487022,
+    "smoke": "6a463ab42f67c888f4373c2981af62513c7a12dd6773101129f246f60087686b",
+    "total": 14977
+  }
+}

@@ -2,7 +2,13 @@
 
 A telescoping arm can reach the center of a button when its length equals or exceeds the pin-to-button distance. Lengthening the arm and moving the button inward can produce the same change in reach. Changing the button's bearing or rotating the arm can alter the image while leaving reach unchanged. Which of these distinctions does the model preserve?
 
-**[Start with the paired transfer results](results/2026-12-17-phase1/README.md).** With Qwen2-VL-7B-Instruct, a linear readout tracked some of the change across edit families. Doubling the training set improved both directions on each of two new diagnostic blocks. Large responses to equal-margin edits persisted. Neither official test split was scored. No intervention branch was selected.
+**[New diagnostic · Distance and bearing](results/2026-12-17-distance-bearing/README.md)**
+
+With the same 16 px displacement, the frozen arm-trained readout changed by 13.32 px RMS for a radial move and 6.91 px for a turn. In a separate set of scenes, the small turn induced by holding the horizontal offset fixed reduced average change error. After averaging the two option orders, the single tested question favored “No” on all 7,440 nonblank images. Both panels are diagnostic. Neither official test was opened.
+
+[![Distance and bearing contrasts in two new panels](results/2026-12-17-distance-bearing/results.png)](results/2026-12-17-distance-bearing/README.md)
+
+**[Earlier paired transfer results](results/2026-12-17-phase1/README.md).** With Qwen2-VL-7B-Instruct, a linear readout tracked some of the change across edit families. Doubling the training set improved both directions on each of two new diagnostic blocks. Large responses to equal-margin edits persisted. Neither official test split was scored. No intervention branch was selected.
 
 [![Transfer and drift for the two training sizes](results/2026-12-17-phase1/transfer.png)](results/2026-12-17-phase1/README.md)
 
@@ -15,14 +21,16 @@ A telescoping arm can reach the center of a button when its length equals or exc
 | Why can perfect AUC leave a check unresolved? | [Development calibration](../../docs/results/2026-12-09-q4-phase0c-dev.md) · [Unadopted proposal](../../docs/experiments/2026-12-14-q4-gate-inference-amendment.md) |
 | Can we read out the signed reach margin? | [Training and development](results/2026-12-17-phase1/report.md) · [Site grid](results/2026-12-17-phase1/site_grid.csv) |
 | Did extra training help? | [Matched comparison, corrected draft](results/2026-12-17-phase1/pilot/report.md) · [Drift recurrence](results/2026-12-17-phase1/pilot/drift/report.md) |
-| What can I reproduce? | [Code, dependencies and limits](phase1/README.md) · [Run metadata](results/2026-12-17-phase1/metrics.json) |
+| How much does direction matter at the same displacement? | [Distance and bearing](results/2026-12-17-distance-bearing/README.md) · [Design diagram](results/2026-12-17-distance-bearing/geometry.png) · [Option orders](results/2026-12-17-distance-bearing/prompt_trace.json) |
+| What can I reproduce? | [Transfer and training size](phase1/README.md) · [Distance and bearing](polar/README.md) · [Run metadata](results/2026-12-17-distance-bearing/metrics.json) |
 
 ## Check the data in this branch
 
-From the repository root, use Python 3.10 or newer. The first command uses only the standard library. The test suite needs NumPy, SciPy, Pillow, threadpoolctl and pytest. The plotting command also needs Matplotlib. No model, GPU or private files are needed for these commands.
+From the repository root, use Python 3.10 or newer. The first command uses only the standard library. The second uses NumPy, SciPy and Pillow. The test suite also needs threadpoolctl and pytest. The plotting command also needs Matplotlib. No model, GPU or private files are needed for these commands.
 
 ```sh
 python -m experiments.affordance.verify_phase1
+python -m experiments.affordance.polar.verify
 python -m pytest -q experiments/affordance
 python -m experiments.affordance.plot_phase1 transfer.png
 ```

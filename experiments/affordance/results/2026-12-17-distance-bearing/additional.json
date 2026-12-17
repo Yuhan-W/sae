@@ -1,0 +1,117 @@
+{
+  "background_raw": {
+    "ivory": [
+      169.44409065921457,
+      -40.49567191569194,
+      40.87901642169835,
+      25.093514408961518
+    ],
+    "light_gray": [
+      138.74282262445766,
+      -14.133585419396876,
+      179.76020984761556,
+      -23.329500631564947
+    ]
+  },
+  "order": [
+    "n120_arm_to_radial",
+    "n120_radial_to_arm",
+    "n60_arm_to_radial",
+    "n60_radial_to_arm"
+  ],
+  "panels": {
+    "A": {
+      "forward": {
+        "maximum": -0.12479181509665227,
+        "median": -0.37482905999988125,
+        "minimum": -0.7498184815053669,
+        "n": 4320,
+        "negative": 4320,
+        "positive": 0,
+        "zero": 0
+      },
+      "levels": 18,
+      "metric": "matched_ms_difference",
+      "nonblank": 4320,
+      "paired": {
+        "maximum": -0.06229388460451035,
+        "median": -0.31230336567424366,
+        "minimum": -0.624809617935137,
+        "n": 4320,
+        "negative": 4320,
+        "positive": 0,
+        "zero": 0
+      },
+      "paired_mean_mass": 0.9980605443919175,
+      "paired_min_mass": 0.9974816319645241,
+      "reverse": {
+        "maximum": 0.12515232154103784,
+        "median": -0.1248714013220118,
+        "minimum": -0.6247668689155434,
+        "n": 4320,
+        "negative": 4046,
+        "positive": 274,
+        "zero": 0
+      },
+      "scene_differences": {
+        "maximum": 216.50042042968602,
+        "median": -122.66895424721662,
+        "minimum": -594.0462080082555,
+        "n": 240,
+        "negative": 219,
+        "positive": 21,
+        "zero": 0
+      },
+      "true_no": 1920,
+      "true_yes": 2400
+    },
+    "B": {
+      "forward": {
+        "maximum": -0.12480083768568329,
+        "median": -0.49975130379363464,
+        "minimum": -0.7498355210336428,
+        "n": 3120,
+        "negative": 3120,
+        "positive": 0,
+        "zero": 0
+      },
+      "levels": 13,
+      "metric": "coupled_mse_difference",
+      "nonblank": 3120,
+      "paired": {
+        "maximum": -0.06230083771535433,
+        "median": -0.3123218675397741,
+        "minimum": -0.6872938591354233,
+        "n": 3120,
+        "negative": 3120,
+        "positive": 0,
+        "zero": 0
+      },
+      "paired_mean_mass": 0.9981034436506551,
+      "paired_min_mass": 0.9974231299608086,
+      "reverse": {
+        "maximum": 0.00021200413263833262,
+        "median": -0.24980010608638925,
+        "minimum": -0.6247938442113108,
+        "n": 3120,
+        "negative": 2986,
+        "positive": 134,
+        "zero": 0
+      },
+      "scene_differences": {
+        "maximum": 335.60359229629944,
+        "median": -30.422239459632742,
+        "minimum": -367.53886390339557,
+        "n": 240,
+        "negative": 171,
+        "positive": 69,
+        "zero": 0
+      },
+      "true_no": 1392,
+      "true_yes": 1728
+    }
+  },
+  "program": "15dfd0adf8cfe7c6e397eca72a5a26137ec433a8323641742890bdfb7ea819eb",
+  "scope": "Additional direction counts for the prespecified estimates and a direct check of answer signs using raw case surfaces. These are descriptive checks.",
+  "source": "9093cae938f09eb491927fb1445045ed05c70cf72b7e65913ff2ea976465c0a5"
+}
