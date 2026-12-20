@@ -9,5 +9,10 @@ Each file in this folder is a dated summary of one analysis run. Code, data and 
 
 ## Q4 · Reachability across visual edits
 
+[Q4 overview](../../experiments/affordance/README.md) · [Original study design](../experiments/2026-12-07-q4-affordance.md)
+
 - [Behavior and prompt repair](2026-12-08-q4-behavior-phase0.md) · [Answer-order analysis](2026-12-08-q4-order-debias.md) · [Development calibration](2026-12-09-q4-phase0c-dev.md)
 - [Bidirectional transfer, training size and equal-margin controls](../../experiments/affordance/results/2026-12-17-phase1/README.md) · [Source and offline checks](../../experiments/affordance/phase1/README.md)
+- [Distance versus bearing with matched 16 px edits](../../experiments/affordance/results/2026-12-17-distance-bearing/README.md) · [Source and offline checks](../../experiments/affordance/polar/README.md)
+- [December 17–18 · Rigid translation, scene accuracy and independent validation](../../experiments/affordance/results/2026-12-18-joint-validation/README.md)
+- [December 19 · Pin height, ray direction and lateral placement](../../experiments/affordance/results/2026-12-19-position-bearing/README.md)

@@ -1,16 +1,31 @@
 # Q4 · Can a model tell whether an arm can reach a button?
 
-A telescoping arm can reach the center of a button when its length equals or exceeds the pin-to-button distance. Lengthening the arm and moving the button inward can produce the same change in reach. Changing the button's bearing or rotating the arm can alter the image while leaving reach unchanged. Which of these distinctions does the model preserve?
+A telescoping arm can reach a button when its maximum length is at least the distance from the pin to the button center. Lengthening the arm or bringing the button closer increases the reach margin. Turning the button at fixed radius or moving the whole drawing should leave it unchanged. Which distinctions do the model’s image features preserve, and do its answers follow them?
 
-**[New diagnostic · Distance and bearing](results/2026-12-17-distance-bearing/README.md)**
+## What changes when the drawing moves?
 
-With the same 16 px displacement, the frozen arm-trained readout changed by 13.32 px RMS for a radial move and 6.91 px for a turn. In a separate set of scenes, the small turn induced by holding the horizontal offset fixed reduced average change error. After averaging the two option orders, the single tested question favored “No” on all 7,440 nonblank images. Both panels are diagnostic. Neither official test was opened.
+**[Position and bearing · December 19](results/2026-12-19-position-bearing/README.md)**
 
-[![Distance and bearing contrasts in two new panels](results/2026-12-17-distance-bearing/results.png)](results/2026-12-17-distance-bearing/README.md)
+We adjusted a linear predictor of reach margin to reduce sensitivity to whole-scene translation. We then froze it and tested it on new drawings. In the image interior, the adjusted predictor retained **95.89%** of the original predictor’s distance response. For a true 32 px change, it recovered 17.32 px compared with the original 18.06 px. Moving the entire drawing vertically still changed the adjusted prediction by **12.28 px RMS** even though the true margin stayed constant.
 
-**[Earlier paired transfer results](results/2026-12-17-phase1/README.md).** With Qwen2-VL-7B-Instruct, a linear readout tracked some of the change across edit families. Doubling the training set improved both directions on each of two new diagnostic blocks. Large responses to equal-margin edits persisted. Neither official test split was scored. No intervention branch was selected.
+Retention fell to **87.64%** with the pin above center and the button even higher. Turning the ray from upward to downward affected the two predictors differently when the pin was fixed. When the reference button was fixed, both responses fell by similar amounts.
 
-[![Transfer and drift for the two training sizes](results/2026-12-17-phase1/transfer.png)](results/2026-12-17-phase1/README.md)
+[![One drawing with a fixed pin, a fixed reference button and a fixed pin near a lateral edge. All twelve examples have the same reach margin.](results/2026-12-19-position-bearing/anchors.png)](results/2026-12-19-position-bearing/README.md)
+
+**[Whole-scene translation · December 17–18](results/2026-12-18-joint-validation/README.md)**
+
+Two earlier procedures missed their criteria. A separate joint selection and validation study passed 17 checks on 1,920 new scenes, reducing mean squared translation drift by 34.44% at 8 px and 32.99% at 28 px. Its 92.09% radial retention and the later 95.89% come from different drawing distributions.
+
+**Can the model answer the question?** The order-averaged score favored Yes on just 7 of 53,760 nonblank images in the independent validation and 1 of 56,640 in the position study. These findings concern one reach prompt. Reading a margin from image features does not establish that the model uses it in its answers. Both official tests remain sealed.
+
+<details>
+<summary>How did the transfer and direction experiments lead to this question?</summary>
+
+In the [paired transfer study](results/2026-12-17-phase1/README.md), doubling the training set improved transfer in both directions on two diagnostic blocks. The Qwen2-VL-7B-Instruct readout still responded strongly to edits that left reach unchanged. [Compare training sizes](results/2026-12-17-phase1/transfer.png).
+
+The [distance and bearing study](results/2026-12-17-distance-bearing/README.md) then matched 16 px displacements. The arm-trained readout moved by 13.32 px RMS for a radial edit and 6.91 px for a turn. In another panel, the small turn introduced by a fixed horizontal offset reduced the average change error. The order-averaged score favored No on all 7,440 nonblank images. [Compare the two panels](results/2026-12-17-distance-bearing/results.png).
+
+</details>
 
 ## Evidence by question
 
@@ -22,9 +37,13 @@ With the same 16 px displacement, the frozen arm-trained readout changed by 13.3
 | Can we read out the signed reach margin? | [Training and development](results/2026-12-17-phase1/report.md) · [Site grid](results/2026-12-17-phase1/site_grid.csv) |
 | Did extra training help? | [Matched comparison, corrected draft](results/2026-12-17-phase1/pilot/report.md) · [Drift recurrence](results/2026-12-17-phase1/pilot/drift/report.md) |
 | How much does direction matter at the same displacement? | [Distance and bearing](results/2026-12-17-distance-bearing/README.md) · [Design diagram](results/2026-12-17-distance-bearing/geometry.png) · [Option orders](results/2026-12-17-distance-bearing/prompt_trace.json) |
-| What can I reproduce? | [Transfer and training size](phase1/README.md) · [Distance and bearing](polar/README.md) · [Run metadata](results/2026-12-17-distance-bearing/metrics.json) |
+| Can the readout suppress rigid translation without losing distance information? | [Initial failures, independent validation and all 17 checks](results/2026-12-18-joint-validation/README.md) · [Prespecified rules](results/2026-12-18-joint-validation/protocol.md) |
+| How does the distance readout depend on pin height and ray direction? | [Matched contrasts and drift](results/2026-12-19-position-bearing/README.md) · [Design](results/2026-12-19-position-bearing/protocol.md) · [Placement supplement](results/2026-12-19-position-bearing/placement-plan.md) |
+| Which earlier results have runnable checks here? | [Transfer and training size](phase1/README.md) · [Distance and bearing](polar/README.md) · [Run metadata](results/2026-12-17-distance-bearing/metrics.json) |
 
-## Check the data in this branch
+## Check the transfer and distance studies
+
+The commands below check the earlier transfer and distance studies. The newer validation and placement notes document completed analyses. Their original image-level archives and local replay tools are outside this branch.
 
 From the repository root, use Python 3.10 or newer. The first command uses only the standard library. The second uses NumPy, SciPy and Pillow. The test suite also needs threadpoolctl and pytest. The plotting command also needs Matplotlib. No model, GPU or private files are needed for these commands.
 
