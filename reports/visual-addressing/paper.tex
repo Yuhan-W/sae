@@ -1,0 +1,275 @@
+\begin{abstract}
+How does a text query select a location in an image? We study visual binding in Qwen2-VL-7B-Instruct by separating the spatial functions available through attention from the queries the model produces during inference. A single addition to the final prompt token redirects a center question to a requested corner in 184 of 192 decisions on controlled scenes. We measure how query directions score moving visual keys and use axial measurements to predict the sign of 701 of 720 diagonal responses. Three randomly initialized networks already encode position in their keys, yet only the trained checkpoint consistently pairs natural query changes with both physical axes. This alignment captures part of ordinary selection. With an image held fixed, a model fitted to object motion predicts only 23\% of the change in conditional visual attention when the referring noun changes. Strong steering can coexist with little loss in accuracy upon removal of the corresponding natural component.
+\end{abstract}
+
+\section{Introduction}
+A green circle sits between four objects of different colors. Ask a multimodal transformer what color the circle is and it answers green. Keep the question and image fixed, add a vector at one text token, and the answer changes to the color of the upper-left star. Flip the horizontal component of that vector and the answer follows the upper-right triangle (Figure~\ref{fig:control}). How can two signs specify where to read across images whose contents change?
+
+\begin{figure}[ht]
+\centering\fig{control}
+\caption{One image and one question, \emph{What color is the circle?} Each edit adds a signed combination of two fixed axes and a common radial component after block 21. Rings mark objects matching the top-ranked color and were added for display. Shown is the first test scene with all four commands correct (41 of 48 scenes). Positive $y$ points down.}
+\label{fig:control}
+\end{figure}
+
+Prior work identifies spatial indices in visual binding and linear location signals at object words \citep{assouel,kang}. A further question concerns the receiving side of this computation. A text state can carry a location, but a new image supplies new keys. What stays stable enough for the same change to a query to favor the same physical direction? And if an intervention succeeds, how much of that computation can we find in the model's own queries?
+
+We study these questions through the spatial field of scores that a query produces on visual tokens. Two query directions give each token two numbers, its score responses to those directions. We call this pair its \emph{effective address}. Linearity guarantees that the responses add. It leaves their relationship to physical space entirely open. A useful address must preserve relevant distinctions between locations, and its orientation must transfer to new scenes.
+
+We make three empirical contributions. First, we isolate compositional selection in a controlled binding task and test whether it survives a single residual intervention with all subsequent computation live. Second, we derive a local condition for directional matching and test it with independently rendered displacements. We find spatial structure in random keys and a marked difference in how natural queries access this structure after training. Third, we compare the geometry of moving a named object to that of changing the name on a fixed image. The latter exposes substantial query variation beyond the directions that suffice for steering. We quantify this gap with predictions of attention and paired removal and restoration experiments.
+
+\section{Related Work}
+\paragraph{Binding and spatial indices.}
+\citet{assouel} identify content-independent spatial indices that bind visual features. \citet{kang} show that linear spatial IDs at textual activations can mediate spatial judgments. \citet{cui} distinguish spatial relations computed in language layers from layout information inherited from the vision encoder, including information on background tokens. These findings motivate studying both sides of the attention operation. We measure how a change at the final prompt token scores a fixed set of visual keys, and separately how the keys themselves change as an object moves. A successful answer could reflect either a new selection or new content at a previously selected location.
+
+\paragraph{Spatial geometry and intervention.}
+Rotary embeddings structure attention through position-dependent rotations \citep{su}. Qwen2-VL extends this construction to multiple position axes \citep{wang}. The referred object can move while the final prompt token retains the same rotary position. Our measurements concern query changes under this constraint. Work on linear spatial representations in text models \citep{tehenan} motivates testing composition. We distinguish composition across axes from transporting one fixed displacement across starting locations. Contrastive activation addition \citep{paa} supplies a related way to control behavior. We compare directions extracted from activation contrasts with directions derived independently from the visual keys.
+
+\section{Analyzing Spatial Addressing in Multimodal Transformers}
+\subsection{Visual Binding as Spatial Selection}
+Consider a question that names a shape and asks for its color. Can the model select a location independently of the attribute at that location? We construct a second image in which the named shape changes location and both locations receive new colors. We replace the visual residuals in a forward pass on the first image with those from the second at a chosen block. In a two-object diagnostic, replacement at block 13 yields the attribute at the new location on all 20 questions. Replacement at block 15 yields the new attribute at the old location on all 20. Reversing the roles of shape and color gives the same transition.
+
+We next change a text state while holding this late visual replacement fixed. A third source supplies a state associated with the desired location but a different answer. Patching the referring word at block 15 redirects the answer to the receiver's new location on 12/12 held-out shape-to-color questions and 11/12 color-to-shape questions. At the final prompt token after block 21 both counts are 12/12. This establishes sites at which selection can be changed independently of copying the source answer. It does not identify the first block that computes selection.
+
+\subsection{Query--Key Geometry and Effective Addresses}
+For a head of width $d$, stack the post-rotary visual keys as rows of $K_I\in\R^{n\times d}$ for image $I$. Write $q\in\R^d$ for the final prompt query after rotation. Let $H_n=I_n-\mathbf{1}\mathbf{1}^\top/n$ remove the spatial mean. The centered visual logits and attention conditional on looking at the image are
+\begin{equation}
+ F_I=H_nK_I/\sqrt d,\qquad s_I=F_Iq,\qquad \pi_I=\operatorname{softmax}(s_I).
+ \label{eq:field}
+\end{equation}
+For a matrix of query directions $U\in\R^{d\times m}$ and coefficients $z\in\R^m$,
+\begin{equation}
+ A_I=F_IU,\qquad s_I(q+Uz)-s_I(q)=A_Iz.
+ \label{eq:address}
+\end{equation}
+Row $i$ of $A_I$ is the transpose of token $i$'s effective address. Its origin reflects our choice of centering. The difference of two addresses determines the change in log odds between the corresponding tokens. We choose $m=2$ for signed directions and also study larger families. This choice says nothing by itself about the intrinsic dimension of the queries. Centering preserves $\pi_I$ but discards information needed to predict total visual attention mass. We retain uncentered logits for that test.
+
+A second measurement follows an object across images. Let $I_c(p)$ show the object at position $p$ in context $c$, and $w_{c,p}$ be its normalized fractional patch coverage. Define
+\begin{equation}
+ \kappa_c(p)=K_{I_c(p)}^\top w_{c,p}/\sqrt d,\qquad
+ a_c(p)=U^\top\kappa_c(p).
+ \label{eq:trajectory}
+\end{equation}
+This object trajectory uses uncentered keys from different renders. Equation~\ref{eq:address} describes all tokens of one image. A regular trajectory can coexist with highly irregular background responses in any single image.
+
+\subsection{Experimental Setup}
+We use Qwen2-VL-7B-Instruct \citep{wang} with $448\times448$ renders and $16\times16$ merged visual tokens. Unless stated otherwise we inspect blocks 16--27 (zero-based), with 28 query heads per block, four key/value groups and $d=128$. We concatenate heads when measuring query energy. Each head computes its own softmax. An average of object responses is a geometric diagnostic and does not implement the model's output projection.
+
+We vary shape, color, layout and background under controlled assignments. We report first-token top rank among six colors for color questions. In intervention trials a hit means the color at the commanded destination wins, even though the unchanged question still refers to the center. Appendix~\ref{app:design} details fitting, gain selection and testing. Separate panels test competing corners, object motion and changes of referring noun. Counts within a scene are dependent.
+
+\section{Compositional Control of Visual Selection}
+\subsection{Identifying Spatial Query Directions}
+Each fitting image contains a center object, one horizontal neighbor, one vertical neighbor and their common corner. We ask about the three noncorner objects. Cycling the objects through the four sites balances shape and answer color. We regress within-group centered final-token queries on horizontal and vertical coordinates, obtaining two vectors shared across images. Corner queries never enter the fit or gain selection.
+
+For each test image the unedited prompt asks about the center. We add signed axes to the final-token queries on visual edges across blocks 16--27. This intervention changes many queries, giving a direct test of the score operation in Equation~\ref{eq:address}. We subsequently impose a stricter constraint on where the model can be edited.
+
+\subsection{Composition and Cross-Scene Transfer}
+On 24 new groups, the horizontal and vertical edits select 18 and 21 destinations, respectively. Their sum selects the corner on all 24, with all three commands correct on 17 images. A matched random plane selects none of the 72 destinations. A rank-one truncation obtains 12/24 corners. Directly substituting the full query from the target question succeeds on all 72 trials.
+
+An image with a single occupied corner admits a shortcut. Increasing the preference for peripheral objects could favor the corner regardless of the two signs. We therefore put all four corners in the same image and assign distinct colors. Now each image requires four different answers under the same question. This change in competition also exposes a weakness in transferring gains across layouts (Appendix~\ref{app:design}).
+
+\subsection{Controlling Selection with a Single Residual Intervention}
+We derive a separate pair of commands from object motion in the keys. We fit covectors that respond to horizontal and vertical key differences with the corresponding coordinate changes. We map each back through the next query projection to a unit residual vector after block 21. A third covector fits the derivative of squared distance from the center. Its corresponding residual vector $b$ is estimated using query Jacobians on donor scenes. With $V$ the two residual axes and $z\in\{-1,1\}^2$, the single update is
+\begin{equation}
+ h_{21}'=h_{21}+80\,\operatorname{unit}\!\left(\operatorname{unit}(Vz)+0.75b\right),
+ \quad\operatorname{unit}(v)=v/\norm{v}_2 .
+ \label{eq:write}
+\end{equation}
+Only $z$ depends on the requested corner. All later blocks run normally. No test mask, donor activation or test gradient is supplied. This protocol tests whether a related control can be realized upstream. It changes both the direction estimator and intervention site relative to the previous experiment.
+
+\begin{table}[ht]
+\centering
+\caption{Single additions to the final prompt token. The three layouts share 48 assignments. The angular layout has three targets at equal radius, at $25^\circ$, $45^\circ$ and $65^\circ$. The last row reverses the radial component only.}
+\label{tab:control}
+\begin{tabular}{@{}lrrr@{}}\toprule
+Command & Grid corners & Plain corners & Same quadrant\\\midrule
+Two axes &104/192&131/192&72/144\\
+Two axes + radial &\textbf{184/192}&\textbf{189/192}&70/144\\
+Radial orthogonalized against axes &185/192&188/192&70/144\\
+Reversed radial &5/192&4/192&8/144\\\bottomrule
+\end{tabular}
+\end{table}
+
+The common radial component improves gridded corner accuracy by 41.7 percentage points (95\% scene bootstrap interval $[34.9,48.4]$). All eight residual errors select the center. Among corner colors alone, the requested one ranks first in 192/192 trials. At equal radius, the change is $-1.4$ points ($[-6.9,4.2]$). A field proportional to squared radius would raise all three equal-radius targets together, leaving their pairwise ordering unchanged. The contrast in Table~\ref{tab:control} is consistent with this prediction. To understand which spatial functions are accessible, we next measure the responses of the keys directly.
+
+\section{The Geometry of Visual Addressing}
+\subsection{Conditions for Compositional Addressing}
+Suppose the effective address of a moving object satisfies $a_c(p)\simeq Mp+b_c$ for a common $2\times2$ matrix $M$. A command $z$ changes its score by $z^\top a_c(p)$. When $M$ is close to a positive scalar times the identity, the score grows along the requested direction in every scene. The offset cancels when comparing two sites along the same trajectory. This sufficient condition is stronger than we need. Even a distorted grid may preserve directional preferences.
+
+\paragraph{Proposition 1 (local directional matching).}
+Let $\kappa_c$ be differentiable at $p$, let $J_c(p)\in\R^{d\times2}$ denote its Jacobian, and hold $U$ fixed. Every nonzero command $v$ gives a positive first-order response to motion along $v$ if and only if the symmetric part of $G_c(p)=U^\top J_c(p)$ is positive definite.
+
+\paragraph{Proof.}
+The directional derivative of the command's contribution to the score is
+\begin{equation}
+ \left.\frac{d}{dt}(Uv)^\top\kappa_c(p+tv)\right|_{t=0}
+ =v^\top G_c(p)v
+ =v^\top\frac{G_c(p)+G_c(p)^\top}{2}v .
+ \label{eq:direction}
+\end{equation}
+The skew-symmetric part vanishes in every quadratic form. Positivity for all $v\ne0$ is the definition of positive definiteness of the remaining symmetric matrix. \hfill$\square$
+
+The criterion permits shear and unequal scales. If the smallest eigenvalue stays above $\eta>0$ along a straight path with continuously differentiable keys, integration gives a score increase of at least $\eta\norm{v}^2$ from $p$ to $p+v$ under command $v$. Our finite differences test the local prediction at sampled points. They cannot certify the path condition. A positive change can also fall short of overcoming a competitor's baseline advantage.
+
+\paragraph{A held-out directional test.}
+We estimate $J_c$ using axial displacements of one patch on each side. We then render diagonal displacements and measure the responses independently, using unit directions and dividing by physical step length. The test spans four held-out assignments, isolated and cluttered versions of each, 45 anchors and two diagonal orientations. With a fixed key-derived dual, the average over heads predicts measured responses with correlation .976 and predicts 701/720 signs. Among 277 anchor--context pairs passing the positive-definiteness test, 276 have two positive diagonal responses. Among the other 83, 63 fail at least one diagonal. Failure of the criterion permits a negative response in some direction, which need not be a tested diagonal. These numbers concern pooled scores, not individual heads or answer accuracy.
+
+\subsection{Spatial Structure of Visual Keys}
+The directional test used a reader explicitly fitted to key displacements. How much spatial regularity is present before choosing a reader? On a $9\times9$ grid, we move a fixed target in each of 24 contexts with the same question and three stationary distractors. For each trajectory we remove its mean and project onto the standardized features
+\begin{equation}
+ \phi(p)=\operatorname{standardize}\big((x,y,x^2,y^2)^\top\big),\qquad
+ B_{Z,c}=\E_p[Z_c(p)\phi(p)^\top],\quad Z\in\{q,\kappa\}.
+ \label{eq:phi}
+\end{equation}
+Each feature is centered and divided by its grid standard deviation. The four features are orthonormal under the uniform grid measure. The last two span radial and axis-dependent curvature. We omit $xy$, so the fit tests separable low-order functions.
+
+\begin{table}[ht]
+\centering
+\caption{Fraction of within-trajectory variation explained by position. Additive fits use arbitrary row and column effects. Ranges span three independent random initializations of the complete architecture. Keys follow the moving object.}
+\label{tab:features}
+\begin{tabular}{@{}llrrr@{}}\toprule
+Representation & Weights & Linear $x,y$ & Four features & Additive\\\midrule
+Object key & Trained & .713 & .939 & .977\\
+ & Random & .903--.912 & .976--.979 & .987--.988\\
+Final query & Trained & .633 & .909 & .948\\
+ & Random & .115--.127 & .151--.164 & .292--.304\\\bottomrule
+\end{tabular}
+\end{table}
+
+The random keys give the highest four-feature fits (Table~\ref{tab:features}). They are also strongly anisotropic. Only 1.38--1.49\% of their centered object-key energy remains after removing row means on a separate movement panel, compared with 49.48\% for the checkpoint. An almost one-dimensional trajectory can be easy to predict from position. To test whether the model accesses both axes we need to examine the queries paired with these keys.
+
+\subsection{Learned Alignment Between Queries and Keys}
+\begin{figure}[ht]
+\centering\fig{addresses}
+\caption{Addresses induced by natural query differences. Each point averages one physical site across 16 held-out assignments. Edges connect sites two patches apart along an axis. Blue and rose indicate negative and positive physical $x$. Each panel uses one common scale for both axes. The three initializations collapse much of the horizontal separation.}
+\label{fig:address}
+\end{figure}
+
+\paragraph{Accessing two physical axes.}
+From eight donor assignments, take the average difference of natural queries at $+3$ and $-3$ patches along each axis, divided by six. These two columns define $U$ without fitting its orientation to test keys. We evaluate $a_c(p)$ at 48 off-axis sites in each of 16 other assignments (Figure~\ref{fig:address}). After centering each test trajectory and fitting one positive scale on donors, the trained address predicts physical coordinates with $R^2=.951$ and median angular error $6.15^\circ$. Using the donor origin throughout gives $.902$. Relative $R^2$ at initialization is $.000$, $.168$ and $.157$. The ratio of the smaller to the larger singular value of the best linear map from physical to effective coordinates is $.909$ for the checkpoint and at most $.066$ for the initializations.
+
+\paragraph{Which functions pair?}
+For each head on the $9\times9$ panel we cross the query elicited by a target at $a$ with the object key from location $p$. Denote the resulting matrix by $C_c(a,p)=q_c(a)^\top\kappa_c(p)$. Only diagonal entries pair activations from the same forward pass. Double centering removes both the query-only and candidate-only preferences. The projected interaction is
+\begin{equation}
+ \widetilde C_c(a,p)\simeq\phi(a)^\top M_c\phi(p),\qquad
+ M_c=B_{q,c}^\top B_{\kappa,c}=\E_{a,p}[\phi(a)C_c(a,p)\phi(p)^\top].
+ \label{eq:paired}
+\end{equation}
+The equality follows by expanding the two expectations over independently varied locations. The concentration of energy along matching features is empirical. The diagonal of $M_c$ captures 88.8\% of the interaction energy and the full matrix captures 95.4\% in descriptive fits on the 16 test trajectories. Mean cosines of matching columns are $.515,.494,.479,.411$ in feature order. Each absolute mean is below $.003$ at initialization.
+
+Fitting on eight donor assignments and one checkerboard parity of query positions, then predicting the other parity in the 16 remaining assignments, gives $.749$ for the two linear diagonal terms and $.886$ for the full four-feature interaction. A function of signed offset alone gives $.857$. An exact negative squared-distance kernel would leave only the two linear matches after double centering. The quadratic matches show structure beyond that model. They do not imply a unique internal coordinate code (Appendix~\ref{app:alternative}).
+
+\subsection{Recovering Spatial Functions from Keys Alone}
+Can we identify these functions without specifying the target trajectories? For each key group let $D$ compute differences across neighboring patches and solve
+\begin{equation}
+ R u=\lambda G u,\qquad
+ R=\E_I[F_I^\top D^\top D F_I],\qquad G=\E_I[F_I^\top F_I].
+ \label{eq:smooth}
+\end{equation}
+Small eigenvalues identify fields that vary slowly between neighbors relative to their total energy. The selection uses grid adjacency and visual keys, with no object masks, queries, answers or object positions. We retain four modes per group and combine them by a singular value decomposition of donor mean fields (Appendix~\ref{app:smooth}). The choice of four comes from the previous analysis.
+
+\begin{figure}[ht]
+\centering\fig{smooth}
+\caption{Four spatial functions selected using visual keys and grid adjacency. Each tile shows a held-out mean field on the $16\times16$ token grid, divided by its own maximum absolute value. Blue and rose mark opposite signs. Individual modes can mix physical features.}
+\label{fig:smooth}
+\end{figure}
+
+We now use donor masks and positions to calibrate a linear readout from the four pooled object responses. On new assignments, prediction scores for $x,y,x^2,y^2$ are $.984,.995,.915,.915$. Selecting the highest-energy directions of $G$ instead gives $.460,.904,.628,.566$. At initialization the smooth readout recovers $y$ ($.982$--$.989$) but barely recovers $x$ ($.000$--$.007$). This test identifies a useful subspace without object labels, then evaluates it with supervision. The result leaves open which directions the model selects when the image stays fixed.
+
+\section{Spatial Addressing in Native Computation}
+\subsection{Object Motion and Referent Switching}
+There are two ways to change where the model should look. Move the circle while continuing to ask about the circle, or leave the picture alone and ask about the star. In the first case, both sides of the attention operation can change. In the second, all visual keys stay fixed. We write these contrasts as
+\begin{align}
+ \Delta q_{\rm mov}&=q(I_c(p_2),t)-q(I_c(p_1),t),\\
+ \Delta q_{\rm ref}&=q(I,t_2)-q(I,t_1).
+\end{align}
+A shared spatial component would allow a predictor learned from the first contrast to generalize to the second. This is a stronger requirement than fitting two trajectories individually.
+
+\paragraph{What actually moves in a natural score field?}
+Before transferring the predictor, consider the difference between the crossed matrix $C_c$ and the scores available in one forward pass. For a target at $a$, sample the actual image's keys using translated copies $w_{c,p}$ of the target mask at all candidate locations $p$,
+\begin{equation}
+ S_c(a,p)=q_c(a)^\top K_{I_c(a)}^\top w_{c,p}/\sqrt d .
+\end{equation}
+The two matrices agree on the diagonal. Away from it, $S_c$ samples whatever occupies the candidate site, including background. Transferring the four-feature model with the same split and fitting procedure as in Section~5.3 gives a prediction score of $.396$ on the double-centered interaction of $S_c$, compared with $.886$ for $C_c$. An offset model reaches $.679$ on $S_c$.
+
+The difference has a simple diagnostic. Replace every query along a test trajectory by that trajectory's mean, retaining the actual keys at every step. This reconstructs the interaction of $S_c$ with score $.978$. The mean query already knows the identity being sought and uses the full trajectory. This is an offline decomposition. It shows how much of the observed variation can follow the moving image even with a fixed reader. It cannot establish that the smaller query changes are behaviorally irrelevant.
+
+\paragraph{An independent test with fixed keys.}
+We generate 24 new four-object layouts and four cyclic assignments per layout. For each image, four questions differ in one noun token. The post-rotary visual keys are bitwise identical across all four prompts. The model ranks the correct color first for all 384 questions. We use every ordered pair of questions, giving 1,152 switches. Cycling assignments balances identity by site within layout, though each individual switch still changes the noun, object, color and position.
+
+Let $\bar B_{\rm mov}$ average the query coefficients from eight motion donors. Given the source query $q_i$ and the two physical positions, predict the target's conditional attention as
+\begin{equation}
+ \widehat\pi_j=\operatorname{softmax}\!\left(F_I
+ [q_i+\bar B_{\rm mov}(\phi(p_j)-\phi(p_i))]\right).
+ \label{eq:transfer}
+\end{equation}
+For each image we report $1-\sum_{i\ne j}\norm{\widehat y_j-y_j}^2/\sum_{i\ne j}\norm{y_j-y_i}^2$ for the indicated outcome $y$, concatenating heads before computing norms. We average images equally. Zero reproduces the source prediction. Negative scores are possible.
+
+\begin{table}[ht]
+\centering
+\caption{Predicting a change of referring noun on fixed images. The first three rows use only motion donors. Calibration and refitting exclude the entire test layout. Full visual weights retain competition with text, holding the source nonvisual normalizer fixed.}
+\label{tab:switch}
+\begin{tabular}{@{}lrrr@{}}\toprule
+Predictor & Centered logits & Conditional $\pi$ & Full visual weights\\\midrule
+Motion, linear & .325 & .190 & .168\\
+Motion, four features & .368 & .233 & .177\\
+Motion, axes exchanged & $-.058$ & $-.007$ & $-.148$\\
+One fitted gain & .523 & .408 & .314\\
+Refit linear & .572 & .475 & .374\\
+Refit four features & .656 & .582 & .481\\\bottomrule
+\end{tabular}
+\end{table}
+
+The motion model predicts $.233$ of the conditional attention change (95\% layout bootstrap interval $[.214,.253]$). Exchanging the axes eliminates the improvement over copying the source. A single fitted gain averaging 1.705 recovers another 17.5 percentage points. Refitting all four directions raises prediction to $.582$ (Table~\ref{tab:switch}). Both scale and direction matter. The advantage of four frozen features over two is only 0.82 points for full visual weights, with an interval spanning zero. Stronger geometric fits need not improve every measure of attention.
+
+\subsection{The Functional Geometry of Native Queries}
+How much variation lies outside the four spatial directions? We subtract the mean of the four queries on each image and examine the spectrum across images. The stacked 43,008-dimensional queries have participation ratio 8.23. Ten principal components account for 90\% of the energy. After averaging assignments at matching sites within each layout, four components explain 94.05\% of the \emph{remaining} variation. The two spectra describe different contrasts.
+
+\paragraph{Prediction versus reconstruction.}
+In six folds holding out entire layouts, we project the observed target-minus-source query onto eight principal directions learned elsewhere. Adding this projection to the source reconstructs $.829$ of query changes, $.945$ of centered logit changes and $.945$ of conditional attention changes. A span combining four position, three noun and five color directions reaches $.926$, $.974$ and $.976$. These reconstructions use target coefficients. The color is also the requested answer, and the noun specifies the shape. These scores describe the composition of a state that the model has already produced. They do not explain how it obtained that state.
+
+\paragraph{What is amplified by the keys?}
+For each natural switch decompose $\Delta q_{\rm ref}=u+e$ by orthogonally projecting onto the four refitted spatial directions, holding out the layout. Using $F$ for the block operator over heads, the score energy is
+\begin{equation}
+ \norm{F\Delta q_{\rm ref}}^2=\norm{Fu}^2+\norm{Fe}^2+2\langle Fu,Fe\rangle .
+\end{equation}
+The projection $u$ carries 47.75\% of raw query energy. Its score energy per unit query energy is 2.08 times that of the remainder. The corresponding ratio in the local Fisher metric is 1.96 (Appendix~\ref{app:metric}). Yet the three terms above contribute 49.99\%, 26.25\% and 23.76\% of aggregate score energy. The positive cross term shows that Euclidean orthogonality in query space permits reinforcing changes on the keys. Discarding the remainder would lose some of the signal that points in the same functional direction.
+
+\paragraph{When do two readers agree?}
+The smooth directions from Section~5.4 cover only 0.8--3.0\% of each refitted spatial vector in raw query space. Coverage rises to 16.8--25.2\% for head-resolved score fields and 95.4--99.2\% for pooled moving-object responses. The last comparison pools across groups and samples the moving target. Agreement at that resolution can conceal differences on background tokens or between heads. It gives no guarantee that replacing one reader by the other preserves behavior.
+
+\subsection{Sufficiency and Necessity of Spatial Directions}
+\citet{makelov} show how a subspace intervention can engage a pathway that is dormant in ordinary inference. This motivates a paired test. When a direction can redirect the answer, does removing the model's own component along that direction prevent ordinary selection? We test both operations on the same images. We give the geometric reader additional flexibility by fitting local dual directions around each anchor and integrating them along the path from center to destination. This supplies a two-column frame for each destination (Appendix~\ref{app:remove}).
+
+For a natural target-minus-center query contrast $d_q$, let $P$ project onto that frame in a reference score metric. We subtract $Pd_q$ on the target prompt, then separately add it to the center prompt. A stronger removal subtracts the entire $d_q$. Restoration adds back $Pd_q$ after this stronger removal. We intervene on final-token visual scores across multiple layers here. This assay concerns the query frame and differs from the one-site residual experiment in Table~\ref{tab:control}.
+
+\begin{table}[ht]
+\centering
+\caption{Natural component tests on 144 peripheral questions. Loss is the drop in mean target-minus-center color margin from 9.585 logits. Recovery is measured from full contrast removal (margin $-4.865$). Local bandwidths are in patches.}
+\label{tab:remove}
+\begin{tabular}{@{}lrrrr@{}}\toprule
+Frame & Loss & Recovered & Correct after removal & After restoration\\\midrule
+Global & 1.74 & 1.15 & 144/144 & 0/144\\
+Local, width 1 & 2.30 & 1.94 & 144/144 & 3/144\\
+Local, width 2 & 2.45 & 1.93 & 144/144 & 4/144\\\bottomrule
+\end{tabular}
+\end{table}
+
+
+
+Local frames increase margin loss modestly without changing top rank (Table~\ref{tab:remove}).
+
+On the 108 decisions reserved for testing steering gains, a geometric command in the width-one frame selects the target from the center on 95. All 95 remain correct when the corresponding natural projection is removed from the target prompt. Adding that projection to the center prompt wins zero. Scaling the geometric command to the centered score norm of the full natural contrast wins only three. Large artificial gain is central to its success.
+
+These results establish a contribution to the natural margin. They give limited evidence for unique dependence on this frame. Alternative paths could already carry the relevant information or change their contribution after an edit. Neither possibility can be resolved from preserved accuracy alone.
+
+\section{Discussion and Limitations}
+A query direction is useful only in relation to the keys it encounters. Our strongest evidence for a shared spatial organization comes from two complementary tests. Natural query differences recover two physical axes across scenes, and smoothness on the visual grid identifies a related family of functions without seeing those queries. The first tests alignment in the trained system. The second probes the functions available to a reader. Neither establishes a unique coordinate system inside the model.
+
+\paragraph{Scope of generalization.}
+The main results concern one instruction checkpoint, a small vocabulary and synthetic images. Held-out assignments reuse individual shapes and colors. Three fresh initializations provide architectural controls but cannot reveal when alignment emerged or attribute it to the vision encoder, merger, rotary position scheme or decoder. Earlier pilots on a second checkpoint and rendered household objects test parts of the intervention protocol (Appendix~\ref{app:scope}). The complete geometry and necessity results await replication on other model families and natural photographs.
+
+\paragraph{From scores to choices.}
+In one angular diagnostic, two heads (H3 and H19, scene 45) have almost identical centered directional maps (cosine $.992$), yet their initial log attention ratios for the same two competitors differ by 5.4. Under a $75^\circ$ command one head still favors the center while the other favors the peripheral target. A command that separates two addresses can still fail if the baseline strongly favors the center, if a different head routes conflicting content, or if the downstream readout ignores the affected values. Our local condition predicts score responses. Predicting fine angular choices from the competition between individual heads remains open. A second open problem is to separate changes due to referent identity from information about the answer already present in the query. This requires varying the queried attribute independently of object identity and position.
+
+\section{Conclusion}
+Two signs can redirect a visual question across scenes because a fixed set of query changes encounters a reproducible spatial organization in visual keys. We can measure this organization, predict directional responses and recover related functions from keys alone. In ordinary inference the model combines these spatial responses with other query components that also reach the visual field. The distinction between a function available to a model and its contribution to a particular decision is measurable even on the same example.
