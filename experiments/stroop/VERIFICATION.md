@@ -148,12 +148,15 @@ Results report: [`docs/results/2026-12-20-q2-phase3.5-counterfactual-closure.md`
 ```sh
 python -m experiments.stroop.counterfactual generate --output data/stroop/confirm_fresh_seed20261221
 python -m experiments.stroop.counterfactual run --model qwen2 --data data/stroop/confirm_fresh_seed20261221 \
-    --head-selection runs/q2_stroop/phase3a/head_selection.json --output runs/q2_stroop/phase35/qwen2
+    --head-selection experiments/stroop/results/2026-12-20-phase3/phase3a_head_selection.json \
+    --output runs/q2_stroop/phase35 --batch-size 16
 python -m experiments.stroop.counterfactual run --model qwen25 --data data/stroop/confirm_fresh_seed20261221 \
-    --head-selection runs/q2_stroop/qwen25/circuit/head_selection.json --output runs/q2_stroop/phase35/qwen25
-python -m experiments.stroop.counterfactual summarize --runs runs/q2_stroop/phase35 --output runs/q2_stroop/phase35
+    --head-selection experiments/stroop/results/2026-12-20-phase3/qwen25_head_selection.json \
+    --output runs/q2_stroop/phase35 --batch-size 16
+python -m experiments.stroop.counterfactual summarize --output runs/q2_stroop/phase35 \
+    --export experiments/stroop/results/2026-12-20-phase3.5-counterfactual
 python -m experiments.stroop.plot_phase35 --summary runs/q2_stroop/phase35/summary.json \
-    --per-trial runs/q2_stroop/phase35/per_trial.json.gz --output runs/q2_stroop/phase35/figures
+    --output runs/q2_stroop/phase35/figures
 ```
 
 On NYU Burst (use `--export=NIL` if the interactive shell inherits `SLURM_EXPORT_ENV=NONE`):
@@ -162,7 +165,7 @@ On NYU Burst (use `--export=NIL` if the interactive shell inherits `SLURM_EXPORT
 
 ### Built-in integrity checks
 1. **Exact algebraic bilinear parity (`attention_hooks.py`):** unit tests verify `vis_v_fixed_w` ($\sum_{j\in\mathcal V} p^{\mathrm{rec}}_j v^{\mathrm{don}}_j$) and `vis_w_fixed_v` ($\sum_{j\in\mathcal V} p^{\mathrm{don}}_j v^{\mathrm{rec}}_j$) against native SDPA and the bilinear decomposition identity (`< 1e-5` FP32, `0` drift on self-swaps in BF16).
-2. **Disjoint confirmatory dataset (`confirm_fresh_seed20261221`):** `dataset_id = fc074da04d570669940feba52cfe565360909e2eadacd9f01fd53bb7f11a0b51`, `36` independent 6-variant groups (`216` images + `216` masks), explicitly excluding all `(ink, word, font)` combinations from `seed 20261202` (`dev`, `test_iid`, `test_font`). Aligned neutral donors achieve mean glyph-token `IoU = 0.757` (`0.500–1.000`); shifted neutral donors enforce `IoU = 0.000` for `36/36` groups.
+2. **Fresh confirmatory dataset (`confirm_fresh_seed20261221`):** `dataset_id = fc074da04d570669940feba52cfe565360909e2eadacd9f01fd53bb7f11a0b51`, `36` independent 6-variant groups (`216` distinct rendered images + `216` masks). Samples `(A, B, C, N, font)` from the IID 6-color × `TRAIN_FONTS` domain while explicitly excluding all legacy `(cx, cy)` glyph-center coordinates from `seed 20261202` (`dev`, `test_iid`, `test_font`) and assigning per-group independent donors. Aligned neutral donors achieve mean glyph-token `IoU = 0.757` (`0.500–1.000`); shifted neutral donors enforce `IoU = 0.000` for `36/36` groups.
 3. **Frozen head-selection SHA-256 verification:** `counterfactual.py run` verifies SHA-256 of the frozen Phase 3 `dev`-only `head_selection.json` (`Qwen2-VL`: `8185e306...`, `Qwen2.5-VL`: `110df505...`) before executing any forward pass.
 4. **In-batch baseline pairing & zero self-drift:** every batched intervention compares against its shape-matched in-batch baseline (`max_batch_logit_drift`: `0.34375` `Qwen2-VL`, `0.4375` `Qwen2.5-VL`), while every group validates exact `self` replay (`max_self_abs = 0.0` and `max_word_self_logp_abs = 0.0` across all 36 groups for both models, zero BF16 warnings).
 
