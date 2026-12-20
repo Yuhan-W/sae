@@ -1,6 +1,6 @@
 # Q2 Phase 3: Late visual attention heads drive Stroop interference across Qwen2-VL, Qwen2.5-VL, and stylized scenes
 
-**Eight late attention heads (out of 364) drive Stroop word intrusion directly through their visual-token weighted-value writes ($z^{\mathrm{vis}}_{\ell,h} = \sum_{j \in \mathcal V} p_{\ell,h,j} v_{\ell,h,j}$).** Replacing only the visual sub-slice of those eight dev-nominated heads with a matched neutral word rescues **105/114 (92.1%)** of held-out IID errors and **90/100 (90.0%)** of held-out-font errors in `Qwen2-VL-7B-Instruct`, whereas replacing their text sub-slice rescues **3/114 (2.6%)** and **3/100 (3.0%)** (note that $z^{\mathrm{vis}}_{\ell,h}$ combines attention weights and values; Phase 3.5 isolates pure value vs attention-weight effects on these exact eight heads). Zeroing the same eight heads rescues **68/114 (59.6%)** and **62/100 (62.0%)** (16 heads: **90/114** and **76/100**), and **12/15 (80.0%)** and **17/21 (81.0%)** in `Qwen2.5-VL-7B-Instruct` with zero regressions (16 heads: **15/15** and **21/21**). Frozen clean-dev `c24` ink directions, Matryoshka W SAE4 writes, and the eight-head ablation all transfer without refitting to paired 3D-tilted, textured scenes.
+**Eight late attention heads (out of 364) drive Stroop word intrusion directly through their visual-token weighted-value writes ($z^{\mathrm{vis}}_{\ell,h} = \sum_{j \in \mathcal V} p_{\ell,h,j} v_{\ell,h,j}$).** Replacing only the visual sub-slice of those eight dev-nominated heads with a matched neutral word rescues **105/114 (92.1%)** of held-out IID errors and **90/100 (90.0%)** of held-out-font errors in `Qwen2-VL-7B-Instruct`, whereas replacing their text sub-slice rescues **3/114 (2.6%)** and **3/100 (3.0%)** (note that $z^{\mathrm{vis}}_{\ell,h}$ combines attention weights and values; Phase 3.5 isolates pure value vs attention-weight effects on these exact eight heads). Zeroing the same eight heads rescues **68/114 (59.6%)** and **62/100 (62.0%)** (16 heads: **90/114** and **76/100**), and **12/15 (80.0%)** and **17/21 (81.0%)** in `Qwen2.5-VL-7B-Instruct` with zero regressions (16 heads: **15/15** and **21/21**). Frozen clean-dev `c24` ink directions, Matryoshka W SAE4 writes, and the eight-head ablation all transfer zero-refit to paired 3D-tilted, textured scenes.
 
 Three empirical limits qualify this Phase 3 snapshot (limits 1–2 and the $z^{\mathrm{vis}}_{\ell,h}$ value-vs-weight decomposition are subsequently dissected and resolved in [Phase 3.5](2026-12-20-q2-phase3.5-counterfactual-closure.md)): (1) zeroing the eight word heads preserves `72/72` (`100%`) neutral ink accuracy while reducing neutral ink-over-rival margin by `1.03–1.36` nats; (2) fixed-prompt neutral visual K/V swaps have **opposite signs** in `Qwen2-VL` (positive) versus `Qwen2.5-VL` (negative); and (3) while both `site_ink_8` and `site_word_8` pre-`c24` writes project 4×–5× more strongly onto Matryoshka W `c24` ink decoder columns than random heads, causal subtraction of dev-nominated `word_intrusion` SAE latents at `c24` flips sign across SAE seeds because the strongest word-competition heads operate in `L25–L27` after `c24`.
 
@@ -34,13 +34,13 @@ Switching from `Qwen2-VL-7B-Instruct` to `Qwen2.5-VL-7B-Instruct` largely remove
 Direct logit attribution (DLA) pulled through final RMSNorm on `dev` T0 word errors (`76/120` in `Qwen2-VL`, `11/120` in `Qwen2.5-VL`) concentrates sharply in a sparse handful of late heads (Figure 2B):
 - **`Qwen2-VL` top-8 `word_heads`:** `L27H22, L26H3, L24H27, L27H24, L23H11, L27H6, L26H17, L25H12` (only `1/4`, `2/8`, `6/16` fall at `L <= 24`; separate `site_word_8` bounded to `L <= 24`: `L24H27, L23H11, L22H4, L21H2, L22H3, L24H25, L24H23, L23H6`).
 - **`Qwen2.5-VL` top-8 `word_heads`:** `L26H18, L27H23, L26H17, L25H12, L24H27, L27H19, L23H11, L27H16` (`0/4`, `2/8`, `5/16` at `L <= 24`).
-- **Four of the eight unrestricted head indices coincide across models:** `(23, 11)`, `(24, 27)`, `(25, 12)`, `(26, 17)`. Notably, `L23H11` was independently nominated as a top color-readout head in Q1 visual binding.
+- **Four of the eight unrestricted head indices coincide across models:** `(23, 11)`, `(24, 27)`, `(25, 12)`, `(26, 17)`. In particular, `L23H11` also appears as a top color-readout head in Q1 visual binding.
 
 ### Same-image T1 → T0 rescue and visual-vs-text sub-slice decomposition (`Qwen2-VL`)
 
 On the paired subset where T0 named the printed word and T1 named the true ink (`109` IID, `96` Font; identical 256 visual tokens), transplanting `L15–L27` attention states from T1 → T0 rescues nearly every error across all mechanisms (`q_vis`: `107/109` & `94/96`, `vis_ov`: `108/109` & `95/96`, `text_ov` / `all_attn`: `109/109` & `96/96`), with window sufficiency peaking at `L19–21` (`100/109`) and `L22–24` (`104/109`).
 
-Crucially, **at fixed Template 0**, decomposing the eight nominated `word_heads` into their visual-token ($z^{\text{vis}}_{\ell,h}$) versus text-token ($z^{\text{txt}}_{\ell,h}$) pre-`o_proj` sub-slices isolates the causal source cleanly:
+**At fixed Template 0**, decomposing the eight nominated `word_heads` into their visual-token ($z^{\text{vis}}_{\ell,h}$) versus text-token ($z^{\text{txt}}_{\ell,h}$) pre-`o_proj` sub-slices isolates the causal source cleanly:
 
 | Intervention (`Qwen2-VL`, fixed T0) | `test_iid` rescue [95% CI] | `test_iid` $\Delta M_{iw}$ [95% CI] | `test_font` rescue [95% CI] | `test_font` $\Delta M_{iw}$ [95% CI] |
 |---|---:|---:|---:|---:|
@@ -85,7 +85,7 @@ Swapping neutral visual `V` or `K` into incongruent images at fixed T0 (`L15–L
 
 ![Paired flat vs stylized OOD Stroop contact sheet](../../experiments/stroop/figures/ood_contact_sheet.png)
 
-All three frozen clean-dev artifacts transfer without refitting to paired 3D-tilted, textured, shadowed stimuli (`ood_stylized`, 24 groups) versus flat controls (`ood_clean`, 24 groups):
+All three frozen clean-dev artifacts transfer zero-refit to paired 3D-tilted, textured, shadowed stimuli (`ood_stylized`, 24 groups) versus flat controls (`ood_clean`, 24 groups):
 
 | Frozen clean-dev artifact | `ood_clean` (flat) | `ood_stylized` (tilted + textured + shadow) | Paired `stylized − clean` [95% CI] |
 |---|---:|---:|---:|
