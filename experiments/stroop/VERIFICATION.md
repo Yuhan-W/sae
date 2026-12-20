@@ -52,7 +52,7 @@ Captures decoder block outputs at layers `0,3,6,9,12,15,18,21,24,27` for site `a
 
 ```sh
 MODE=sweep sbatch experiments/stroop/transfer.sbatch
-MODE=test LAYERS_A=6,12 LAYERS_B=21,24 LAYERS_C=21,24,27 sbatch experiments/stroop/transfer.sbatch
+MODE=test LAYERS_A=18,12,6 LAYERS_B=15,24,12 LAYERS_C=21,24,27 sbatch experiments/stroop/transfer.sbatch
 python -m experiments.stroop.transfer summarize --runs runs/q2_stroop/transfer_test
 ```
 
@@ -118,7 +118,7 @@ Design specification: [`docs/experiments/2026-12-20-q2-phase3-circuit-replicatio
 
 ### Built-in integrity checks
 1. **Native SDPA parity (`attention_hooks.py`):** every unedited capture verifies `(p @ v.float()).to(dtype)` matches native pre-`o_proj` activations (`rtol=1e-5, atol=1e-6` in FP32; `rtol=0.025, atol=0.06` in BF16).
-2. **Exact self-identity (`circuit.py`, `replicate_qwen25.py`):** every intervened trial includes a `self` pass and aborts if `max |delta logit| >= 1e-3`. Identical-donor swaps preserve native SDPA rounding with zero BF16 drift.
+2. **Exact self-identity (`circuit.py`, `replicate_qwen25.py`):** every intervened trial includes a `self` pass. In FP32, full-vocab logits must match within `1e-3`; in BF16 (as of `78157a6`), all 12 scored candidate log-probabilities must match strictly within `1e-3` while full-vocab raw BF16 logits allow up to `0.13` (1–2 BF16 ULPs) with explicit warning logging if `>= 1e-3`. Observed full-vocab `max_self_abs` was `0.0` across all completed Phase 3a, Qwen2.5, and recovered OOD runs. Identical-donor swaps preserve native SDPA rounding with zero BF16 drift.
 3. **Zero split leakage:** `circuit.py discover` accepts `dev` only and seals `head_selection.json` with a SHA-256 digest; `test` and `ood-transfer` validate that digest and reject any overlap with discovery groups.
 4. **Site-bounded SAE bridge:** `nominate()` emits both full-window (`L15..L27`) and site-bounded (`layer <= 24`) head rankings with separate layer-matched random controls (`site_word_*`, `site_ink_*`, `site_random*`). `_nominate_intrusion()` raises an error on all-zero writes.
 5. **No-refit OOD discipline:** `replicate_qwen25.py ood-transfer` validates that the OOD dataset ID is disjoint from the clean discovery dataset and reuses frozen Phase 1 `directions.npz`, Phase 3a `head_selection.json`, and Phase 2d/2e Matryoshka W checkpoints without refitting.
