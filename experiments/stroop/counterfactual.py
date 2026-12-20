@@ -105,14 +105,31 @@ def _centers(rng, width, glyphs, blocked):
     raise RuntimeError("Cannot place non-overlapping neutral donor inside the safe margins.")
 
 
-def _render_group(output, directory, index, assignment, blocked):
-    rng = np.random.default_rng([SEED, index, 35])
-    gid = f"confirm-{index:04d}"
+def _render_group(output, directory, index, assignment, blocked, *, seed=SEED,
+                  prefix="confirm", palette=None, min_iou=0.):
+    rng = np.random.default_rng([seed, index, 35])
+    gid = f"{prefix}-{index:04d}"
+    palette = ds.INKS if palette is None else palette
     background = str(rng.choice(ds.BACKGROUNDS))
-    width = 2 * round(SIZE * rng.uniform(*ds.WIDTH_RANGE) / 2)
-    glyphs = {key: _glyph(assignment[key], directory / assignment["font"], width)
-              for key in "ABCN"}
-    center, shifted = _centers(rng, width, glyphs, blocked)
+    for _ in range(100):
+        width = 2 * round(SIZE * rng.uniform(*ds.WIDTH_RANGE) / 2)
+        glyphs = {key: _glyph(assignment[key], directory / assignment["font"], width)
+                  for key in "ABCN"}
+        center, shifted = _centers(rng, width, glyphs, blocked)
+        if not min_iou:
+            break
+        occupied = []
+        for key in "BN":
+            glyph = glyphs[key][1]
+            mask = Image.new("L", (SIZE, SIZE))
+            mask.paste(glyph, (center[0] - width // 2, center[1] - glyph.height // 2))
+            occupied.append(coverage_weights(mask, SIZE) > 0)
+        rec, neutral = occupied
+        if (rec & neutral).sum() >= min_iou * (rec | neutral).sum():
+            break
+        blocked.difference_update((center, shifted))
+    else:
+        raise RuntimeError(f"Cannot achieve aligned token IoU of {min_iou} in {gid}.")
     variants, cells = {}, {}
     for role, key in VARIANTS.items():
         cx, cy = shifted if role == SHIFTED else center
@@ -120,7 +137,7 @@ def _render_group(output, directory, index, assignment, blocked):
         mask = Image.new("L", (SIZE, SIZE))
         mask.paste(glyph, (cx - width // 2, cy - glyph.height // 2))
         ink = "black" if role == "black_word" else assignment["A"]
-        color = ds.BLACK if ink == "black" else ds.INKS[ink]
+        color = ds.BLACK if ink == "black" else palette[ink]
         img_path = f"images/{gid}_{role}.png"
         mask_path = f"masks/{gid}_{role}.png"
         ds.render(mask, color, background, SIZE).save(output / img_path)

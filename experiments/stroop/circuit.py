@@ -19,7 +19,7 @@ from experiments.sae_analysis.sae import TopKSAE
 from experiments.stroop import behavior
 from experiments.stroop.attention_hooks import (
     QWEN2_MODEL, QWEN2_REVISION, Intervention, attention_session, head_residual_write,
-    load_stroop_backend, merge_logits, score_stroop_candidates,
+    decoder, head_count, load_stroop_backend, merge_logits, score_stroop_candidates,
 )
 from experiments.stroop.dataset import COLOR_WORDS, QUESTIONS, load_dataset
 from experiments.stroop.geometry import PAIRS, TEST_SPLITS
@@ -112,17 +112,18 @@ def inputs_for(backend, data, variant, template=0, question="ink"):
         return backend.prepare(image, [QUESTIONS[question][template]])
 
 
-def ink_ids(backend):
-    sequences = backend.candidate_ids(SURFACES)
+def ink_ids(backend, candidates=COLOR_WORDS):
+    sequences = backend.candidate_ids([s for c in candidates for s in behavior.surface_forms(c)])
     if any(len(seq) != 1 for seq in sequences):
         raise ValueError("Head DLA and batched decoder replay require single-token ink forms.")
     return [seq[0] for seq in sequences]
 
 
 @torch.inference_mode()
-def capture_prompt(backend, inputs, layers, states=(24,), replay=False):
+def capture_prompt(backend, inputs, layers, states=(24,), replay=False, *,
+                   candidates=COLOR_WORDS, capture_post=False, capture_mlp=False):
     """Capture one unpadded prompt. Keep the first edited block's inputs for live replay."""
-    lm = backend.model.model.language_model
+    lm = decoder(backend)
     if len(inputs["input_ids"]) != 1 or not inputs["attention_mask"].all():
         raise ValueError("Circuit capture expects a single unpadded prompt.")
     saved = {}
@@ -145,15 +146,19 @@ def capture_prompt(backend, inputs, layers, states=(24,), replay=False):
             first = min(layers)
             stack.callback(lm.layers[first].register_forward_pre_hook(prefix, with_kwargs=True).remove)
             indices = (inputs["input_ids"][0] == backend.model.config.image_token_id).nonzero().flatten()
-            if not len(indices) or int(indices[-1] - indices[0] + 1) != len(indices):
+            tiled = getattr(backend, "image_splitting", False)
+            if not len(indices) or (not tiled and int(indices[-1] - indices[0] + 1) != len(indices)):
                 raise ValueError("Expected one contiguous image.")
-            saved.update(span=(int(indices[0]), int(indices[-1]) + 1), first=first)
-        traces = stack.enter_context(attention_session(backend, layers, None, capture=True))
+            saved.update(span=(int(indices[0]), int(indices[-1]) + 1), first=first,
+                         visual_indices=indices if tiled else None)
+        traces = stack.enter_context(attention_session(backend, layers, None, capture=True,
+                                                       capture_post=capture_post, capture_mlp=capture_mlp))
         logits, _ = backend.forward(inputs, logit_start=-1)
     logits = logits[0, -1].float()
-    ids = ink_ids(backend)
+    ids = ink_ids(backend, candidates)
+    surfaces = [s for c in candidates for s in behavior.surface_forms(c)]
     saved.update(trace=traces, logits=logits, final=saved[len(lm.layers) - 1],
-                 score=merge_logits(COLOR_WORDS, SURFACES, logits.log_softmax(-1)[ids].tolist()))
+                 candidates=candidates, score=merge_logits(candidates, surfaces, logits.log_softmax(-1)[ids].tolist()))
     return saved
 
 
@@ -164,12 +169,13 @@ def rms_contrast(backend, record, word, ink):
     For x in R^d and s^2 = x^T x / d + eps, the gradient is
     g / s - x (x^T g) / (d s^3), where g includes the learned norm gains.
     """
-    ids = ink_ids(backend)
-    norm = backend.model.model.language_model.norm
+    candidates = record.get("candidates", COLOR_WORDS)
+    ids = ink_ids(backend, candidates)
+    norm = decoder(backend).norm
     x = record["final"]
 
     def unembedding(label):
-        i = 2 * COLOR_WORDS.index(label)
+        i = 2 * candidates.index(label)
         tokens = ids[i:i + 2]
         mix = record["logits"][tokens].softmax(0)
         return backend.model.lm_head.weight[tokens].float().T @ mix
@@ -184,10 +190,10 @@ def direct_attribution(backend, record, layers, word, ink):
     contrast = rms_contrast(backend, record, word, ink)
     result = []
     for layer in layers:
-        attn = backend.model.model.language_model.layers[layer].self_attn
+        attn = decoder(backend).layers[layer].self_attn
         t = record["trace"][layer]
         # Pull back once through W_O^T, then contract each d_h block.
-        axis = (attn.o_proj.weight.float().T @ contrast).reshape(attn.num_heads, -1)
+        axis = (attn.o_proj.weight.float().T @ contrast).reshape(head_count(attn), -1)
         result.append(torch.stack([(axis * t[k][0]).sum(-1) for k in ("vis_ov", "text_ov", "head_out")]))
     return torch.stack(result, 1).cpu().numpy()
 
@@ -309,58 +315,86 @@ def edit_plans(layers, neutral, t1, selection, compact=False):
 
 
 @torch.inference_mode()
-def replay(backend, record, plans, batch_size=16):
+def replay(backend, record, plans, batch_size=16, *, observer=None, paired=False):
     """Run the live suffix after the shared clean prefix.
 
     BF16 GEMMs may round differently at different batch sizes. Verify a singleton
     self against the original full forward, then compare every batched edit with
-    an unedited row of the same shape. Fall back to singletons on label drift.
+    an unedited row of the same shape. The original protocol falls back to
+    singletons on label drift. The paired protocol pads the final chunk with
+    unedited rows so every matched comparison uses the same batch geometry.
     """
     from dataclasses import replace
 
-    lm = backend.model.model.language_model
-    ids = ink_ids(backend)
+    lm = decoder(backend)
+    candidates = record.get("candidates", COLOR_WORDS)
+    ids = ink_ids(backend, candidates)
+    surfaces = [s for c in candidates for s in behavior.surface_forms(c)]
 
     def forward(plans_in_batch):
         edits = defaultdict(list)
         for row, plan in enumerate(plans_in_batch):
-            for layer, edit in plan.items():
-                edits[layer].append(replace(edit, row=row))
+            for layer, items in plan.items():
+                for edit in (items,) if isinstance(items, Intervention) else items:
+                    edits[layer].append(replace(edit, row=row))
         b = len(plans_in_batch)
         hidden = record["hidden"].expand(b, -1, -1)
-        rope = tuple(t.expand(-1, b, -1, -1) for t in record["rope"])
-        with attention_session(backend, edits, record["span"], interventions=edits):
+        rope = tuple(t.expand(*t.shape[:-3], b, -1, -1) for t in record["rope"])
+        layers = set(edits)
+        if observer:
+            layers.update(observer.layers)
+        with attention_session(backend, layers, record["span"], interventions=edits,
+                               visual_indices=record.get("visual_indices"), capture=bool(observer),
+                               capture_fields=("head_out", "vis_ov", "vis_mass")) as trace:
             for layer in lm.layers[record["first"]:]:
                 out = layer(hidden, position_embeddings=rope, attention_mask=record["mask"],
                             use_cache=False)
                 hidden = out[0] if isinstance(out, tuple) else out
         # Match Backend.forward(logit_start=-1): run final RMSNorm over the full sequence before slicing.
-        return backend.model.lm_head(lm.norm(hidden)[:, -1:])[:, 0].float()
+        logits = backend.model.lm_head(lm.norm(hidden)[:, -1:])[:, 0].float()
+        return logits, observer(trace) if observer else None
 
     vocab_tol = 0.13 if record["hidden"].dtype == torch.bfloat16 else 1e-3
+
+    def verify(ref, test):
+        delta = check_self(ref, test, candidate_ids=ids, vocab_tol=vocab_tol)
+        if paired and record["hidden"].dtype == torch.bfloat16:
+            return float((ref.log_softmax(-1)[ids] - test.log_softmax(-1)[ids]).abs().max())
+        return delta
+
     identity = plans["self"]
-    single = forward([identity])[0]
-    self_abs = check_self(record["logits"], single, candidate_ids=ids, vocab_tol=vocab_tol)
+    singleton, single_readout = forward([identity])
+    self_abs = verify(record["logits"], singleton[0])
     scores = {"self": record["score"]}
     items = [(key, plan) for key, plan in plans.items() if key != "self"]
     for start in range(0, len(items), batch_size):
         chunk = items[start:start + batch_size]
         conditions = [p for _, p in chunk]
-        batched = len(chunk) > 1
+        batched = paired or len(chunk) > 1
         if batched:
-            logits = forward([{}, identity, *conditions])
-            self_abs = max(self_abs, check_self(logits[0], logits[1], candidate_ids=ids, vocab_tol=vocab_tol))
-            ref, edited = logits[0], logits[2:]
-            baseline = merge_logits(COLOR_WORDS, SURFACES, ref.log_softmax(-1)[ids].tolist())
+            padding = min(len(items), batch_size) - len(chunk) if paired else 0
+            logits, readouts = forward([{}, identity, *conditions, *([{}] * padding)])
+            self_abs = max(self_abs, verify(logits[0], logits[1]))
+            ref, edited = logits[0], logits[2:2 + len(chunk)]
+            baseline = merge_logits(candidates, surfaces, ref.log_softmax(-1)[ids].tolist())
             drift = float((ref - record["logits"]).abs().max())
-            batched = baseline["prediction"] == record["score"]["prediction"]
+            batched = paired or baseline["prediction"] == record["score"]["prediction"]
         if not batched:
             baseline, drift = record["score"], 0.
-            edited = torch.cat([forward([p]) for p in conditions])
+            runs = [forward([p]) for p in conditions]
+            edited = torch.cat([logits for logits, _ in runs])
+            if observer:
+                readouts = torch.cat([single_readout, single_readout, *(r for _, r in runs)])
         values = edited.log_softmax(-1)[:, ids].cpu().tolist()
-        for (name, _), value in zip(chunk, values):
-            scores[name] = dict(merge_logits(COLOR_WORDS, SURFACES, value),
+        if observer:
+            changes = (readouts[2:2 + len(chunk)] - readouts[:1]).cpu().tolist()
+        for i, ((name, _), value) in enumerate(zip(chunk, values)):
+            scores[name] = dict(merge_logits(candidates, surfaces, value),
                                 baseline=baseline, batch_logit_drift=drift)
+            if paired:
+                scores[name]["batch_label_drift"] = baseline["prediction"] != record["score"]["prediction"]
+            if observer:
+                scores[name].update(zip(observer.metrics, changes[i]))
     return scores, self_abs
 
 

@@ -1,16 +1,17 @@
-"""Offline SDPA tests against real, randomly initialized Qwen decoder blocks."""
+"""Offline SDPA tests against randomly initialized Qwen and Idefics3 decoders."""
 
 from types import SimpleNamespace
 
 import pytest
 import torch
 from transformers import (
+    Idefics3Config, Idefics3ForConditionalGeneration,
     Qwen2VLConfig, Qwen2VLForConditionalGeneration,
     Qwen2_5_VLConfig, Qwen2_5_VLForConditionalGeneration,
 )
 
 from experiments.stroop.attention_hooks import (
-    Intervention, attention_session, head_residual_write, score_stroop_candidates,
+    Idefics3Backend, Intervention, attention_session, decoder, head_residual_write, score_stroop_candidates,
 )
 from experiments.stroop.behavior import surface_forms
 from experiments.stroop.dataset import CANDIDATES, QUESTIONS
@@ -27,17 +28,19 @@ class Tokenizer:
         return [20 + self.forms.index(text)]
 
 
-def tiny_backend(new=False, depth=2):
+def tiny_backend(new=False, depth=2, heads=4):
     torch.manual_seed(190)
     config, model = ((Qwen2_5_VLConfig, Qwen2_5_VLForConditionalGeneration) if new else
                      (Qwen2VLConfig, Qwen2VLForConditionalGeneration))
     vision = dict(depth=1, num_heads=4, hidden_size=64, intermediate_size=96,
                   embed_dim=64, out_hidden_size=64, fullatt_block_indexes=[0])
+    width = 64 if heads == 4 else 6 * heads
+    section = [2, 3, 3] if heads == 4 else [1, 1, 1]
     cfg = config(vision_config=vision, image_token_id=3, video_token_id=4,
                  vision_start_token_id=5, vision_end_token_id=6, attn_implementation="sdpa",
-                 text_config=dict(hidden_size=64, intermediate_size=96, num_hidden_layers=depth,
-                                  num_attention_heads=4, num_key_value_heads=2, vocab_size=80,
-                                  rope_scaling={"rope_type": "default", "mrope_section": [2, 3, 3]}))
+                 text_config=dict(hidden_size=width, intermediate_size=96, num_hidden_layers=depth,
+                                  num_attention_heads=heads, num_key_value_heads=2, vocab_size=80,
+                                  rope_scaling={"rope_type": "default", "mrope_section": section}))
     backend = Backend(model(cfg), SimpleNamespace(tokenizer=Tokenizer()))
 
     def prepare(image, questions):
@@ -283,3 +286,147 @@ def test_case_scoring_and_teacher_forcing(backend):
     lp = out[0].log_softmax(-1)
     assert scored["surface_log_probs"]["garden"] == pytest.approx(float(lp[5, 56] + lp[6, 57]))
     assert scored["log_probs"]["red"] == pytest.approx(float(lp[5, 20:22].logsumexp(0)))
+
+
+def tiny_idefics(depth=2, side=8, heads=4):
+    torch.manual_seed(191)
+    config = Idefics3Config(
+        vision_config=dict(image_size=side, patch_size=2, num_hidden_layers=1, hidden_size=32,
+                           intermediate_size=64, num_attention_heads=4),
+        text_config=dict(hidden_size=64, intermediate_size=96, num_hidden_layers=depth,
+                         num_attention_heads=heads, num_key_value_heads=2, vocab_size=96, pad_token_id=0),
+        image_token_id=3, pad_token_id=0, attn_implementation="sdpa")
+    return Idefics3Backend(Idefics3ForConditionalGeneration(config), SimpleNamespace(tokenizer=Tokenizer()))
+
+
+@torch.inference_mode()
+def test_idefics_native_sdpa_and_factors():
+    backend = tiny_idefics(side=52)
+    ids = torch.tensor([[1, 5] + [3] * 169 + [6, 10, 12]])
+    x = dict(input_ids=ids, attention_mask=torch.ones_like(ids), pixel_values=torch.randn(1, 1, 3, 52, 52),
+             pixel_attention_mask=torch.ones(1, 1, 52, 52, dtype=torch.bool))
+    native = backend.model(**x, use_cache=False).logits
+    final = backend.model(**x, use_cache=False, logits_to_keep=1).logits
+    assert torch.equal(backend.forward(x, logit_start=-1)[0], final)
+    with attention_session(backend, [0, 1], None, capture=True, capture_post=True) as trace:
+        assert torch.equal(backend.forward(x)[0], native)
+    t = trace[1]
+    assert t["vis_weights"].shape == (1, 4, 169)
+    close(t["native_head"], t["head_out"])
+    attn = decoder(backend).layers[1].self_attn
+    close(head_residual_write(attn, t["head_out"])[:, 1], head_residual_write(attn, t["head_out"][:, 1], 1))
+    with attention_session(backend, [1], None, capture=True) as other:
+        backend.forward(dict(x, pixel_values=-x["pixel_values"]))
+    d = other[1]
+    changes = []
+    for mode, w, v in (("vis_v_fixed_w", t, d), ("vis_w_fixed_v", d, t)):
+        with attention_session(backend, [1], None, capture=True,
+                               interventions={1: Intervention(mode, d)}) as trial:
+            backend.forward(x)
+        close(trial[1]["vis_ov"], (w["vis_weights"].unsqueeze(2) @ v["v_vis"]).squeeze(2))
+        close(trial[1]["text_ov"], t["text_ov"])
+        changes.append(trial[1]["vis_ov"] - t["vis_ov"])
+    cross = (d["vis_weights"] - t["vis_weights"]).unsqueeze(2) @ (d["v_vis"] - t["v_vis"])
+    close(sum(changes) + cross.squeeze(2), d["vis_ov"] - t["vis_ov"])
+    for mode in ("self", "vis_ov", "text_ov", "vis_v_fixed_w", "vis_w_fixed_v", "all_attn"):
+        plan = {1: Intervention(mode, t, scope="post" if mode == "all_attn" else "last")}
+        with attention_session(backend, [1], None, interventions=plan):
+            assert torch.equal(backend.forward(x)[0], native)
+        cm = attention_session(backend, [1], None, interventions=plan)
+        score = score_stroop_candidates(backend, x, ["red", "blue"], hook_cm=cm)
+        assert score == score_stroop_candidates(backend, x, ["red", "blue"])
+        assert score["surface_log_probs"]["red"] == float(final[0, 0].log_softmax(-1)[20])
+
+
+@pytest.mark.parametrize("factory", [tiny_backend, tiny_idefics])
+@pytest.mark.parametrize("scope", ["last", "post"])
+@torch.inference_mode()
+def test_mlp_and_post_transplant(factory, scope):
+    backend = factory()
+    x, y = inputs(), inputs(14)
+    y["input_ids"][y["input_ids"] == 6] = 13
+    with attention_session(backend, [0], None, capture=True, capture_mlp=True) as rec:
+        base = backend.forward(x)[0]
+    with attention_session(backend, [0], None, capture=True, capture_mlp=True, capture_post=True) as don:
+        backend.forward(y)
+    assert torch.equal(don[0]["mlp_out"], don[0]["mlp_post"][:, -1])
+    assert don[0]["post_valid"].sum(1).tolist() == [2, 3]
+    for mode in ("mlp_replace", "mlp_zero"):
+        def reference(module, args, output):
+            output = output.clone()
+            width = 3 if scope == "post" else 1
+            output[1, -width:] = 0 if mode == "mlp_zero" else don[0]["mlp_post"][1, -width:]
+            return output
+
+        handle = decoder(backend).layers[0].mlp.register_forward_hook(reference)
+        try:
+            expected = backend.forward(x)[0]
+        finally:
+            handle.remove()
+        with attention_session(backend, [0], None,
+                               mlp_interventions={0: Intervention(mode, don[0], row=1, scope=scope)}):
+            actual = backend.forward(x)[0]
+        assert torch.equal(actual, expected) and not torch.equal(actual, base)
+    with attention_session(backend, [0], None, interventions={0: Intervention("mlp_replace", rec[0], scope=scope)}):
+        assert torch.equal(backend.forward(x)[0], base)
+    with attention_session(backend, [0], None, capture=True, capture_post=True,
+                           interventions={0: Intervention("all_attn", don[0], [1], scope="post")}) as edited:
+        backend.forward(x)
+    valid = don[0]["post_valid"]
+    assert torch.equal(edited[0]["native_post"][:, :, 1][valid], don[0]["native_post"][:, :, 1][valid])
+
+
+def test_idefics_processor_and_revision(monkeypatch):
+    from PIL import Image
+    from tokenizers import Tokenizer as FastTokenizer
+    from tokenizers.models import WordLevel
+    from transformers import AutoProcessor, Idefics3ImageProcessor, Idefics3Processor, PreTrainedTokenizerFast
+    from experiments.stroop import attention_hooks as hooks
+
+    tokenizer = PreTrainedTokenizerFast(
+        tokenizer_object=FastTokenizer(WordLevel({"<pad>": 0, "<unk>": 1, "red": 2, "<image>": 3},
+                                                 unk_token="<unk>")),
+        pad_token="<pad>", unk_token="<unk>")
+    processor = Idefics3Processor(image_processor=Idefics3ImageProcessor(size={"longest_edge": 364}),
+                                  tokenizer=tokenizer, chat_template="<image>{{ messages[0].content[1].text }}")
+    model = tiny_idefics().model
+
+    def load(name, **kwargs):
+        assert name == hooks.IDEFICS3_MODEL and kwargs["revision"] == hooks.IDEFICS3_REVISION
+        assert kwargs["attn_implementation"] == "sdpa"
+        return model
+
+    monkeypatch.setattr(AutoProcessor, "from_pretrained", lambda *args, **kwargs: processor)
+    monkeypatch.setattr(Idefics3ForConditionalGeneration, "from_pretrained", load)
+    b = hooks.load_stroop_backend(hooks.IDEFICS3_MODEL, "fddb4ff79181", "cpu", "float32")
+    assert len(b.stroop_spec["revision"]) == 40 and not b.image_splitting
+    for color in ("white", "brown"):
+        x = b.encode(Image.new("RGB", (448, 448), color), "red")
+        assert (x["input_ids"] == 3).sum() == 169
+        assert x["attention_mask"].shape == x["input_ids"].shape
+        assert x["pixel_values"].shape == (1, 1, 3, 364, 364)
+        assert x["pixel_attention_mask"].shape == (1, 1, 364, 364)
+
+
+@torch.inference_mode()
+def test_split_idefics_bfloat16_paired_replay():
+    from experiments.stroop import circuit
+
+    backend = tiny_idefics()
+    backend.model.bfloat16()
+    backend.set_image_splitting(True)
+    ids = torch.tensor([[1, 3, 3, 4, 3, 3, 6, 9]])
+    x = dict(input_ids=ids, attention_mask=torch.ones_like(ids))
+    record = circuit.capture_prompt(backend, x, [0, 1], (), replay=True)
+    assert record["visual_indices"].tolist() == [1, 2, 4, 5]
+    widths = []
+    handle = backend.model.lm_head.register_forward_hook(lambda m, args, out: widths.append(len(out)))
+    try:
+        plans = {"self": circuit.plan_edit("self", layers=[0, 1])}
+        for h in range(3):
+            plans[h] = circuit.plan_edit("head_zero", heads=[[0, h]])
+        scores, error = circuit.replay(backend, record, plans, batch_size=2, paired=True)
+    finally:
+        handle.remove()
+    assert error == 0 and widths == [1, 4, 4]
+    assert scores[0]["baseline"] == scores[2]["baseline"]

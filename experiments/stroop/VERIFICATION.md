@@ -1,6 +1,6 @@
 # Q2 Stroop: Verification, Provenance, and Full Operator Manual
 
-This document holds the full technical operator commands, artifact schemas, provenance checks, and verification protocols for Q2 Stroop across Phases 0–3.5. For the high-level research narrative and empirical summary, see [README.md](README.md).
+This document holds the full technical operator commands, artifact schemas, provenance checks, and verification protocols for Q2 Stroop across Phases 0–4. For the high-level research narrative and empirical summary, see [README.md](README.md).
 
 ---
 
@@ -178,3 +178,65 @@ On NYU Burst (use `--export=NIL` if the interactive shell inherits `SLURM_EXPORT
   - `85786` full (`--export=NIL`, `36` groups × `180` conditions × `2` models = `12,960` effect records): `COMPLETED 0:0`, `00:25:18` (`1,518 s` A100; `generate 12 s`, `qwen2 698 s`, `qwen25 778 s`, `summarize 20 s`, `figures 6 s`), `max_self_abs = 0.0`, `max_word_self_logp_abs = 0.0`.
 - **Independent post-download audit:** all 24 Stage C files matched remote SHA-256 digests under `runs/q2_stroop_p35_dl/full/`, and all `2,714` summary estimates and 95% group-bootstrap intervals (`1,000` draws, seed `20261221`) were independently recomputed from `per_trial.json.gz`.
 - Committed auditable Phase 3.5 artifacts: [`results/2026-12-20-phase3.5-counterfactual/`](results/2026-12-20-phase3.5-counterfactual/) (`summary.json`, `per_trial.json.gz`, `confirm_fresh_manifest.json`, `headline_metrics.csv`, `supplementary_paired_contrasts.csv`).
+
+---
+
+## Phase 4: Upstream-to-downstream path mediation, bidirectional steering curve, unseen-domain generalization, and `Idefics3-8B-Llama3` replication
+
+Design specification: [`docs/experiments/2026-12-20-q2-phase4-path-and-generalization.md`](../../docs/experiments/2026-12-20-q2-phase4-path-and-generalization.md).
+Results report: [`docs/results/2026-12-20-q2-phase4-path-and-generalization.md`](../../docs/results/2026-12-20-q2-phase4-path-and-generalization.md).
+
+### Pinned model checkpoints
+- `Qwen/Qwen2-VL-7B-Instruct` @ `eed13092ef92e448dd6875b2a00151bd3f7db0ac`
+- `Qwen/Qwen2.5-VL-7B-Instruct` @ `cc594898137f460bfe9f0759e9844b3ce807cfb5`
+- `HuggingFaceM4/Idefics3-8B-Llama3` @ `fddb4ff79181e55a994674777e06cd5456ce3dc3`
+
+### Reproducible command sequence (matches `phase4_common.sh`, `phase4a_qwen_path.sbatch`, `phase4b_idefics3.sbatch`)
+
+```sh
+python -m experiments.stroop.path_closure generate --split dev_path --output data/stroop/dev_path_seed20261220
+python -m experiments.stroop.path_closure generate --split ood_unseen --output data/stroop/ood_unseen_seed20261222
+
+for model in qwen2 qwen25; do
+    if [ "$model" = "qwen2" ]; then
+        sel="experiments/stroop/results/2026-12-20-phase3/phase3a_head_selection.json"
+    else
+        sel="experiments/stroop/results/2026-12-20-phase3/qwen25_head_selection.json"
+    fi
+    python -m experiments.stroop.path_closure discover-midlayer --model "$model" \
+        --data data/stroop/dev_path_seed20261220 --output runs/q2_stroop/phase4 --batch-size 16
+    python -m experiments.stroop.path_closure run-qwen --model "$model" \
+        --data data/stroop/ood_unseen_seed20261222 --dev-data data/stroop/dev_path_seed20261220 \
+        --head-selection "$sel" --midlayer-selection "runs/q2_stroop/phase4/$model/midlayer_selection.json" \
+        --output runs/q2_stroop/phase4 --batch-size 16
+done
+
+python -m experiments.stroop.path_closure run-idefics3 \
+    --data data/stroop/ood_unseen_seed20261222 --dev-data data/stroop/dev_path_seed20261220 \
+    --output runs/q2_stroop/phase4 --batch-size 16
+
+python -m experiments.stroop.path_closure summarize --output runs/q2_stroop/phase4 \
+    --export experiments/stroop/results/2026-12-20-phase4-path-crossarch
+python -m experiments.stroop.plot_phase4 --summary runs/q2_stroop/phase4/summary.json \
+    --output runs/q2_stroop/phase4/figures
+```
+
+On NYU Burst (both `.sbatch` scripts set `#SBATCH --export=NIL`; clear inherited `SLURM_GET_USER_ENV` / `SLURM_EXPORT_ENV` in the submitting shell if inside OOD Jupyter):
+- Smokes (`MAX_GROUPS=2`): `sbatch experiments/stroop/phase4a_qwen_path.sbatch 2` and `sbatch experiments/stroop/phase4b_idefics3.sbatch 2`
+- Full parallel runs: `sbatch experiments/stroop/phase4a_qwen_path.sbatch` and `sbatch experiments/stroop/phase4b_idefics3.sbatch`
+
+### Built-in integrity checks
+1. **Disjoint unseen domain (`path_data.py`):** `dev_path_seed20261220` (`dataset_id = bee05972...`, 30 groups, 180 images, aligned IoU `0.717`) and `ood_unseen_seed20261222` (`dataset_id = 101071bf...`, 48 groups, 288 images, aligned IoU `0.745`, shifted IoU `0.000`) exclude all `seed 20261202` glyph centers and share zero fonts, neutral words, group IDs, or image hashes.
+2. **Frozen selection & no-leakage enforcement (`path_closure.py`):** Qwen runs verify SHA-256 of both frozen Phase 3 `dev` head selections (`8185e306...`, `110df505...`) and `dev_path` mid-layer selections (`a5c34832...`, `6ec2a6dc...`); `Idefics3` passes the 90% neutral-ink and word-read gate on both `dev_path` (`30/30`, `60/60`) and `ood_unseen` (`48/48`, `96/96`) with `image_splitting=False` and seals `idefics3_head_selection.json` (`fd5271e3...`) strictly on `dev_path`.
+3. **Self-replay parity & in-batch pairing:** Candidate log-probability `max_self_abs` was `0.0` (`Qwen2`), `0.0` (`Qwen2.5`), and `1.91e-6` (`Idefics3`), all below `1e-3`. Batch vs single-item top-1 baseline differences occurred on `4` Qwen2 scenes (`230` rows, `max_batch_logit_drift = 0.40625`), `2` Qwen2.5 `U_hard` scenes (`144` rows, `0.5410`), and `0` Idefics3 scenes (`0.25`); all interventions pair against their shape-matched in-batch baseline.
+
+### Local and NYU Burst verification log (2026-12-20, revision `698084e`)
+- Local `pytest -q experiments/stroop/tests`: **184 passed, 0 failed, 3 skipped** (3 Windows symlink Modal tests); Burst CPU verification of Phase 4 suite (`test_attention_hooks.py`, `test_path_closure.py`, `test_plot_phase4.py`): **35 passed, 0 failed**.
+- All Phase 4 `.sbatch` and `.sh` scripts verified pure LF (`CR=0`) and `bash -n`.
+- **NYU Burst runs (`698084e`, `c12m85-a100-1`):**
+  - `85971` Phase 4A smoke (`2` groups): `COMPLETED 0:0`, `00:06:59`, `max_self_abs = 0.0`.
+  - `85974` Phase 4B smoke (`2` groups): `COMPLETED 0:0`, `00:03:41`, `max_self_abs = 0.0` (pre-launch hold `85972` produced zero outputs and was cancelled).
+  - `85977` Phase 4A full (`48` groups × 358 Qwen2 + 384 Qwen2.5 conditions): `COMPLETED 0:0`, `00:22:12`, `max_self_abs = 0.0`.
+  - `85979` Phase 4B full (`48` groups × 214 Idefics3 conditions): `COMPLETED 0:0`, `00:10:33`, `max_self_abs = 1.91e-6`.
+- **Independent post-download audit:** All 33 Burst archive files matched SHA-256 digests locally (`phase4_698084e_85977_85979.zip` SHA-256 `1a30c90c...`), and all 956 conditions, 45,888 scene-by-condition records, 210 intervals, and 217 paired random/blocked contrasts were independently recomputed from `per_trial.json.gz`.
+- Committed auditable Phase 4 artifacts: [`results/2026-12-20-phase4-path-crossarch/`](results/2026-12-20-phase4-path-crossarch/) (`summary.json`, `per_trial.json.gz`, `headline_metrics.csv`, `dev_path_manifest.json`, `ood_unseen_manifest.json`, `qwen2/{midlayer_selection,run}.json`, `qwen25/{midlayer_selection,run}.json`, `idefics3/{idefics3_head_selection,behavior_gate,run}.json`) and [`figures/fig5_path_and_crossarch.png`](figures/fig5_path_and_crossarch.png).
