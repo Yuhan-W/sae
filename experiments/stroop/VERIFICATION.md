@@ -1,6 +1,6 @@
 # Q2 Stroop: Verification, Provenance, and Full Operator Manual
 
-This document holds the full technical operator commands, artifact schemas, provenance checks, and verification protocols for Q2 Stroop across Phases 0–3. For the high-level research narrative and empirical summary, see [README.md](README.md).
+This document holds the full technical operator commands, artifact schemas, provenance checks, and verification protocols for Q2 Stroop across Phases 0–3.5. For the high-level research narrative and empirical summary, see [README.md](README.md).
 
 ---
 
@@ -52,7 +52,7 @@ Captures decoder block outputs at layers `0,3,6,9,12,15,18,21,24,27` for site `a
 
 ```sh
 MODE=sweep sbatch experiments/stroop/transfer.sbatch
-MODE=test LAYERS_A=6,12 LAYERS_B=21,24 LAYERS_C=21,24,27 sbatch experiments/stroop/transfer.sbatch
+MODE=test LAYERS_A=18,12,6 LAYERS_B=15,24,12 LAYERS_C=21,24,27 sbatch experiments/stroop/transfer.sbatch
 python -m experiments.stroop.transfer summarize --runs runs/q2_stroop/transfer_test
 ```
 
@@ -118,7 +118,7 @@ Design specification: [`docs/experiments/2026-12-20-q2-phase3-circuit-replicatio
 
 ### Built-in integrity checks
 1. **Native SDPA parity (`attention_hooks.py`):** every unedited capture verifies `(p @ v.float()).to(dtype)` matches native pre-`o_proj` activations (`rtol=1e-5, atol=1e-6` in FP32; `rtol=0.025, atol=0.06` in BF16).
-2. **Exact self-identity (`circuit.py`, `replicate_qwen25.py`):** every intervened trial includes a `self` pass and aborts if `max |delta logit| >= 1e-3`. Identical-donor swaps preserve native SDPA rounding with zero BF16 drift.
+2. **Exact self-identity (`circuit.py`, `replicate_qwen25.py`):** every intervened trial includes a `self` pass. In FP32, full-vocab logits must match within `1e-3`; in BF16 (as of `78157a6`), all 12 scored candidate log-probabilities must match strictly within `1e-3` while full-vocab raw BF16 logits allow up to `0.13` (1–2 BF16 ULPs) with explicit warning logging if `>= 1e-3`. Observed full-vocab `max_self_abs` was `0.0` across all completed Phase 3a, Qwen2.5, and recovered OOD runs. Identical-donor swaps preserve native SDPA rounding with zero BF16 drift.
 3. **Zero split leakage:** `circuit.py discover` accepts `dev` only and seals `head_selection.json` with a SHA-256 digest; `test` and `ood-transfer` validate that digest and reject any overlap with discovery groups.
 4. **Site-bounded SAE bridge:** `nominate()` emits both full-window (`L15..L27`) and site-bounded (`layer <= 24`) head rankings with separate layer-matched random controls (`site_word_*`, `site_ink_*`, `site_random*`). `_nominate_intrusion()` raises an error on all-zero writes.
 5. **No-refit OOD discipline:** `replicate_qwen25.py ood-transfer` validates that the OOD dataset ID is disjoint from the clean discovery dataset and reuses frozen Phase 1 `directions.npz`, Phase 3a `head_selection.json`, and Phase 2d/2e Matryoshka W checkpoints without refitting.
@@ -134,3 +134,44 @@ Design specification: [`docs/experiments/2026-12-20-q2-phase3-circuit-replicatio
   - `85649` Phase 3a (`1,375 s` = `22m 55s`, `0:0`): 36 dev + 96 held-out + 72 SAE bridge groups, `max_self_abs = 0.0`.
   - `85650` Phase 3b (`2,854 s` = `47m 34s`, `FAILED 1:0`): completed all 132 behavior + 96 transfer + 36 dev / 96 test Qwen2.5 circuit groups (`max_self_abs = 0.0`), stopped at OOD group `ood_clean-0002` with `0.0625` (1 BF16 ULP) due to `lm.norm(hidden[:, -1:])` vs `lm.norm(hidden)[:, -1:]`.
   - `85670` targeted OOD recovery (`SKIP_QWEN25=1`, `721 s` = `12m 01s`, `0:0`, `78157a6`): all 48 OOD behavior + 48 OOD transfer groups + `summarize` + 3 figure pairs completed with **`max_self_abs = 0.0`** across 192 behavior replays and 288 transfer self-checks (zero BF16 warnings). All 1,886 prior `phase3a`/`qwen25` files verified unchanged by SHA-256; all 24 Stage C artifacts hash-verified locally under `runs/q2_stroop_p3_dl/full/`.
+- Committed auditable Phase 3 summaries: [`results/2026-12-20-phase3/`](results/2026-12-20-phase3/).
+
+---
+
+## Phase 3.5: Exact V vs. routing decomposition, tri-color counterfactuals, task specificity, and cross-model K/V dissection
+
+Design specification: [`docs/experiments/2026-12-20-q2-phase3.5-counterfactual-closure.md`](../../docs/experiments/2026-12-20-q2-phase3.5-counterfactual-closure.md).
+Results report: [`docs/results/2026-12-20-q2-phase3.5-counterfactual-closure.md`](../../docs/results/2026-12-20-q2-phase3.5-counterfactual-closure.md).
+
+### Reproducible command sequence
+
+```sh
+python -m experiments.stroop.counterfactual generate --output data/stroop/confirm_fresh_seed20261221
+python -m experiments.stroop.counterfactual run --model qwen2 --data data/stroop/confirm_fresh_seed20261221 \
+    --head-selection runs/q2_stroop/phase3a/head_selection.json --output runs/q2_stroop/phase35/qwen2
+python -m experiments.stroop.counterfactual run --model qwen25 --data data/stroop/confirm_fresh_seed20261221 \
+    --head-selection runs/q2_stroop/qwen25/circuit/head_selection.json --output runs/q2_stroop/phase35/qwen25
+python -m experiments.stroop.counterfactual summarize --runs runs/q2_stroop/phase35 --output runs/q2_stroop/phase35
+python -m experiments.stroop.plot_phase35 --summary runs/q2_stroop/phase35/summary.json \
+    --per-trial runs/q2_stroop/phase35/per_trial.json.gz --output runs/q2_stroop/phase35/figures
+```
+
+On NYU Burst (use `--export=NIL` if the interactive shell inherits `SLURM_EXPORT_ENV=NONE`):
+- Smoke: `MAX_GROUPS=2 sbatch --export=NIL experiments/stroop/phase35_counterfactual.sbatch`
+- Full: `sbatch --export=NIL experiments/stroop/phase35_counterfactual.sbatch`
+
+### Built-in integrity checks
+1. **Exact algebraic bilinear parity (`attention_hooks.py`):** unit tests verify `vis_v_fixed_w` ($\sum_{j\in\mathcal V} p^{\mathrm{rec}}_j v^{\mathrm{don}}_j$) and `vis_w_fixed_v` ($\sum_{j\in\mathcal V} p^{\mathrm{don}}_j v^{\mathrm{rec}}_j$) against native SDPA and the bilinear decomposition identity (`< 1e-5` FP32, `0` drift on self-swaps in BF16).
+2. **Disjoint confirmatory dataset (`confirm_fresh_seed20261221`):** `dataset_id = fc074da04d570669940feba52cfe565360909e2eadacd9f01fd53bb7f11a0b51`, `36` independent 6-variant groups (`216` images + `216` masks), explicitly excluding all `(ink, word, font)` combinations from `seed 20261202` (`dev`, `test_iid`, `test_font`). Aligned neutral donors achieve mean glyph-token `IoU = 0.757` (`0.500–1.000`); shifted neutral donors enforce `IoU = 0.000` for `36/36` groups.
+3. **Frozen head-selection SHA-256 verification:** `counterfactual.py run` verifies SHA-256 of the frozen Phase 3 `dev`-only `head_selection.json` (`Qwen2-VL`: `8185e306...`, `Qwen2.5-VL`: `110df505...`) before executing any forward pass.
+4. **In-batch baseline pairing & zero self-drift:** every batched intervention compares against its shape-matched in-batch baseline (`max_batch_logit_drift`: `0.34375` `Qwen2-VL`, `0.4375` `Qwen2.5-VL`), while every group validates exact `self` replay (`max_self_abs = 0.0` and `max_word_self_logp_abs = 0.0` across all 36 groups for both models, zero BF16 warnings).
+
+### Local and NYU Burst verification log (2026-12-20, revision `6f8ec4d`)
+- Local `pytest -q experiments/stroop/tests`: **164 passed, 0 failed, 3 skipped** (3 existing Windows symlink Modal tests); independent Phase 3.5 suite (`test_attention_hooks.py`, `test_counterfactual.py`, `test_plot_phase35.py`): **22 passed**.
+- `experiments/stroop/phase35_counterfactual.sbatch` verified pure LF (`CR=0`) and `bash -n`.
+- **NYU Burst runs (`6f8ec4d`, `c12m85-a100-1`):**
+  - `85773` smoke (`MAX_GROUPS=2`): `COMPLETED 0:0`, `00:07:36` (`456 s` A100).
+  - `85775` and `85778` pre-launch holds (`SLURM_EXPORT_ENV=NONE`): `CANCELLED`, `00:00:00` (`0 s` GPU).
+  - `85786` full (`--export=NIL`, `36` groups × `180` conditions × `2` models = `12,960` effect records): `COMPLETED 0:0`, `00:25:18` (`1,518 s` A100; `generate 12 s`, `qwen2 698 s`, `qwen25 778 s`, `summarize 20 s`, `figures 6 s`), `max_self_abs = 0.0`, `max_word_self_logp_abs = 0.0`.
+- **Independent post-download audit:** all 24 Stage C files matched remote SHA-256 digests under `runs/q2_stroop_p35_dl/full/`, and all `2,714` summary estimates and 95% group-bootstrap intervals (`1,000` draws, seed `20261221`) were independently recomputed from `per_trial.json.gz`.
+- Committed auditable Phase 3.5 artifacts: [`results/2026-12-20-phase3.5-counterfactual/`](results/2026-12-20-phase3.5-counterfactual/) (`summary.json`, `per_trial.json.gz`, `confirm_fresh_manifest.json`, `headline_metrics.csv`, `supplementary_paired_contrasts.csv`).

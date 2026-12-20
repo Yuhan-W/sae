@@ -172,8 +172,8 @@ def _decompose(attn, data, native, prompt, edits, glyph, verify):
                 post_heads[r, h] |= _swap_visual(edit, post_k if edit.mode == "k_vis" else post_v, r, h)
             changed[r, h] |= modified
             continue
-        changed[r, h] = True
         if edit.mode == "q_vis":
+            changed[r, h] = True
             if edit.raw_query or "q" not in edit.donor:
                 raw = edit.donor["q_raw"].expand(b, -1, -1, -1)
                 cos, sin = (x[:, rows, positions].unsqueeze(2) for x in tables)
@@ -193,6 +193,22 @@ def _decompose(attn, data, native, prompt, edits, glyph, verify):
     vis, text = vis.squeeze(2), text.squeeze(2)
     total = vis + text
     for edit, r, h in selected:
+        if edit.mode in ("vis_v_fixed_w", "vis_w_fixed_v"):
+            # Replace only one factor of the visual write. Neither the receiver
+            # softmax nor its text contribution is renormalized by this edit.
+            w, values = weights[r, h], vv[r, h]
+            if edit.mode == "vis_v_fixed_w":
+                source = edit.donor["v_vis"].expand_as(vv)[r, h]
+                changed[r, h] |= (source != values).any(dim=(-2, -1))
+                values = source
+            else:
+                source = edit.donor["vis_weights"].expand(b, nh, -1)[r, h]
+                changed[r, h] |= (source != w.squeeze(2)).any(dim=-1)
+                w = source.unsqueeze(2)
+            vis[r, h] = (w @ values.float()).squeeze(2)
+            total[r, h] = vis[r, h] + text[r, h]
+            continue
+        changed[r, h] = True
         parts = {"all_attn": "total", "vis_ov": "vis_only", "text_ov": "text_only"}
         if edit.mode in ("head_zero", "head_replace"):
             part = edit.part
@@ -217,7 +233,8 @@ def _decompose(attn, data, native, prompt, edits, glyph, verify):
     # Unselected heads (including every self write) retain native SDPA rounding.
     updated = torch.where(changed[..., None], total.to(ref.dtype), ref)
     result = dict(q=q, q_raw=q0, k_vis=kv, v_vis=vv, vis_ov=vis, text_ov=text,
-                  head_out=vis + text, native_head=updated.float(), vis_mass=weights.sum(-1).squeeze(2))
+                  head_out=vis + text, native_head=updated.float(),
+                  vis_weights=weights.squeeze(2), vis_mass=weights.sum(-1).squeeze(2))
     if glyph is not None:
         result["glyph_mass"] = (weights * _region(glyph, vv).mT).sum(-1).squeeze(2)
     if not edits:

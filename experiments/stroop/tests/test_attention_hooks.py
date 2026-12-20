@@ -91,6 +91,9 @@ def test_native_and_self(backend):
     close(run(backend, x, Intervention("self"))[0], base)
     assert t["q"].shape == t["q_raw"].shape == (2, 4, 1, 16)
     assert t["k_vis"].shape == t["v_vis"].shape == (2, 4, 2, 16)
+    assert t["vis_weights"].shape == (2, 4, 2)
+    assert t["vis_weights"].dtype == torch.float32
+    assert torch.equal(t["vis_weights"].sum(-1), t["vis_mass"])
     assert (t["vis_mass"] > t["glyph_mass"]).all() and (t["glyph_mass"] > 0).all()
     z = t["head_out"]
     close(t["vis_ov"] + t["text_ov"], z)
@@ -172,6 +175,38 @@ def test_scores_and_values(backend):
         if mode == "q_vis":
             close(run(backend, x, Intervention(mode, d, raw_query=True))[2][:, -1],
                   expected.flatten(1))
+
+
+@torch.inference_mode()
+def test_visual_bilinear_decomposition(backend):
+    x = inputs()
+    base, rec, native = run(backend, x)
+    # Change context before the visual span as well as the final prompt token,
+    # so layer 1 sees genuinely different visual values and attention weights.
+    y = inputs(15)
+    y["input_ids"][y["input_ids"] == 5] = 14
+    _, don, _ = run(backend, y)
+    heads = [1, 3]
+    p, v = rec["vis_weights"][:, heads], rec["v_vis"][:, heads]
+    pd, vd = don["vis_weights"][:, heads], don["v_vis"][:, heads]
+    interaction = ((pd - p).unsqueeze(2) @ (vd - v)).squeeze(2)
+    assert interaction.abs().max() > 1e-5
+    changes = []
+    for mode, expected in (("vis_v_fixed_w", p.unsqueeze(2) @ vd),
+                           ("vis_w_fixed_v", pd.unsqueeze(2) @ v)):
+        same, _, write = run(backend, x, Intervention(mode, rec, heads))
+        assert torch.equal(write, native) and torch.equal(same, base)
+        _, trace, write = run(backend, x, Intervention(mode, don, heads))
+        assert torch.equal(write[:, :-1], native[:, :-1])
+        assert torch.equal(trace["text_ov"], rec["text_ov"])
+        actual = write[:, -1].reshape(2, 4, 16)
+        assert torch.equal(actual[:, [0, 2]], rec["native_head"][:, [0, 2]])
+        z = trace["vis_ov"][:, heads]
+        close(z, expected.squeeze(2))
+        close(actual[:, heads], z + rec["text_ov"][:, heads])
+        changes.append(z - rec["vis_ov"][:, heads])
+    residual = sum(changes) + interaction - (don["vis_ov"] - rec["vis_ov"])[:, heads]
+    assert residual.abs().max() < 1e-5
 
 
 @pytest.mark.parametrize("mode", ["k_vis", "v_vis"])
