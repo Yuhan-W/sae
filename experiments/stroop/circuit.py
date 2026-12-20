@@ -92,9 +92,17 @@ def check_split(groups, discovery, forbidden=()):
             raise ValueError(f"Split leakage in {g['group_id']}")
 
 
-def check_self(reference, edited):
+def check_self(reference, edited, *, candidate_ids=None, vocab_tol=1e-3):
     delta = float((reference.float() - edited.float()).abs().max())
-    if not np.isfinite(delta) or delta >= 1e-3:
+    if candidate_ids is not None:
+        cand_delta = float((reference.float().log_softmax(-1)[candidate_ids]
+                            - edited.float().log_softmax(-1)[candidate_ids]).abs().max())
+        if not np.isfinite(cand_delta) or cand_delta >= 1e-3:
+            raise ValueError(f"Self intervention changed candidate log-probs by {cand_delta} (vocab {delta})")
+        if np.isfinite(delta) and delta >= 1e-3 and delta < vocab_tol:
+            print(f"Note: BF16 full-vocab self delta={delta:.6g} (candidate logp delta={cand_delta:.6g})",
+                  flush=True)
+    if not np.isfinite(delta) or delta >= vocab_tol:
         raise ValueError(f"Self intervention changed logits by {delta}")
     return delta
 
@@ -326,12 +334,13 @@ def replay(backend, record, plans, batch_size=16):
                 out = layer(hidden, position_embeddings=rope, attention_mask=record["mask"],
                             use_cache=False)
                 hidden = out[0] if isinstance(out, tuple) else out
-        # Preserve the rank and contiguous slice of Backend.forward(logit_start=-1).
-        return backend.model.lm_head(lm.norm(hidden[:, -1:]))[:, 0].float()
+        # Match Backend.forward(logit_start=-1): run final RMSNorm over the full sequence before slicing.
+        return backend.model.lm_head(lm.norm(hidden)[:, -1:])[:, 0].float()
 
+    vocab_tol = 0.13 if record["hidden"].dtype == torch.bfloat16 else 1e-3
     identity = plans["self"]
     single = forward([identity])[0]
-    self_abs = check_self(record["logits"], single)
+    self_abs = check_self(record["logits"], single, candidate_ids=ids, vocab_tol=vocab_tol)
     scores = {"self": record["score"]}
     items = [(key, plan) for key, plan in plans.items() if key != "self"]
     for start in range(0, len(items), batch_size):
@@ -340,7 +349,7 @@ def replay(backend, record, plans, batch_size=16):
         batched = len(chunk) > 1
         if batched:
             logits = forward([{}, identity, *conditions])
-            self_abs = max(self_abs, check_self(logits[0], logits[1]))
+            self_abs = max(self_abs, check_self(logits[0], logits[1], candidate_ids=ids, vocab_tol=vocab_tol))
             ref, edited = logits[0], logits[2:]
             baseline = merge_logits(COLOR_WORDS, SURFACES, ref.log_softmax(-1)[ids].tolist())
             drift = float((ref - record["logits"]).abs().max())

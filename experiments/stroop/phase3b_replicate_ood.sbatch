@@ -52,8 +52,10 @@ if [[ -n "${MAX_DEV_GROUPS:-}" ]]; then replica+=(--max-dev-groups "$MAX_DEV_GRO
 if [[ -n "${MAX_TEST_GROUPS:-}" ]]; then replica+=(--max-test-groups "$MAX_TEST_GROUPS"); fi
 ood=(--geometry "$GEO" --head-selection "${HEAD_SELECTION:-$CIRCUIT/head_selection.json}")
 if [[ "${USE_SAE:-1}" == 1 ]]; then ood+=(--sae-root "$SAE_ROOT" --prepared "$PREPARED"); fi
-step qwen25 "$PY" -m experiments.stroop.replicate_qwen25 qwen25 --data "$DATA" \
-    "${common[@]}" "${replica[@]}"
+if [[ "${SKIP_QWEN25:-0}" != 1 ]]; then
+    step qwen25 "$PY" -m experiments.stroop.replicate_qwen25 qwen25 --data "$DATA" \
+        "${common[@]}" "${replica[@]}"
+fi
 step ood "$PY" -m experiments.stroop.replicate_qwen25 ood-transfer --data "$OOD_DATA" \
     "${common[@]}" "${ood[@]}"
 step summarize "$PY" -m experiments.stroop.replicate_qwen25 summarize --output "$OUT"

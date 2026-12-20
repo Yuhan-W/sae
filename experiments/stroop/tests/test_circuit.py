@@ -94,6 +94,12 @@ def test_nomination_and_leakage():
         c.check_split([row], False)
     with pytest.raises(ValueError, match="Self"):
         c.check_self(torch.ones(4), torch.ones(4) + .01)
+    # Candidate log-probs remain strictly checked (< 1e-3) even when BF16 full-vocab tolerance allows 1 ULP on an irrelevant token.
+    ref = torch.tensor([-10.0, 2.0, 2.0, 1.0])
+    ulp = torch.tensor([-10.0625, 2.0, 2.0, 1.0])
+    assert c.check_self(ref, ulp, candidate_ids=[1, 2], vocab_tol=0.13) == pytest.approx(0.0625)
+    with pytest.raises(ValueError, match="candidate"):
+        c.check_self(ref, torch.tensor([-10.0, 2.01, 2.0, 1.0]), candidate_ids=[1, 2], vocab_tol=0.13)
 
 
 @torch.inference_mode()
