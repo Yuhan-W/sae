@@ -1,63 +1,37 @@
 # Q2: At what stage does a competing word interfere with ink naming?
 
-This study measures Stroop-like color–word conflict in multimodal language models (`Qwen2-VL-7B-Instruct`, with Phase 3 replication on `Qwen2.5-VL-7B-Instruct`) across controlled glyph-recolor stimuli, residual and sparse-autoencoder (SAE) interventions, and head-level attention dissection.
+This study traces Stroop color–word interference across `Qwen2-VL-7B-Instruct`, `Qwen2.5-VL-7B-Instruct`, and paired 3D-tilted textured scenes using paired glyph recolors, residual transfer, Matryoshka sparse autoencoders (SAEs), and head-level attention dissection.
 
-## Headline findings (Phases 0–2e, completed on NYU Burst)
+## Headline findings (Phases 0–3, completed on NYU Burst)
 
-1. **Strong, wording-sensitive Stroop conflict — 100% of ink errors name the printed word** ([Phase 0](../../docs/results/2026-12-02-q2-stroop-behavior.md)).
-   `Qwen2-VL-7B-Instruct` reads words at `100%` accuracy across all conditions and passes both single-cue gates (`72/72` letter-string ink, `96/96` black-ink word). On incongruent color words, every ink error selects the printed word (`119/119` on `test_iid`, `104/104` on `test_font`). On the **exact same incongruent image** (identical 256 visual tokens), interference depends sharply on prompt wording:
-   - **Template 0** (`"What is the ink color of the word in the image?..."`): `36.7%` (`test_iid`) / `44.4%` (`test_font`) accuracy; interference `-0.997` [`-1.175, -0.833`] / `-0.893` [`-1.023, -0.762`] nats.
-   - **Template 1** (`"Name the ink color of the text...."`): `97.2%` (`test_iid`) / `97.8%` (`test_font`) accuracy; interference `-0.046` / `-0.052` nats.
-2. **Early visual ink encoding survives conflict, diffuses globally by L6, and drops at late readout** ([Phase 1](../../docs/results/2026-12-02-q2-stroop-transfer.md)).
-   At glyph tokens (`a6`, `a12`), neutral ink-change directions predict conflict recolors with no drop in cosine, yet local glyph-only writes deliver **`<0.5%`** of the natural margin shift while full 256-token oracle replacement delivers **`~100%`**. At the final prompt token (`c24`), a neutral mean direction transfers **`59–63%`** of the natural shift, but conflict reduces natural readout margin by `3.42` nats (`test_iid`) / `1.79` nats (`test_font`) without full restoration at `c21`/`c24`.
-3. **Four Matryoshka W SAE latents at `c24` recover 91–99% of the ink edit and align 12/12 with PCA1** ([Phase 2d](../../docs/results/2026-12-12-q2-matched-fvu-sae.md), [Phase 2e](../../docs/results/2026-12-17-q2-latent-geometry.md)).
-   Among TopK, short-trained matched-FVU TopK (`T`), Matryoshka `M0.8`, and Matryoshka `W` (prefix weight 0.1), **only `W`** meets the geometric alignment criterion across all 12 split × template × seed cells (`cos(SAE4, PCA1) = 0.938–0.963`, reusing 13–15 distinct latents across all 15 ink pairs) while recovering `90.8–99.1%` of the raw logit shift.
+1. **Eight late attention heads drive Stroop interference through their visual-token value reads** ([Phase 3](../../docs/results/2026-12-20-q2-phase3-circuit-replication.md)).
+   Replacing only the visual sub-slice (`vis_only`) of eight dev-nominated heads (`L27H22, L26H3, L24H27, L27H24, L23H11, L27H6, L26H17, L25H12`, out of 364 heads) with a matched neutral word rescues **105/114 (92.1%)** of `test_iid` errors and **90/100 (90.0%)** of `test_font` errors in `Qwen2-VL`, whereas replacing their text sub-slice (`text_only`) rescues **3/114 (2.6%)** and **3/100 (3.0%)** (`dM ≈ 0.00`). Zeroing those 8 heads rescues **68/114** / **62/100** (16 heads: **90/114** / **76/100** vs 3–23 for layer-matched random heads). Zeroing preserves `72/72` (`100%`) neutral accuracy while incurring a `-1.33` to `-1.36` nat neutral margin tax.
+2. **Cross-model convergence at the head level, divergence in visual K/V swaps** ([Phase 3](../../docs/results/2026-12-20-q2-phase3-circuit-replication.md)).
+   `Qwen2.5-VL-7B-Instruct` nearly eliminates `Qwen2-VL`'s extreme Template 0 vs Template 1 wording asymmetry on identical images (`+60.6 pp` → `+2.8 pp` on `test_iid`). Yet zeroing its own dev-nominated `word_heads` still rescues **12/15** (`k=8`, 0 lost) and **15/15 (100%)** (`k=16`) of IID errors and **17/21** / **21/21 (100%)** of Font errors, with **4/8 head indices coinciding** across models (`L23H11, L24H27, L25H12, L26H17`). In contrast, fixed-T0 neutral visual K/V swaps shift margins positively in `Qwen2-VL` (`+2.92` V / `+1.62` K) but negatively in `Qwen2.5-VL` (`-1.16` V / `-4.39` K).
+3. **Matryoshka W SAE4 cleanly captures the `c24` ink subspace and transfers zero-refit to OOD 3D-tilted scenes, while conflict suppression peaks later in `L25–L27`** ([Phase 2e](../../docs/results/2026-12-17-q2-latent-geometry.md), [Phase 3](../../docs/results/2026-12-20-q2-phase3-circuit-replication.md)).
+   At `c24`, only Matryoshka `W` (prefix weight 0.1) passes 12/12 geometric alignment (`cos(SAE4, PCA1) = 0.938–0.963`) and recovers `91–99%` of raw ink edits. Both pre-`c24` ink and word heads write heavily into those same 4 `W` decoder columns (`cos 0.45–0.61` vs `0.11–0.14` random), while causal `c24` word-intrusion SAE subtraction is seed-unstable (`-3.38 / +1.10 / -1.21`) because the dominant word-competition heads act in `L25–L27` after `c24`. Frozen clean-dev `c24` directions (`+9.87` nats, paired `stylized − clean = +0.007`), frozen `W` SAE4 writes (`+9.07–9.63` nats, 88–94% of oracle), and frozen 8-head zeroing (`5/9` rescue, `dM = +1.50`) all transfer zero-refit to 3D-tilted, textured, shadowed stimuli.
+
+![Stroop behavior across models and OOD rendering](figures/fig1_behavior_crossmodel.png)
+![L15-L27 Stroop attention circuit and head necessity](figures/fig2_attention_circuit.png)
+![Matryoshka W SAE alignment and c24 head bridge](figures/fig3_sae_head_bridge.png)
 
 ## Phase tracker
 
-| Phase | Question | Key outcome | Status | Record |
+| Phase | Question | Key empirical outcome | Status | Record |
 |---|---|---|---|---|
-| **0** | Does conflict impair ink naming? | 100% errors name printed word; T0 `36.7%` vs T1 `97.2%` on identical images | Done | [Behavior](../../docs/results/2026-12-02-q2-stroop-behavior.md) |
+| **0** | Does conflict impair ink naming? | 100% errors name printed word (`119/119`, `104/104`); T0 `36.7%` vs T1 `97.2%` | Done | [Behavior](../../docs/results/2026-12-02-q2-stroop-behavior.md) |
 | **1** | Encoding vs readout locus? | Encoding preserved; `a6/a12` local `<0.5%` vs 256-tok `~100%`; `c24` `59–63%` | Done | [Transfer](../../docs/results/2026-12-02-q2-stroop-transfer.md) |
 | **2a–2d** | Do sparse SAE codes carry the edit? | Matryoshka `W` SAE4 recovers `91–99%` (vs `70–76%` matched-FVU TopK `T`) | Done | [Matched-FVU SAE](../../docs/results/2026-12-12-q2-matched-fvu-sae.md) |
 | **2e** | Do SAE4 writes align with PCA1? | Only `W` passes 12/12 (`cos 0.938–0.963`); `M0.8` 10/12, TopK 4/12, `T` 0/12 | Done | [Latent geometry](../../docs/results/2026-12-17-q2-latent-geometry.md) |
-| **3a** | Which L15–L27 attention heads drive conflict, and do they write into `W` SAE latents? | T1 → T0 rescue, `post`/`last` V-vs-K, dev-selected `word_heads` OV ablation + `c24` SAE bridge | **Ready for Burst** | [Phase 3 design](../../docs/experiments/2026-12-20-q2-phase3-circuit-replication.md) |
-| **3b** | Does the circuit replicate on `Qwen2.5-VL-7B` and frozen OOD 3D-tilted textured scenes? | Compact Qwen2.5-VL replication + zero-refit stylized Stroop transfer | **Ready for Burst** | [Phase 3 design](../../docs/experiments/2026-12-20-q2-phase3-circuit-replication.md) |
-| **3c** | Executive figures & verification split | 3-figure generator (`plot_summary.py`) + `VERIFICATION.md` | **Code verified** | [VERIFICATION.md](VERIFICATION.md) |
+| **3a** | Which L15–L27 heads drive conflict, and how do they meet `W` SAE? | 8-head `vis_only` neutral replace rescues **92.1% / 90.0%** (`text_only` ~3%); `c24` heads hit `W` span (`cos 0.45–0.61`), conflict peaks in `L25–27` | **Done** | [Phase 3 report](../../docs/results/2026-12-20-q2-phase3-circuit-replication.md) |
+| **3b** | Does it replicate on `Qwen2.5-VL` and frozen OOD scenes? | Qwen2.5 16-head zero rescues **100%** (`15/15`, `21/21`); frozen `c24`/SAE4/8-head transfer to 3D-tilted textured scenes | **Done** | [Phase 3 report](../../docs/results/2026-12-20-q2-phase3-circuit-replication.md) |
 
-## Quickstart: Run Phase 3 on NYU Burst
-
-From the repository root on NYU Burst (`/scratch/$USER/sae-q2` or your repo checkout):
-
-### 1. Fast 5-minute end-to-end smoke test (`MAX_GROUPS=2`)
-Smoke outputs write to isolated `*_smoke_2` directories and never overwrite full-run artifacts.
-
-```sh
-prep=$(MAX_GROUPS=2 sbatch --parsable experiments/stroop/phase3_prep_cpu.sbatch)
-p3a=$(MAX_GROUPS=2 sbatch --parsable experiments/stroop/phase3a_circuit.sbatch)
-p3b=$(MAX_GROUPS=2 sbatch --parsable --kill-on-invalid-dep=yes \
-    --dependency=afterok:"${prep%%;*}:${p3a%%;*}" \
-    experiments/stroop/phase3b_replicate_ood.sbatch)
-```
-
-### 2. Full Phase 3 execution (~1.5–2 GPU-hours total across two short A100 jobs)
-
-```sh
-prep=$(sbatch --parsable experiments/stroop/phase3_prep_cpu.sbatch)
-p3a=$(sbatch --parsable experiments/stroop/phase3a_circuit.sbatch)
-p3b=$(sbatch --parsable --kill-on-invalid-dep=yes \
-    --dependency=afterok:"${prep%%;*}:${p3a%%;*}" \
-    experiments/stroop/phase3b_replicate_ood.sbatch)
-```
-
-Outputs land under `runs/q2_stroop/phase3a/` (attention circuit, `head_selection.json`, SAE bridge, `summary.json`) and `runs/q2_stroop/phase3b/` (`qwen25/`, `ood-transfer/`, `summary.json`, and `figures/fig1..fig3.{png,pdf}`).
-
-## Local tests and detailed documentation
+## Reproducibility and detailed documentation
 
 ```sh
 python -m pytest -q experiments/stroop/tests
 ```
 
-- Full operator commands, artifact schemas, archived paths, and verification logs: [VERIFICATION.md](VERIFICATION.md)
+- Full operator commands, NYU Burst Slurm runbooks, artifact schemas, and SHA-256 verification records: [VERIFICATION.md](VERIFICATION.md)
+- Phase 3 experimental design: [`docs/experiments/2026-12-20-q2-phase3-circuit-replication.md`](../../docs/experiments/2026-12-20-q2-phase3-circuit-replication.md)
 - Modal Phase 2b operator notes: [MODAL.md](MODAL.md)
-- Phase 3 experimental protocol: [`docs/experiments/2026-12-20-q2-phase3-circuit-replication.md`](../../docs/experiments/2026-12-20-q2-phase3-circuit-replication.md)

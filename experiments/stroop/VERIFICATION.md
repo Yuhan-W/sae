@@ -123,9 +123,14 @@ Design specification: [`docs/experiments/2026-12-20-q2-phase3-circuit-replicatio
 4. **Site-bounded SAE bridge:** `nominate()` emits both full-window (`L15..L27`) and site-bounded (`layer <= 24`) head rankings with separate layer-matched random controls (`site_word_*`, `site_ink_*`, `site_random*`). `_nominate_intrusion()` raises an error on all-zero writes.
 5. **No-refit OOD discipline:** `replicate_qwen25.py ood-transfer` validates that the OOD dataset ID is disjoint from the clean discovery dataset and reuses frozen Phase 1 `directions.npz`, Phase 3a `head_selection.json`, and Phase 2d/2e Matryoshka W checkpoints without refitting.
 
-### Local verification log (2026-12-20)
-- `pytest -q experiments/stroop/tests`: **155 passed, 0 failed, 3 skipped** (3 existing Modal symlink tests require Windows elevation).
+### Local and NYU Burst verification log (2026-12-20)
+- Local `pytest -q experiments/stroop/tests`: **155 passed, 0 failed, 3 skipped** (3 existing Modal symlink tests require Windows elevation); post-fix `test_circuit.py` + `test_replicate_qwen25.py`: **10 passed** (`78157a6`).
 - Real tiny `Qwen2VLForConditionalGeneration` and `Qwen2_5_VLForConditionalGeneration` verified on both CPU (FP32) and CUDA (BF16) across 139 intervention conditions (`post` and `last` scopes, zero self/identical-donor drift).
 - Archived Phase 0 scores reproduced all eight template-level interference estimates and 95% bootstrap intervals to reported precision.
 - All three Phase 3 `.sbatch` scripts verified with pure LF line endings (`CR=0`) and `bash -n`.
-- Pretrained 7B NYU Burst runs remain to be executed by the cluster operator.
+- **NYU Burst smoke runs (`MAX_GROUPS=2`, `ff9a21a`):** `85637` prep (`42 s`, `0:0`), `85638` Phase 3a (`290 s`, `0:0`, `max_self_abs = 0.0`), `85639` Phase 3b (`474 s`, `0:0`, `max_self_abs = 0.0`).
+- **NYU Burst full runs (`ff9a21a` + OOD recovery `78157a6`):**
+  - `85648` CPU prep (`52 s`, `0:0`): 48 paired OOD groups / 336 images verified.
+  - `85649` Phase 3a (`1,375 s` = `22m 55s`, `0:0`): 36 dev + 96 held-out + 72 SAE bridge groups, `max_self_abs = 0.0`.
+  - `85650` Phase 3b (`2,854 s` = `47m 34s`, `FAILED 1:0`): completed all 132 behavior + 96 transfer + 36 dev / 96 test Qwen2.5 circuit groups (`max_self_abs = 0.0`), stopped at OOD group `ood_clean-0002` with `0.0625` (1 BF16 ULP) due to `lm.norm(hidden[:, -1:])` vs `lm.norm(hidden)[:, -1:]`.
+  - `85670` targeted OOD recovery (`SKIP_QWEN25=1`, `721 s` = `12m 01s`, `0:0`, `78157a6`): all 48 OOD behavior + 48 OOD transfer groups + `summarize` + 3 figure pairs completed with **`max_self_abs = 0.0`** across 192 behavior replays and 288 transfer self-checks (zero BF16 warnings). All 1,886 prior `phase3a`/`qwen25` files verified unchanged by SHA-256; all 24 Stage C artifacts hash-verified locally under `runs/q2_stroop_p3_dl/full/`.
