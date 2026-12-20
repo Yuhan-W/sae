@@ -1,6 +1,6 @@
 import torch
 
-from experiments.visual_binding.analyze_key_basis import bases, contrasts, fit
+from experiments.visual_binding.key_fields.analyze_key_basis import bases, contrasts, fit
 
 
 def test_basis_recovery_and_offsets():

@@ -1,6 +1,6 @@
 import numpy as np
 
-from experiments.visual_binding.analyze_query_fisher import components
+from experiments.visual_binding.spectral.analyze_query_fisher import components
 
 
 def test_fisher_and_full_step_kl():

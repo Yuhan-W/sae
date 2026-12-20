@@ -56,7 +56,7 @@ The 96 new switch images use within-image centered Q, with the fit excluding eac
 From repository root with the original run volume and local matched and switch extracts. The remote step fetches 96 stored records, accumulating float64 moments and independent pairing diagnostics. The next steps use local caches. No fresh forward or intervention.
 
 ```sh
-PYTHONPATH=. .venv/bin/modal run experiments/visual_binding/smooth_keys.py::collect
-.venv/bin/python -m experiments.visual_binding.smooth_keys
-.venv/bin/python -c 'from experiments.visual_binding.smooth_keys import plot; plot()'
+PYTHONPATH=. .venv/bin/modal run experiments/visual_binding/spectral/smooth_keys.py::collect
+.venv/bin/python -m experiments.visual_binding.spectral.smooth_keys
+.venv/bin/python -c 'from experiments.visual_binding.spectral.smooth_keys import plot; plot()'
 ```

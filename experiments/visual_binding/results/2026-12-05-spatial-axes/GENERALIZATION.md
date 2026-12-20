@@ -43,7 +43,7 @@ These results support sign-sensitive composition of two directions for visual co
 ## Reproduction
 
 ```bash
-PYTHONPATH=. modal run experiments/visual_binding/spatial_axes_generalization.py
+PYTHONPATH=. modal run experiments/visual_binding/steering/spatial_axes_generalization.py
 ```
 
 The default evaluates 24 scene groups across all six layouts. It reads `output/binding_circuit/spatial-axes-fit.npz` and `output/binding_circuit/spatial-axes.json.gz` from the [original run](README.md). It writes `output/binding_circuit/spatial-axes-generalization.json.gz` with input artifact hashes, scene coordinates, edits, candidate logits, per-layer object attention masses, and the native Q difference projected into the frozen fit.

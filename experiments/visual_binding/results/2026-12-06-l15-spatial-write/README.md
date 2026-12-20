@@ -34,8 +34,8 @@ These outcomes show that a fitted two-coordinate intervention at L15 can drive t
 Use the saved original downstream spatial axes and reference. Run from the repository root.
 
 ```bash
-modal run -m experiments.visual_binding.l15_spatial_write
-python -m experiments.visual_binding.analyze_l15_spatial_write \
+modal run -m experiments.visual_binding.steering.l15_spatial_write
+python -m experiments.visual_binding.steering.analyze_l15_spatial_write \
   output/binding_circuit/l15-spatial-write.json.gz \
   experiments/visual_binding/results/2026-12-06-l15-spatial-write/metrics.json
 ```

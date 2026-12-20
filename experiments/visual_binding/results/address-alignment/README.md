@@ -50,8 +50,8 @@ Requires the balanced-key-fields rotary table, native-duality caches for replica
 
 ```bash
 export PYTHONPATH=.
-.venv/bin/modal run experiments/visual_binding/address_alignment.py::collect
-.venv/bin/python -m experiments.visual_binding.analyze_address_alignment
-.venv/bin/python -m experiments.visual_binding.plot_address_alignment
-.venv/bin/python -m pytest -q experiments/visual_binding/test_address_alignment.py
+.venv/bin/modal run experiments/visual_binding/geometry/address_alignment.py::collect
+.venv/bin/python -m experiments.visual_binding.geometry.analyze_address_alignment
+.venv/bin/python -m experiments.visual_binding.geometry.plot_address_alignment
+.venv/bin/python -m pytest -q experiments/visual_binding/tests/test_address_alignment.py
 ```

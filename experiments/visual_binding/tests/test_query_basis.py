@@ -1,6 +1,6 @@
 import torch
 
-from experiments.visual_binding.analyze_query_basis import decompose, spatial
+from experiments.visual_binding.spectral.analyze_query_basis import decompose, spatial
 
 
 def test_score_partition():

@@ -63,10 +63,10 @@ From the repository root with the project environment and configured Modal profi
 export PYTHONPATH=.
 for stage in geometry diagonal fit evaluate diagnostic confirm corners gain
 do
-  .venv/bin/modal run experiments/visual_binding/dual_write.py::$stage
+  .venv/bin/modal run experiments/visual_binding/duality/dual_write.py::$stage
 done
-.venv/bin/python -m experiments.visual_binding.analyze_dual_write
-.venv/bin/python -m experiments.visual_binding.plot_dual_write
+.venv/bin/python -m experiments.visual_binding.duality.analyze_dual_write
+.venv/bin/python -m experiments.visual_binding.duality.plot_dual_write
 ```
 
 The figures use the existing local data-visualization helpers. Seed 2026121606 controls the new movement sweep and corner permutations. Assignment IDs use field seed 2026121604. Earlier movement data use 2026121605. Model revision eed13092ef92e448dd6875b2a00151bd3f7db0ac, H100, Torch 2.8 and Transformers 4.57.1. Raw motion and diagonal files contain finite differences. The JSON files retain six-color logits, selections and environment metadata. Summary and behavior files include tie-sensitive checks. No labels or gradients from evaluation images are used to construct the frozen direction. Baseline, replay and read-only diagnostic passes are separate from the single-write inference path.

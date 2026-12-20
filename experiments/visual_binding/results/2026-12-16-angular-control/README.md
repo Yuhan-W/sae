@@ -33,8 +33,8 @@ The primary files are full.json and full{36,60}_gap*.json, collected on H100 wit
 Use the project environment, Modal model cache and original axes and SVD basis specified by the SHA-256 checks in the analysis. The first three commands launch GPU work. The plotter uses the local data-visualization skill.
 
 ```sh
-PYTHONPATH=. .venv/bin/modal run experiments/visual_binding/shared_key_fields.py::channels
-PYTHONPATH=. .venv/bin/modal run experiments/visual_binding/angular_control.py::main
-PYTHONPATH=. .venv/bin/modal run experiments/visual_binding/angular_control.py::check
-.venv/bin/python -m experiments.visual_binding.analyze_angular_control
+PYTHONPATH=. .venv/bin/modal run experiments/visual_binding/key_fields/shared_key_fields.py::channels
+PYTHONPATH=. .venv/bin/modal run experiments/visual_binding/addressing/angular_control.py::main
+PYTHONPATH=. .venv/bin/modal run experiments/visual_binding/addressing/angular_control.py::check
+.venv/bin/python -m experiments.visual_binding.addressing.analyze_angular_control
 ```

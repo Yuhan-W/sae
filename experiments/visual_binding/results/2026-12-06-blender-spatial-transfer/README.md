@@ -31,7 +31,7 @@ The stationary control has both expected signs on 1/24 adjacent Blender moves an
 Run from the repository root with Blender on PATH and the previous fit under `output/binding_circuit`. Use `--reuse-renders` to reuse the saved 48 rendered frames. The source file for the first scene is saved as `output/binding_circuit/blender-spatial-transfer/renders/00-steer.blend`.
 
 ```bash
-modal run -m experiments.visual_binding.spatial_render_transfer
-python -m experiments.visual_binding.analyze_spatial_render_transfer \
+modal run -m experiments.visual_binding.transfer.spatial_render_transfer
+python -m experiments.visual_binding.transfer.analyze_spatial_render_transfer \
   --output experiments/visual_binding/results/2026-12-06-blender-spatial-transfer
 ```

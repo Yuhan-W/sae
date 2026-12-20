@@ -1,8 +1,8 @@
 import numpy as np
 import torch
 
-from experiments.visual_binding.writer_removal import parts
-from experiments.visual_binding.analyze_writer_alignment import ci
+from experiments.visual_binding.circuits.writer_removal import parts
+from experiments.visual_binding.circuits.analyze_writer_alignment import ci
 
 
 def test_matching_and_projection():

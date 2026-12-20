@@ -31,8 +31,8 @@ The native component split is less uniform across directions. On diagonals, addi
 Run from the repository root. The previous frozen query and L15 axis artifacts must be available under `output/binding_circuit`.
 
 ```bash
-modal run -m experiments.visual_binding.household_spatial_transfer
-python -m experiments.visual_binding.analyze_household_spatial_transfer
+modal run -m experiments.visual_binding.transfer.household_spatial_transfer
+python -m experiments.visual_binding.transfer.analyze_household_spatial_transfer
 ```
 
 The run directory `output/binding_circuit/household-spatial-transfer` holds the Blender source scene, rendered inputs and projected masks, full query and logit measurements, and the demonstration frame.

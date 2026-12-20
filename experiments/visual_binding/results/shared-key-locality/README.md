@@ -35,7 +35,7 @@ Run from the project root with the original balanced-key-fields and native-duali
 
 ```bash
 export PYTHONPATH=.
-.venv/bin/modal run experiments/visual_binding/grid_key_fields.py::collect
-.venv/bin/python -m experiments.visual_binding.revisit_shared_fields
-.venv/bin/python -m experiments.visual_binding.plot_shared_locality
+.venv/bin/modal run experiments/visual_binding/key_fields/grid_key_fields.py::collect
+.venv/bin/python -m experiments.visual_binding.key_fields.revisit_shared_fields
+.venv/bin/python -m experiments.visual_binding.key_fields.plot_shared_locality
 ```

@@ -44,8 +44,8 @@ All four transfer conditions in this table are from the same new forward passes.
 The frozen fit and translation run must be available under `output/binding_circuit`. The analysis command without `--run` renders the energy figure without a model forward.
 
 ```bash
-modal run -m experiments.visual_binding.spatial_plane_diagnostics
-python -m experiments.visual_binding.analyze_spatial_plane_diagnostics \
+modal run -m experiments.visual_binding.steering.spatial_plane_diagnostics
+python -m experiments.visual_binding.steering.analyze_spatial_plane_diagnostics \
   experiments/visual_binding/results/2026-12-06-spatial-plane-diagnostics \
   --run output/binding_circuit/spatial-plane-diagnostics.json.gz
 ```

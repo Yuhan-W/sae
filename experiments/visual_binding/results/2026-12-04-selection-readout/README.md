@@ -55,13 +55,13 @@ The two question directions share scenes. Treat the scene as the unit of indepen
 
 ## Reproduction
 
-The [Modal driver](../../selection_readout.py) reads the existing `baseline-smoke` manifest and model volumes. The commands run from the repository root.
+The [Modal driver](../../binding/selection_readout.py) reads the existing `baseline-smoke` manifest and model volumes. The commands run from the repository root.
 
 ```bash
-PYTHONPATH=. modal run experiments/visual_binding/selection_readout.py --stage residual
-PYTHONPATH=. modal run experiments/visual_binding/selection_readout.py --stage readout
-PYTHONPATH=. modal run experiments/visual_binding/selection_readout.py --stage component --sites-file experiments/visual_binding/results/2026-12-04-selection-readout/component-sites.json
-PYTHONPATH=. modal run experiments/visual_binding/selection_readout.py --stage route --sites-file experiments/visual_binding/results/2026-12-04-selection-readout/route-sites.json
+PYTHONPATH=. modal run experiments/visual_binding/binding/selection_readout.py --stage residual
+PYTHONPATH=. modal run experiments/visual_binding/binding/selection_readout.py --stage readout
+PYTHONPATH=. modal run experiments/visual_binding/binding/selection_readout.py --stage component --sites-file experiments/visual_binding/results/2026-12-04-selection-readout/component-sites.json
+PYTHONPATH=. modal run experiments/visual_binding/binding/selection_readout.py --stage route --sites-file experiments/visual_binding/results/2026-12-04-selection-readout/route-sites.json
 ```
 
 The run writes candidate logits to `output/binding_circuit/`, which is ignored by Git. For a split readout run, use `--limit 4 --label readout-discovery` and `--skip 4 --limit 6 --label readout-holdout`.

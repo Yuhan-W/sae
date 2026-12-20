@@ -75,9 +75,9 @@ Reanalysis of the [matched collection](../functional-geometry/README.md), [check
 Run at repository root. The first command reads 64 existing files on the original Modal volume and skips local moment caches already present. Other commands require the archived local extracts and the data-visualization style package.
 
 ```sh
-PYTHONPATH=. .venv/bin/modal run experiments/visual_binding/spectral_filter.py::collect
-.venv/bin/python -m experiments.visual_binding.spectral_filter
-.venv/bin/python -c 'from experiments.visual_binding.spectral_filter import plot; plot()'
+PYTHONPATH=. .venv/bin/modal run experiments/visual_binding/spectral/spectral_filter.py::collect
+.venv/bin/python -m experiments.visual_binding.spectral.spectral_filter
+.venv/bin/python -c 'from experiments.visual_binding.spectral.spectral_filter import plot; plot()'
 ```
 
 ## Follow-up | Strict Euclidean orthogonal complement
@@ -90,11 +90,11 @@ For each of the 1,152 ordered switches in 96 images, project the observed post-r
 | Motion |39.23%|1.468|1.459|1.460|
 | Reference excluding L27 |48.69%|2.028|1.899|1.875|
 
-For the reference basis, parallel and orthogonal score gains are 12.628 and 6.059. The score cross term accounts for 23.76% of total score energy. The parallel term alone contributes 49.99% and the orthogonal term 26.25%. Fisher and conditional probability Jacobian energies use the source prompt and are local. Run `.venv/bin/python -m experiments.visual_binding.orthogonal_gain` for [metrics and cluster energies](orthogonal.json).
+For the reference basis, parallel and orthogonal score gains are 12.628 and 6.059. The score cross term accounts for 23.76% of total score energy. The parallel term alone contributes 49.99% and the orthogonal term 26.25%. Fisher and conditional probability Jacobian energies use the source prompt and are local. Run `.venv/bin/python -m experiments.visual_binding.spectral.orthogonal_gain` for [metrics and cluster energies](orthogonal.json).
 
 ## Spectral maps | Which spatial functions do the modes carry?
 
-[Data](maps.json) · Fields and coefficients (local `maps.npz`) · [Analysis](../../spectral_maps.py)
+[Data](maps.json) · Fields and coefficients (local `maps.npz`) · [Analysis](../../spectral/spectral_maps.py)
 
 ### P0-1. Right eigenvectors in image space
 
@@ -134,17 +134,17 @@ Among background patches, the first and second Chebyshev rings around the nearer
 Reproduce after the spectral moments and orthogonal analysis above. The Modal step reads the same 16 trained archives and caches physical projections. No new model inference is required.
 
 ```sh
-PYTHONPATH=. .venv/bin/modal run experiments/visual_binding/spectral_maps.py::collect_modes
-.venv/bin/python -m experiments.visual_binding.spectral_maps
-.venv/bin/python -c 'from experiments.visual_binding.spectral_maps import plot; plot()'
+PYTHONPATH=. .venv/bin/modal run experiments/visual_binding/spectral/spectral_maps.py::collect_modes
+.venv/bin/python -m experiments.visual_binding.spectral.spectral_maps
+.venv/bin/python -c 'from experiments.visual_binding.spectral.spectral_maps import plot; plot()'
 ```
 
 ### Individual ranks
 
-All 128 ranks and head controls (local `ranks.html`) · [Overview of ranks 1–16](ranks.png). The original three bands remain available in the reconstruction above. A tile for direction b and rank j shows the selected-head mean of $(v_j^\top b) F v_j$. Its sign is invariant to the eigensolver sign convention. Each group ranks its own eigenvectors. To see a single contribution choose layer, KV group and query head. Close eigenvalues can make individual directions less stable than their span. Row scaling uses all 128 ranks. Tile scaling is for morphology only. The percentages always pool individual score energies before averaging, using the full ensemble. The three band sums were checked against the original maps. Rebuild with `.venv/bin/python -c 'from experiments.visual_binding.spectral_maps import individual; individual()'` from repository root.
+All 128 ranks and head controls (local `ranks.html`) · [Overview of ranks 1–16](ranks.png). The original three bands remain available in the reconstruction above. A tile for direction b and rank j shows the selected-head mean of $(v_j^\top b) F v_j$. Its sign is invariant to the eigensolver sign convention. Each group ranks its own eigenvectors. To see a single contribution choose layer, KV group and query head. Close eigenvalues can make individual directions less stable than their span. Row scaling uses all 128 ranks. Tile scaling is for morphology only. The percentages always pool individual score energies before averaging, using the full ensemble. The three band sums were checked against the original maps. Rebuild with `.venv/bin/python -c 'from experiments.visual_binding.spectral.spectral_maps import individual; individual()'` from repository root.
 
 ## Effective dimension of referent switches
 
-[Results](dimension.json) from `python -m experiments.visual_binding.referent_dimension` on the original 96 new switch images. Subtract each image's four-prompt mean before measuring total variation. Q has participation ratio 8.23 and ranks 3, 7, 10, 15 for 50%, 80%, 90%, 95%. The layout-average Q retains 94.05% of its own variation in four PCs. The spectrum of the output maps stacks absolute patch coordinates across images.
+[Results](dimension.json) from `python -m experiments.visual_binding.spectral.referent_dimension` on the original 96 new switch images. Subtract each image's four-prompt mean before measuring total variation. Q has participation ratio 8.23 and ranks 3, 7, 10, 15 for 50%, 80%, 90%, 95%. The layout-average Q retains 94.05% of its own variation in four PCs. The spectrum of the output maps stacks absolute patch coordinates across images.
 
 Six folds hold out four entire layouts each. For each basis, project the observed changes in the 43,008-dimensional Q space and replay them on the unchanged image K from each source prompt. Fold columns measure Q, centered logits, and conditional visual probability reconstruction across all ordered switches. These use target coefficients and do not predict the answer. PCA-8 gives .829/.945/.945. Four position, three noun and five color directions together give .926/.974/.976. Those directions come from separate feature fits, whose spans are then combined. The separate label regression uses joint fitting and no observed target Q to set coefficients, scoring .853 on Q including the known answer color. Shape and noun are confounded. The 12-feature result is conditional on this synthetic vocabulary and may reflect information already read from the image. No intervention or necessity test was performed.

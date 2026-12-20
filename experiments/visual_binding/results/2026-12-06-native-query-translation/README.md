@@ -55,9 +55,9 @@ The frozen prediction improves agreement with the native endpoint relative to th
 Run from the repository root with the saved December 5 fit and its reference JSON in `output/binding_circuit`.
 
 ```bash
-modal run -m experiments.visual_binding.native_query_translation
-modal run -m experiments.visual_binding.native_query_translation::transfer
-python -m experiments.visual_binding.analyze_native_query_translation \
+modal run -m experiments.visual_binding.steering.native_query_translation
+modal run -m experiments.visual_binding.steering.native_query_translation::transfer
+python -m experiments.visual_binding.steering.analyze_native_query_translation \
   output/binding_circuit/native-query-translation \
   experiments/visual_binding/results/2026-12-06-native-query-translation
 ```

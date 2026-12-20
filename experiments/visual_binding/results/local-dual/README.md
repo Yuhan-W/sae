@@ -87,13 +87,13 @@ From the repository root use the existing dual-write, radial-control, native-dua
 
 ```bash
 export PYTHONPATH=.
-.venv/bin/python -m experiments.visual_binding.local_dual
+.venv/bin/python -m experiments.visual_binding.duality.local_dual
 for stage in single ablation residual confirm
 do
-  .venv/bin/modal run experiments/visual_binding/local_dual.py::$stage
+  .venv/bin/modal run experiments/visual_binding/duality/local_dual.py::$stage
 done
-.venv/bin/python -m experiments.visual_binding.analyze_local_dual
-.venv/bin/python -m experiments.visual_binding.plot_local_dual
+.venv/bin/python -m experiments.visual_binding.duality.analyze_local_dual
+.venv/bin/python -m experiments.visual_binding.duality.plot_local_dual
 ```
 
 Raw runs use the stage names. The corresponding summary files contain per-method outcomes and paired comparisons. Geometry records include transfer by distance, withheld anchors and path diagnostics. Numeric intervals are ordered as estimate, lower and upper 95% bounds.

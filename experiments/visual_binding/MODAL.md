@@ -45,8 +45,8 @@ References: [Modal function entry points](https://modal.com/docs/guide/apps), [M
 The archived run is named `baseline-smoke`. The source check on collection and patch resume requires a fresh run name when using changed code. The following CPU entry points read the archived data in place:
 
 ```bash
-PYTHONPATH=. .venv/bin/modal run experiments/visual_binding/paired_geometry.py
-PYTHONPATH=. .venv/bin/modal run experiments/visual_binding/text_recolor_readout.py::readout
+PYTHONPATH=. .venv/bin/modal run experiments/visual_binding/geometry/paired_geometry.py
+PYTHONPATH=. .venv/bin/modal run experiments/visual_binding/binding/text_recolor_readout.py::readout
 ```
 
 The archived transfer metrics are in `baseline-smoke/recolor-transfer-v1/summary.json` on the runs Volume. The full `recolor_transfer.py` entry point also writes predictions and runs GPU interventions at that location. The separate `identity_recheck.py::diagnose` entry point uses a GPU to reproduce the historical numerical comparison.

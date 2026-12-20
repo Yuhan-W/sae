@@ -24,7 +24,7 @@ The best held-out two-PC reconstruction of K among the 48 combinations was .525.
 
 ## Design and limits
 
-Run `.venv/bin/python -m experiments.visual_binding.analyze_key_geometry` with the [competition audit](../2026-12-14-competition-audit/README.md) archives. The script verifies all 48 group hashes and checks rotated scores against cached native scores. Local features go to `output/binding_circuit/key-geometry/features.npz`. [Metrics](metrics.json) use index 4 times the zero-based layer offset from L16 plus the KV group index, 0 through 3.
+Run `.venv/bin/python -m experiments.visual_binding.key_fields.analyze_key_geometry` with the [competition audit](../2026-12-14-competition-audit/README.md) archives. The script verifies all 48 group hashes and checks rotated scores against cached native scores. Local features go to `output/binding_circuit/key-geometry/features.npz`. [Metrics](metrics.json) use index 4 times the zero-based layer offset from L16 plus the KV group index, 0 through 3.
 
 - Four contiguous folds of 12 groups each hold out all layouts of a scene together. This exploratory analysis reuses both prior development and evaluation scenes. It uses no head screening.
 - Pool visual keys with normalized pixel coverage of the moving object across 256 tokens. Within each group separately subtract the five-layout triangle mean and the three-layout square mean from both keys and coordinates. This uses the test set of layouts to define within-scene contrasts. It does not decode absolute position from a single image.

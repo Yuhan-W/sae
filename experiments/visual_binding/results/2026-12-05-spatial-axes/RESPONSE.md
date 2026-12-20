@@ -27,7 +27,7 @@ As a descriptive check on the newly stored Q, the frozen span contains a mean 55
 ## Reproduction
 
 ```bash
-PYTHONPATH=. modal run experiments/visual_binding/spatial_axes_response.py
+PYTHONPATH=. modal run experiments/visual_binding/steering/spatial_axes_response.py
 ```
 
 The [completed Modal run](https://modal.com/apps/cnwangyuhan/main/ap-Ly2OFV4mcP7teMQmhHhftO) writes one compressed NumPy archive per layout and a manifest under `output/binding_circuit/spatial-axes-response/`. Each archive indexes the intervention axis as 121 grid points in row-major order (vertical rows, horizontal columns), 16 learned-ring points, then 16 matched random-ring points. Its native arrays index the listed objects in manifest order. Image coordinates increase rightward and downward. Scene indices refer to the same sampled objects across layouts.

@@ -64,10 +64,10 @@ Qwen2-VL-7B-Instruct, revision eed13092ef92e448dd6875b2a00151bd3f7db0ac. H100, t
 export PYTHONPATH=.
 for stage in collect dev test prompts scan controls confirm
 do
-  .venv/bin/modal run experiments/visual_binding/radial_control.py::$stage
+  .venv/bin/modal run experiments/visual_binding/duality/radial_control.py::$stage
 done
-.venv/bin/python -m experiments.visual_binding.analyze_radial
-.venv/bin/python -m experiments.visual_binding.plot_radial
+.venv/bin/python -m experiments.visual_binding.duality.analyze_radial
+.venv/bin/python -m experiments.visual_binding.duality.plot_radial
 ```
 
 Each replay batch checks zero edits against its baseline. Ray zero-third-axis logits match the separate test and matched sweep. The three figures use the local plotting helpers. The saved plots illustrate pooled measurements. The subset of post hoc examples is not an estimate of population frequency.

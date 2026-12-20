@@ -4,8 +4,8 @@ import pytest
 import torch
 
 pytest.importorskip("modal")
-from experiments.visual_binding.query_function import SHAPES, NAMES, make_edits, render
-from experiments.visual_binding.analyze_query_function import TOKENS, moments, factorial
+from experiments.visual_binding.spectral.query_function import SHAPES, NAMES, make_edits, render
+from experiments.visual_binding.spectral.analyze_query_function import TOKENS, moments, factorial
 
 
 def test_equal_area_and_orientation():

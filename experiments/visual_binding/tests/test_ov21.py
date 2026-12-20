@@ -1,5 +1,5 @@
 import torch
-from experiments.visual_binding.ov21 import decompose, fit, project
+from experiments.visual_binding.circuits.ov21 import decompose, fit, project
 
 
 def test_realized_ov_partition_and_gate_order():
@@ -28,7 +28,7 @@ def test_position_and_activation_spaces():
 
 def test_operator_right_singular_vectors():
     from types import SimpleNamespace
-    from experiments.visual_binding.ov21 import operator
+    from experiments.visual_binding.circuits.ov21 import operator
 
     # Embed a diagonal rank-128 map in one real-size GQA projection.
     v = torch.zeros(512, 3584)

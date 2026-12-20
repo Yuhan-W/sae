@@ -28,8 +28,8 @@ Attention is mean full-row mass within the rendered object footprint, averaged a
 Use the saved original spatial axes fit and reference under `output/binding_circuit`. Run from the repository root.
 
 ```bash
-modal run -m experiments.visual_binding.native_binding_ablation
-python -m experiments.visual_binding.analyze_native_binding_ablation \
+modal run -m experiments.visual_binding.steering.native_binding_ablation
+python -m experiments.visual_binding.steering.analyze_native_binding_ablation \
   output/binding_circuit/native-binding-ablation.json.gz \
   experiments/visual_binding/results/2026-12-06-native-binding-ablation/metrics.json
 ```

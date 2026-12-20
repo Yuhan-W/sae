@@ -43,7 +43,7 @@ The self-query interchange matches candidate logits exactly in every completed t
 ## Reproduction
 
 ```bash
-PYTHONPATH=. modal run experiments/visual_binding/spatial_axes.py
+PYTHONPATH=. modal run experiments/visual_binding/steering/spatial_axes.py
 ```
 
 The driver uses seed `20261205` and writes raw logits, per-object attention masses, and coordinate projections to `output/binding_circuit/spatial-axes.json.gz`. The two fitted vectors and their intercept are written to `output/binding_circuit/spatial-axes-fit.npz`.

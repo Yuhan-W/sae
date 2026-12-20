@@ -71,11 +71,11 @@ Run from the repository root using the project environment and configured Modal 
 export PYTHONPATH=.
 for stage in move trace test strength confirm
 do
-  .venv/bin/modal run experiments/visual_binding/address_space.py::$stage
+  .venv/bin/modal run experiments/visual_binding/addressing/address_space.py::$stage
 done
-.venv/bin/modal run experiments/visual_binding/address_space.py::trace --extend
-.venv/bin/python -m experiments.visual_binding.analyze_address
-.venv/bin/python -m experiments.visual_binding.plot_address
+.venv/bin/modal run experiments/visual_binding/addressing/address_space.py::trace --extend
+.venv/bin/python -m experiments.visual_binding.addressing.analyze_address
+.venv/bin/python -m experiments.visual_binding.addressing.plot_address
 ```
 
 The plot script uses the local data-visualization Matplotlib helpers. Full traces live under output/binding_circuit/address-space, outside version control. The 13 common axial and zero probes matched all scanned logits exactly on the 192 evaluation scenes and the two selected cases. The existing 27,000 grid measurements are reused. The new layouts add 16,200 commands and the two cases add 450. Movement summaries, fitted axes, per-condition logits, audit results, predictor coefficients and individual decisions are stored here.

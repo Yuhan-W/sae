@@ -48,8 +48,8 @@ Only after the relevant margin and paths are known, compare a coordinate baselin
 ```sh
 .venv/bin/python - <<'PY'
 import numpy as np
-from experiments.visual_binding.query_function import ROOT, COLORS_LIST, palette
-from experiments.visual_binding.analyze_query_function import paired
+from experiments.visual_binding.spectral.query_function import ROOT, COLORS_LIST, palette
+from experiments.visual_binding.spectral.analyze_query_function import paired
 
 rows = []
 for i in range(24):

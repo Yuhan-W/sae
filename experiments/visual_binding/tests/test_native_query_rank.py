@@ -3,8 +3,8 @@ import numpy as np
 import pytest
 
 pytest.importorskip("modal")
-from experiments.visual_binding.analyze_native_query_rank import angles, bending, planes
-from experiments.visual_binding.native_query_rank import basis, increments
+from experiments.visual_binding.spectral.analyze_native_query_rank import angles, bending, planes
+from experiments.visual_binding.spectral.native_query_rank import basis, increments
 
 
 def test_flat_and_curved_grids():

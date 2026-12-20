@@ -1,6 +1,6 @@
 import torch
 import numpy as np
-from experiments.visual_binding.native_write_paths import LAYERS, decompose
+from experiments.visual_binding.circuits.native_write_paths import LAYERS, decompose
 
 
 def test_signed_projection_including_cancellation():

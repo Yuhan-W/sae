@@ -36,7 +36,7 @@ The seed is 20261214 for extraction, plus one for eight calibration groups and p
 
 ## Interventions and checks
 
-For each scene and destination we take the ID-induced change in the final prompt token's pre-mRoPE Q across L17–27. Let the stacked change be a column vector $d$ and the restricted frozen axes be $A\in\mathbb R^{39424\times 2}$. The coordinates are $A^+d$ and the projected change is $p=AA^+d$. The [projection helper](../../rescue_spatial_plane.py) constructs observed and Gaussian controls orthogonal to each layer's two axes, rescaled to the projected change's norm separately in each layer. The Gaussian control uses the helper's fixed seed across scenes. Only visual-edge scores are edited. Text scores and values remain live.
+For each scene and destination we take the ID-induced change in the final prompt token's pre-mRoPE Q across L17–27. Let the stacked change be a column vector $d$ and the restricted frozen axes be $A\in\mathbb R^{39424\times 2}$. The coordinates are $A^+d$ and the projected change is $p=AA^+d$. The [projection helper](../../steering/rescue_spatial_plane.py) constructs observed and Gaussian controls orthogonal to each layer's two axes, rescaled to the projected change's norm separately in each layer. The Gaussian control uses the helper's fixed seed across scenes. Only visual-edge scores are edited. Text scores and values remain live.
 
 - **Removal** subtracts the fixed projected change from live Q during a second ID write. Later layers can compensate. Controls subtract the matched observed or Gaussian component.
 - **Block** keeps the ID write but replaces visual-edge queries at all 11 layers by their no-write counterparts. **Restore** adds only the measured plane component to those baseline queries. A separate restoration uses the matched observed component. This uses information from the ID forward and tests sufficiency conditional on the upstream write.
@@ -49,6 +49,6 @@ The analysis averages three moves per group before resampling 24 groups 10,000 t
 Run from the repository root with the frozen fit and its reference in `output/binding_circuit/`. Collection replaces the two local raw files. The [GPU run](https://modal.com/apps/cnwangyuhan/main/ap-rMsNLRDWAIzpF7iV5EojrK) used the existing read-only model cache. The JSON archive contains prompts, scene assignments, calibration, logits and mask attention. The NPZ contains extraction residuals, full Q changes and axes. [Metrics](metrics.json) includes input hashes, run metadata and scene-level margins.
 
 ```sh
-.venv/bin/modal run -m experiments.visual_binding.spatial_id_bridge
-.venv/bin/python -m experiments.visual_binding.analyze_spatial_id_bridge
+.venv/bin/modal run -m experiments.visual_binding.steering.spatial_id_bridge
+.venv/bin/python -m experiments.visual_binding.steering.analyze_spatial_id_bridge
 ```

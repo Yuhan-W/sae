@@ -104,15 +104,15 @@ Counts give the receiver's opposite-side color as the leading candidate. The bar
 Run from the repository root with the existing model and baseline Modal volumes.
 
 ```bash
-PYTHONPATH=. modal run experiments/visual_binding/readout_closure.py
-PYTHONPATH=. modal run experiments/visual_binding/readout_closure.py --study composition --label closure-composition
-PYTHONPATH=. modal run experiments/visual_binding/readout_closure.py --study relay --label closure-relay
-PYTHONPATH=. modal run experiments/visual_binding/clean_query_transfer.py
-PYTHONPATH=. modal run experiments/visual_binding/ordinary_query_transfer.py
-PYTHONPATH=. modal run experiments/visual_binding/ordinary_query_transfer.py --word-instruction
+PYTHONPATH=. modal run experiments/visual_binding/binding/readout_closure.py
+PYTHONPATH=. modal run experiments/visual_binding/binding/readout_closure.py --study composition --label closure-composition
+PYTHONPATH=. modal run experiments/visual_binding/binding/readout_closure.py --study relay --label closure-relay
+PYTHONPATH=. modal run experiments/visual_binding/binding/clean_query_transfer.py
+PYTHONPATH=. modal run experiments/visual_binding/binding/ordinary_query_transfer.py
+PYTHONPATH=. modal run experiments/visual_binding/binding/ordinary_query_transfer.py --word-instruction
 ```
 
-The [driver](../../readout_closure.py) reads the nominated heads from the earlier record. Raw logits are written under `output/binding_circuit/`. The run checks that the original L15 text states match across B-only image edits, that selective text edits preserve image states, that reconstructed attention agrees with live SDPA head outputs within BF16 numerical tolerance, and that a V-only self-transplant leaves logits exactly unchanged. The scene group is the independent unit. All results are from one checkpoint and one small synthetic dataset.
+The [driver](../../binding/readout_closure.py) reads the nominated heads from the earlier record. Raw logits are written under `output/binding_circuit/`. The run checks that the original L15 text states match across B-only image edits, that selective text edits preserve image states, that reconstructed attention agrees with live SDPA head outputs within BF16 numerical tolerance, and that a V-only self-transplant leaves logits exactly unchanged. The scene group is the independent unit. All results are from one checkpoint and one small synthetic dataset.
 
 - [Grouped readout and routing](https://modal.com/apps/cnwangyuhan/main/ap-vJQ9XIqWSrjP8lUdQZUDAD)
 - [Spatial and composition tests](https://modal.com/apps/cnwangyuhan/main/ap-gU3mNfl15ZcKHTgSk41mf3)

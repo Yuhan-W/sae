@@ -48,9 +48,9 @@ Maximum relative error for reconstructing the final-token attention output was 0
 Run the following from the repository root with the pinned model volume. The first two commands use a GPU.
 
 ```sh
-.venv/bin/modal run -m experiments.visual_binding.native_write_paths
-.venv/bin/modal run -m experiments.visual_binding.native_ov_paths
-.venv/bin/python -m experiments.visual_binding.analyze_native_write_paths
+.venv/bin/modal run -m experiments.visual_binding.circuits.native_write_paths
+.venv/bin/modal run -m experiments.visual_binding.circuits.native_ov_paths
+.venv/bin/python -m experiments.visual_binding.circuits.analyze_native_write_paths
 ```
 
-[Native writes](../../native_write_paths.py) · [OV interventions](../../native_ov_paths.py) · [Analysis](../../analyze_native_write_paths.py) · [Metrics](metrics.json) · [Raw paired traces and logits](rows.json.gz)
+[Native writes](../../circuits/native_write_paths.py) · [OV interventions](../../circuits/native_ov_paths.py) · [Analysis](../../circuits/analyze_native_write_paths.py) · [Metrics](metrics.json) · [Raw paired traces and logits](rows.json.gz)

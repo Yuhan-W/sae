@@ -83,12 +83,12 @@ Margin is destination minus origin logit. Error reduction is one minus the mean 
 
 ## Reproduction
 
-Keep the archived manifest, axes, original transfer and 32 NPZ shards in `output/binding_circuit/native-query-translation/`. From the repository root these commands replace local working files in `output/binding_circuit/native-query-rank/`. Both Modal jobs use a read-only weight cache. The last command writes [metrics](metrics.json) and the plot locally. See the [fitting and replay code](../../native_query_rank.py) and [analysis](../../analyze_native_query_rank.py).
+Keep the archived manifest, axes, original transfer and 32 NPZ shards in `output/binding_circuit/native-query-translation/`. From the repository root these commands replace local working files in `output/binding_circuit/native-query-rank/`. Both Modal jobs use a read-only weight cache. The last command writes [metrics](metrics.json) and the plot locally. See the [fitting and replay code](../../spectral/native_query_rank.py) and [analysis](../../spectral/analyze_native_query_rank.py).
 
 ```sh
-.venv/bin/python -m experiments.visual_binding.native_query_rank
-.venv/bin/modal run -m experiments.visual_binding.native_query_rank
-.venv/bin/modal run -m experiments.visual_binding.native_query_rank::coordinates
-.venv/bin/python -m experiments.visual_binding.analyze_native_query_rank
+.venv/bin/python -m experiments.visual_binding.spectral.native_query_rank
+.venv/bin/modal run -m experiments.visual_binding.spectral.native_query_rank
+.venv/bin/modal run -m experiments.visual_binding.spectral.native_query_rank::coordinates
+.venv/bin/python -m experiments.visual_binding.spectral.analyze_native_query_rank
 .venv/bin/python -m pytest -q experiments/visual_binding/tests
 ```

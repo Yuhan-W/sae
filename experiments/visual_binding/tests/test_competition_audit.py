@@ -4,7 +4,7 @@ import numpy as np
 import pytest
 
 pytest.importorskip("modal")
-from experiments.visual_binding.competition_audit import (
+from experiments.visual_binding.steering.competition_audit import (
     COLORS_LIST,
     DEV,
     TOTAL,
@@ -12,7 +12,7 @@ from experiments.visual_binding.competition_audit import (
     plan_masks,
     scenes,
 )
-from experiments.visual_binding.analyze_competition_audit import interact, margins
+from experiments.visual_binding.steering.analyze_competition_audit import interact, margins
 
 
 def test_controlled_geometry_and_roles():
@@ -54,7 +54,7 @@ def test_crossover_cancels_common_shifts():
 def test_local_scores_and_value_writes_against_explicit_softmax():
     """Check row indexing and normalization with different live text scores per variant."""
     import torch
-    from experiments.visual_binding.competition_audit import bind, EDITS
+    from experiments.visual_binding.steering.competition_audit import bind, EDITS
 
     class ToyAttention(torch.nn.Module):
         def __init__(self):
@@ -124,7 +124,7 @@ def test_local_scores_and_value_writes_against_explicit_softmax():
 
 def test_mass_and_profile_swap():
     import torch
-    from experiments.visual_binding.competition_audit import swap_mass
+    from experiments.visual_binding.steering.competition_audit import swap_mass
 
     g = torch.Generator().manual_seed(23)
     vis = slice(2, 7)

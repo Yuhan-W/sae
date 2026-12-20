@@ -2,7 +2,7 @@
 
 import json
 import numpy as np
-from ..plot_address import plt, colors, style, add_notes, export_figure
+from experiments.visual_binding.addressing.plot_address import plt, colors, style, add_notes, export_figure
 from .benchmark import OUT, CENTER
 from .model import MIX
 

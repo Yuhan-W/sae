@@ -78,8 +78,8 @@ Paired intervals use 10,000 scene bootstrap draws within layout, holding fit and
 Run from the repository root with the original archived fit, reference JSON and native translation shards under `output/binding_circuit/`. The first three commands run on Modal with a read-only weight cache and replace local outputs in `output/binding_circuit/query-axis-audit/`. The first saves fitted axes and metadata. The second saves calibration, per-trial logits, realized norms and object attention by layer. The third runs the strength comparison. The last command runs locally.
 
 ```sh
-.venv/bin/modal run -m experiments.visual_binding.query_axis_audit::prepare
-.venv/bin/modal run -m experiments.visual_binding.query_axis_audit::test_axes
-.venv/bin/modal run -m experiments.visual_binding.query_axis_audit::test_axes --followup
-.venv/bin/python -m experiments.visual_binding.analyze_query_axis_audit
+.venv/bin/modal run -m experiments.visual_binding.spectral.query_axis_audit::prepare
+.venv/bin/modal run -m experiments.visual_binding.spectral.query_axis_audit::test_axes
+.venv/bin/modal run -m experiments.visual_binding.spectral.query_axis_audit::test_axes --followup
+.venv/bin/python -m experiments.visual_binding.spectral.analyze_query_axis_audit
 ```

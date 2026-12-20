@@ -3,7 +3,7 @@ import pytest
 import torch
 
 pytest.importorskip("modal")
-from experiments.visual_binding.query_axis_audit import COLORS_LIST, candidates, choose, fisher
+from experiments.visual_binding.spectral.query_axis_audit import COLORS_LIST, candidates, choose, fisher
 
 
 def test_fisher_includes_text_mass():
@@ -35,7 +35,7 @@ def test_axis_selection_preserves_frozen_reference():
 
 def test_scene_overlap_matches_report():
     from PIL import ImageColor
-    from experiments.visual_binding.query_axis_audit import SEED, receiver_scene, scene
+    from experiments.visual_binding.spectral.query_axis_audit import SEED, receiver_scene, scene
 
     def signature(slots, objects, background):
         return tuple(slots), tuple((o["shape"], o["color"]) for o in objects), ImageColor.getrgb(background)

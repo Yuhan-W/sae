@@ -103,11 +103,11 @@ The [raw rows](rows.json.gz) include model revision, activation summaries, candi
 Run from the repository root using the pinned project model volume. The final plotting command uses the local data-visualization skill. The primary run also reads the archived L15 spatial-write axes. The main and L15 runs used L40S. The main run timed out waiting for the final log stream after completion. All rows were collected. A pending L40S template job was stopped before scheduling and replaced by the same experiment on an A10. Within-template comparisons use a common GPU and BF16 model. The analysis uses no selected omissions.
 
 ```sh
-.venv/bin/modal run -m experiments.visual_binding.ov21
-.venv/bin/modal run -m experiments.visual_binding.ov21_sources::check
-.venv/bin/modal run -m experiments.visual_binding.ov21_tokens::templates
-.venv/bin/python -m experiments.visual_binding.analyze_ov21
-.venv/bin/python -m experiments.visual_binding.plot_ov21
+.venv/bin/modal run -m experiments.visual_binding.circuits.ov21
+.venv/bin/modal run -m experiments.visual_binding.circuits.ov21_sources::check
+.venv/bin/modal run -m experiments.visual_binding.circuits.ov21_tokens::templates
+.venv/bin/python -m experiments.visual_binding.circuits.analyze_ov21
+.venv/bin/python -m experiments.visual_binding.circuits.plot_ov21
 ```
 
-[Head transport](../../ov21.py) · [L15 path](../../ov21_sources.py) · [Template control](../../ov21_tokens.py) · [Analysis](../../analyze_ov21.py) · [Plot](../../plot_ov21.py) · [Tests](../../tests/test_ov21.py)
+[Head transport](../../circuits/ov21.py) · [L15 path](../../circuits/ov21_sources.py) · [Template control](../../circuits/ov21_tokens.py) · [Analysis](../../circuits/analyze_ov21.py) · [Plot](../../circuits/plot_ov21.py) · [Tests](../../tests/test_ov21.py)

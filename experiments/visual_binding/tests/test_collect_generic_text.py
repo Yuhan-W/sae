@@ -3,8 +3,8 @@ import pytest
 import torch
 import json
 
-import experiments.visual_binding.collect_generic_text as collector
-from experiments.visual_binding.collect_generic_text import collect_generic
+import experiments.visual_binding.binding.collect_generic_text as collector
+from experiments.visual_binding.binding.collect_generic_text import collect_generic
 
 
 def test_collect_shapes_determinism_and_overwrite(tiny_backend, tmp_path):

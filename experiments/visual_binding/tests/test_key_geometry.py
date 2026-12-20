@@ -1,7 +1,7 @@
 import numpy as np
 import torch
 
-from experiments.visual_binding.analyze_key_geometry import evaluate
+from experiments.visual_binding.key_fields.analyze_key_geometry import evaluate
 
 
 def test_exact_plane_with_shape_offsets():

@@ -67,7 +67,7 @@ The follow-up also crossed row and column at the same 84 px radius, moving only 
 
 ### Reproduction and numerical checks
 
-[Native collection](https://modal.com/apps/cnwangyuhan/main/ap-WkFjnHIYIHZvFfFe1pfKtR) · [Score and value interventions](https://modal.com/apps/cnwangyuhan/main/ap-SA3s3GJ4lPw3tRGOHpg4iQ) · [Mass and profile follow-up](https://modal.com/apps/cnwangyuhan/main/ap-USnSIJ1TSdJNwpjKZCuWXt) · [Metrics](metrics.json) · [Driver](../../competition_audit.py) · [Analysis](../../analyze_competition_audit.py)
+[Native collection](https://modal.com/apps/cnwangyuhan/main/ap-WkFjnHIYIHZvFfFe1pfKtR) · [Score and value interventions](https://modal.com/apps/cnwangyuhan/main/ap-SA3s3GJ4lPw3tRGOHpg4iQ) · [Mass and profile follow-up](https://modal.com/apps/cnwangyuhan/main/ap-USnSIJ1TSdJNwpjKZCuWXt) · [Metrics](metrics.json) · [Driver](../../steering/competition_audit.py) · [Analysis](../../steering/analyze_competition_audit.py)
 
 The model revision, seed, split, selected heads and hashes are in the metrics. Each native shard retains pre-rotation last Q, unexpanded K and V, rotation tables, object-word and final residuals after L15–27, and per-head scores and attention. BF16 arrays are stored via int16 bit views. The analysis reconstructs native visual scores from Q and K. Replay holds the donor and receiver geometry fixed within each batch. We checked six candidate logits against the unedited path and the original full visual Q swap in each held-out group's triangle-near primary test.
 
@@ -76,9 +76,9 @@ Native donors use batch 8. In the original comparison we used batch 33 for the t
 Commands use the repository environment. The first three run on Modal. Raw output is in `output/binding_circuit/competition-audit/`. Collection and regional intervention skip existing group files. Use a clean output directory if changing the experiment. The last GPU command replaces the follow-up outputs.
 
 ```sh
-.venv/bin/modal run -m experiments.visual_binding.competition_audit::collect
-.venv/bin/modal run -m experiments.visual_binding.competition_audit::intervene
-.venv/bin/modal run -m experiments.visual_binding.competition_audit::mass
-.venv/bin/python -m experiments.visual_binding.analyze_competition_audit
+.venv/bin/modal run -m experiments.visual_binding.steering.competition_audit::collect
+.venv/bin/modal run -m experiments.visual_binding.steering.competition_audit::intervene
+.venv/bin/modal run -m experiments.visual_binding.steering.competition_audit::mass
+.venv/bin/python -m experiments.visual_binding.steering.analyze_competition_audit
 .venv/bin/python -m pytest -q experiments/visual_binding/tests
 ```

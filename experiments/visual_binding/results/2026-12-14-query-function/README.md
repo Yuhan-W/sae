@@ -75,14 +75,14 @@ For shape, attention mass is averaged over heads and layers, normalized over tok
 
 ## Reproduction
 
-[Dense collection](https://modal.com/apps/cnwangyuhan/main/ap-Gl91MeWrlMvbSiHZ7CNsLH) · [Band interventions](https://modal.com/apps/cnwangyuhan/main/ap-rHZWuosLelXm3mVwKFhIRd) · [Crossover](https://modal.com/apps/cnwangyuhan/main/ap-MBzxIHKHx2AFTLges4gvhs) · [Metrics](metrics.json) · [Driver](../../query_function.py) · [Analysis](../../analyze_query_function.py)
+[Dense collection](https://modal.com/apps/cnwangyuhan/main/ap-Gl91MeWrlMvbSiHZ7CNsLH) · [Band interventions](https://modal.com/apps/cnwangyuhan/main/ap-rHZWuosLelXm3mVwKFhIRd) · [Crossover](https://modal.com/apps/cnwangyuhan/main/ap-MBzxIHKHx2AFTLges4gvhs) · [Metrics](metrics.json) · [Driver](../../spectral/query_function.py) · [Analysis](../../spectral/analyze_query_function.py)
 
 Use the same archived native-query-translation inputs. Run from the repository root. The first three commands use Modal with the existing read-only model cache. The first two skip previously saved NPZ shards by index. Use a fresh output directory for a changed protocol. The third replaces the crossover files. The local working directory is `output/binding_circuit/query-function/`. The dense and band jobs reported timeouts fetching final logs after saving all shards. All 52 NPZ shards were decoded and analyzed, and the GPU apps completed.
 
 ```sh
-.venv/bin/modal run -m experiments.visual_binding.query_function::dense
-.venv/bin/modal run -m experiments.visual_binding.query_function::intervene
-.venv/bin/modal run -m experiments.visual_binding.query_function::cross
-.venv/bin/python -m experiments.visual_binding.analyze_query_function
+.venv/bin/modal run -m experiments.visual_binding.spectral.query_function::dense
+.venv/bin/modal run -m experiments.visual_binding.spectral.query_function::intervene
+.venv/bin/modal run -m experiments.visual_binding.spectral.query_function::cross
+.venv/bin/python -m experiments.visual_binding.spectral.analyze_query_function
 .venv/bin/python -m pytest -q experiments/visual_binding/tests
 ```

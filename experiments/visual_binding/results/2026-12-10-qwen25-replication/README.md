@@ -60,7 +60,7 @@ The pinned revision is `cc594898137f460bfe9f0759e9844b3ce807cfb5`. Model executi
 ```sh
 .venv/bin/modal run -m experiments.visual_binding.modal_app::prefetch \
   --model Qwen/Qwen2.5-VL-7B-Instruct --revision cc594898137f460bfe9f0759e9844b3ce807cfb5
-.venv/bin/modal run -m experiments.visual_binding.qwen25_replication
-.venv/bin/python -m experiments.visual_binding.analyze_qwen25_replication \
+.venv/bin/modal run -m experiments.visual_binding.transfer.qwen25_replication
+.venv/bin/python -m experiments.visual_binding.transfer.analyze_qwen25_replication \
   output/binding_circuit/qwen25-visual-binding-replication
 ```

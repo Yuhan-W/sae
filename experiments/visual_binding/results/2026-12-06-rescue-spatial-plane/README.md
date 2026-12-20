@@ -59,8 +59,8 @@ The readout metric is destination minus origin candidate logit. Top-1 considers 
 From the repository root, with the December 5 fit and reference in `output/binding_circuit` and the archived baseline-smoke data mounted through Modal:
 
 ```bash
-modal run -m experiments.visual_binding.rescue_spatial_plane
-python -m experiments.visual_binding.analyze_rescue_spatial_plane \
+modal run -m experiments.visual_binding.steering.rescue_spatial_plane
+python -m experiments.visual_binding.steering.analyze_rescue_spatial_plane \
   output/binding_circuit/rescue-spatial-plane/results.json.gz \
   experiments/visual_binding/results/2026-12-06-rescue-spatial-plane
 ```

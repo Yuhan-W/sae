@@ -87,10 +87,10 @@ Run from the repository root with the previous radial-control, dual-write and ba
 export PYTHONPATH=.
 for stage in movement prompts check
 do
-  .venv/bin/modal run experiments/visual_binding/native_duality.py::$stage
+  .venv/bin/modal run experiments/visual_binding/duality/native_duality.py::$stage
 done
-.venv/bin/python -m experiments.visual_binding.analyze_native_duality
-.venv/bin/python -m experiments.visual_binding.plot_native_duality
+.venv/bin/python -m experiments.visual_binding.duality.analyze_native_duality
+.venv/bin/python -m experiments.visual_binding.duality.plot_native_duality
 ```
 
 Raw activations live under output/binding_circuit/native-duality. Movement and grid NPZ files here contain matrices, coefficient traces, within-assignment spread and coordinates. JSON summaries record the estimates. Interventions contain logits, sizes, coefficients, labels and environments. In checks.npz site order follows the table and condition order is baseline, projection removal, matched remainder removal, full removal, projection-only restoration.

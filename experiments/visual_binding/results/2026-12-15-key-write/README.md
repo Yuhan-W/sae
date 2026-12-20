@@ -75,9 +75,9 @@ The suffix used for gradients reproduced the original Q stack within 0.41% relat
 Run from the repository root with the pinned model volume and existing frozen spatial fit. The first two commands use an L40S. The final command summarizes locally.
 
 ```sh
-.venv/bin/modal run -m experiments.visual_binding.key_write
-.venv/bin/modal run -m experiments.visual_binding.key_write_confirm::verify_all
-.venv/bin/python -m experiments.visual_binding.analyze_key_write
+.venv/bin/modal run -m experiments.visual_binding.circuits.key_write
+.venv/bin/modal run -m experiments.visual_binding.circuits.key_write_confirm::verify_all
+.venv/bin/python -m experiments.visual_binding.circuits.analyze_key_write
 ```
 
-[Initial experiment](../../key_write.py) · [Follow-up](../../key_write_confirm.py) · [Analysis](../../analyze_key_write.py) · [Gradient and rotation tests](../../tests/test_key_write.py)
+[Initial experiment](../../circuits/key_write.py) · [Follow-up](../../circuits/key_write_confirm.py) · [Analysis](../../circuits/analyze_key_write.py) · [Gradient and rotation tests](../../tests/test_key_write.py)

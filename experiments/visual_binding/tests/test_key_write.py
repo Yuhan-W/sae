@@ -1,6 +1,6 @@
 from types import SimpleNamespace
 import torch
-from experiments.visual_binding.key_write import fields, kl, match_kl, rotate, local_inverse
+from experiments.visual_binding.circuits.key_write import fields, kl, match_kl, rotate, local_inverse
 
 
 def test_key_gradient_and_budget():

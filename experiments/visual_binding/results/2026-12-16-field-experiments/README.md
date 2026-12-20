@@ -55,10 +55,10 @@ Zero-edit candidate logits matched native baselines in every replay batch. Sixte
 Run from the repository root with the archived angular fit, native axes and balanced channel caches. The first five entries require the configured Modal environment. Analysis uses the project's local visualization theme.
 
 ```sh
-PYTHONPATH=. .venv/bin/modal run experiments/visual_binding/field_experiments.py::scan
-PYTHONPATH=. .venv/bin/modal run experiments/visual_binding/field_experiments.py::radial
-PYTHONPATH=. .venv/bin/modal run experiments/visual_binding/field_experiments.py::fields
-PYTHONPATH=. .venv/bin/modal run experiments/visual_binding/field_experiments.py::followup
-PYTHONPATH=. .venv/bin/modal run experiments/visual_binding/field_experiments.py::paired
-.venv/bin/python -m experiments.visual_binding.analyze_field_experiments
+PYTHONPATH=. .venv/bin/modal run experiments/visual_binding/addressing/field_experiments.py::scan
+PYTHONPATH=. .venv/bin/modal run experiments/visual_binding/addressing/field_experiments.py::radial
+PYTHONPATH=. .venv/bin/modal run experiments/visual_binding/addressing/field_experiments.py::fields
+PYTHONPATH=. .venv/bin/modal run experiments/visual_binding/addressing/field_experiments.py::followup
+PYTHONPATH=. .venv/bin/modal run experiments/visual_binding/addressing/field_experiments.py::paired
+.venv/bin/python -m experiments.visual_binding.addressing.analyze_field_experiments
 ```

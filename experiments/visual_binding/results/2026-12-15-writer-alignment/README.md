@@ -85,13 +85,13 @@ Qwen2-VL-7B-Instruct, seed 2026121502. Groups 0–11 for discovery, 12–35 for 
 Run the three GPU drivers in order, then the CPU analysis. The final static chart uses the local data-visualization skill. The removal driver gained an optional plan-builder argument for the follow-up after the first run. Its default is the original plan.
 
 ```sh
-.venv/bin/modal run -m experiments.visual_binding.writer_alignment
-.venv/bin/modal run -m experiments.visual_binding.writer_removal
-.venv/bin/modal run -m experiments.visual_binding.writer_followup::follow
-.venv/bin/python -m experiments.visual_binding.analyze_writer_alignment
-.venv/bin/python -m experiments.visual_binding.plot_writer_alignment
+.venv/bin/modal run -m experiments.visual_binding.circuits.writer_alignment
+.venv/bin/modal run -m experiments.visual_binding.circuits.writer_removal
+.venv/bin/modal run -m experiments.visual_binding.circuits.writer_followup::follow
+.venv/bin/python -m experiments.visual_binding.circuits.analyze_writer_alignment
+.venv/bin/python -m experiments.visual_binding.circuits.plot_writer_alignment
 ```
 
 [Metrics](metrics.json) stores mean and percentile bounds in that order. Removal triples are QK gap, attention gap in percentage points and six-color target-minus-center logit margin. [Matrices](matrices.npz) averages over the 24 measured scenes only. Direct maps have destination × writer layer (16–21) × writer head × reader (L22–27 then head). Full-path head_via maps have reader layer × destination × writer layer (13–21) × writer head. [Group arrays](groups.npz) include discovery scenes and omit the two largest matrices. Per-scene versions of these remain in the local output cache. Source splits apply to last-token writes only. Use the first five components for local branch comparisons and the fixed anchor for cumulative accounting. [Raw outcomes](rows.json.gz) include scene layouts, model metadata, hashes and per-trial logits.
 
-[Measurement](../../writer_alignment.py) · [Interventions](../../writer_removal.py) · [Follow-up](../../writer_followup.py) · [Analysis](../../analyze_writer_alignment.py) · [Plot](../../plot_writer_alignment.py)
+[Measurement](../../circuits/writer_alignment.py) · [Interventions](../../circuits/writer_removal.py) · [Follow-up](../../circuits/writer_followup.py) · [Analysis](../../circuits/analyze_writer_alignment.py) · [Plot](../../circuits/plot_writer_alignment.py)
