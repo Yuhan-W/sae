@@ -31,6 +31,17 @@ from experiments.visual_binding.common import (
 CHUNK_TOL = 1e-3
 
 
+def sae_budget_write(z_i, z_j, sae, indices):
+    dz = z_j - z_i
+    return (dz[:, indices] @ sae.W_dec[:, indices].T) * sae.scale
+
+
+def pca_write(delta, basis):
+    delta = np.asarray(delta, dtype=np.float64)
+    basis = np.asarray(basis, dtype=np.float64)
+    return (delta @ basis) @ basis.T
+
+
 @torch.inference_mode()
 def _site_edits(h_i, h_j, saes, name, prepared, key, pair_index, scopes, budget, device,
                 residual_dtype, *, top_k):
@@ -75,11 +86,10 @@ def _site_edits(h_i, h_j, saes, name, prepared, key, pair_index, scopes, budget,
                 geometry[str(seed)][scope] = {
                     m: float(v) if np.isfinite(v) else None for m, v in metrics.items()}
         if budget:
-            dz = z_j - z_i
             ranking = prepared[f"rank_{key}_s{seed}"][pair_index]
             for k in top_k:
                 indices = torch.as_tensor(ranking[:k], device=device, dtype=torch.long)
-                edit = ((dz[:, indices] @ sae.W_dec[:, indices].T) * sae.scale).cpu().numpy()
+                edit = sae_budget_write(z_i, z_j, sae, indices).cpu().numpy()
                 label = f"sae_s{seed}_k{k}"
                 add(label, edit)
                 add(label + "_nm", edit, matched=True)
@@ -87,7 +97,7 @@ def _site_edits(h_i, h_j, saes, name, prepared, key, pair_index, scopes, budget,
         rank = prepared[f"pcarank_{key}"][pair_index]
         for k in top_k:
             p = prepared[f"pca_{key}"][pair_index, :, :min(k, rank)].astype(np.float64)
-            edit = (delta @ p) @ p.T
+            edit = pca_write(delta, p)
             add(f"pca_k{k}", edit)
             add(f"pca_k{k}_nm", edit, matched=True)
             for r in range(N_RANDOM):

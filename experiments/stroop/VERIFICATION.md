@@ -1,0 +1,136 @@
+# Q2 Stroop: Verification, Provenance, and Full Operator Manual
+
+This document holds the full technical operator commands, artifact schemas, provenance checks, and verification protocols for Q2 Stroop across Phases 0–3. For the high-level research narrative and empirical summary, see [README.md](README.md).
+
+---
+
+## Phase 0: Stimuli and behavior
+
+### Stimulus generator
+
+The generator creates groups of lowercase text images for the [Q2 Stroop study](../../docs/experiments/2026-12-02-q2-stroop.md). Each group shares a glyph mask and a light background across six colored ink variants and one near-black variant.
+
+```sh
+python -m experiments.stroop.dataset --output path/to/stimuli
+```
+
+The default run creates 240 groups across `dev`, `test_iid`, and `test_font` at 448 × 448 pixels with seed `20261202`. Use `--seed` and `--size` to change those settings (minimum 224, divisible by 28). Use `--splits` with comma-separated split names (including `sae_train`), and `--font-dir` to override bundled matplotlib TrueType fonts.
+
+Output layout:
+- `masks/{group_id}.png`: shared grayscale glyph mask per group.
+- `images/{group_id}_{variant}.png`: RGB stimulus for each ink.
+- `contact_sheet.png`: all seven variants for the first group of each word type per split.
+- `manifest.json`: schema, seed, palette, font/generator SHA-256 hashes, templates, candidates, balance counts, and `dataset_id`.
+
+`target_width_fraction` is the nominal box target (0.35–0.65); `ink_bbox` measures actual rendered ink extent (minimum width fraction ~0.32 at default seed). Rerunning with identical settings verifies and returns the existing dataset.
+
+### Behavior scoring
+
+```sh
+python -m experiments.stroop.behavior score --data data/stroop/seed20261202 --output runs/q2_stroop/behavior --revision eed13092ef92e448dd6875b2a00151bd3f7db0ac
+python -m experiments.stroop.behavior summarize --scores runs/q2_stroop/behavior
+```
+
+Scoring merges lowercase and capitalized candidate surface forms with log-sum-exp (`sum_answer_tokens_no_eos`). `run.json` records dataset ID, model/processor provenance, and source hashes; `groups/<group_id>/rows.json` + `complete.json` provide atomic resumable shards. Gate requires `>= 0.90` on `test_iid` letter-string ink accuracy and black-ink word accuracy.
+
+On NYU Burst: `sbatch experiments/stroop/behavior.sbatch` (smoke: `MAX_GROUPS=4 sbatch experiments/stroop/behavior.sbatch`).
+
+---
+
+## Phase 1: Activation capture, geometry, and residual transfer
+
+### Capture and geometry
+
+```sh
+python -m experiments.stroop.capture --data data/stroop/seed20261202 --output runs/q2_stroop/acts --revision eed13092ef92e448dd6875b2a00151bd3f7db0ac
+python -m experiments.stroop.geometry --acts runs/q2_stroop/acts --output runs/q2_stroop/geometry
+```
+
+Captures decoder block outputs at layers `0,3,6,9,12,15,18,21,24,27` for site `a` (glyph-mask pooled visual tokens), site `b` (`" color"` task token), and site `c` (final prompt token). Site `a` is verified identical across prompts (`max_abs_diff = 0.0`). On NYU Burst: `sbatch experiments/stroop/capture.sbatch`.
+
+### Residual transfer
+
+```sh
+MODE=sweep sbatch experiments/stroop/transfer.sbatch
+MODE=test LAYERS_A=6,12 LAYERS_B=21,24 LAYERS_C=21,24,27 sbatch experiments/stroop/transfer.sbatch
+python -m experiments.stroop.transfer summarize --runs runs/q2_stroop/transfer_test
+```
+
+Verifies capture/direction/model/processor provenance before any forward pass. Enforces exact `self` write identity against in-batch baseline (`check_self`), reports `cached` numerical floor, and runs `aligned`, `reversed`, `oracle`, `exchanged` (site `a`), and five norm-matched `random` controls.
+
+---
+
+## Phase 2: SAE training, codes, splice, transfer, and latent geometry
+
+Train three TopK or Matryoshka SAEs per site/layer (`seeds 0, 1, 2`; width 4096, `k = 32`, 6000 steps with AuxK/resampling). For Modal execution, see [MODAL.md](MODAL.md).
+
+| SAE | Site | Layer | Training data |
+| --- | --- | ---: | --- |
+| `a6` | Glyph image tokens | 6 | Stroop glyph + matched background + L6 shape-scene tokens |
+| `a12` | Glyph image tokens | 12 | Stroop glyph + matched background tokens |
+| `c21` | Question tokens | 21 | Stroop question tokens + Q1 generic C4 text activations |
+| `c24` | Question tokens | 24 | Stroop question tokens + generic C4 text activations |
+
+### NYU Burst Phase 2 submission chain
+
+```sh
+c4=$(sbatch --parsable experiments/stroop/sae_generic.sbatch)
+prep=$(PREP=dataset sbatch --parsable experiments/stroop/sae_prep_cpu.sbatch)
+collect=$(sbatch --parsable --kill-on-invalid-dep=yes --dependency=afterok:"${prep%%;*}" \
+    experiments/stroop/sae_collect.sbatch)
+shape=$(PREP=shape sbatch --parsable --kill-on-invalid-dep=yes --dependency=afterok:"${collect%%;*}" \
+    experiments/stroop/sae_prep_cpu.sbatch)
+
+for seed in 0 1 2; do
+    TASKS="a6:$seed a12:$seed" sbatch --partition=c24m170-a100-2 --gres=gpu:2 \
+        --kill-on-invalid-dep=yes --dependency=afterok:"${shape%%;*}" \
+        experiments/stroop/sae_train.sbatch
+    TASKS="c21:$seed c24:$seed" sbatch --partition=c24m170-a100-2 --gres=gpu:2 \
+        --kill-on-invalid-dep=yes --dependency=afterok:"${shape%%;*}:${c4%%;*}" \
+        experiments/stroop/sae_train.sbatch
+done
+```
+
+Codes, transfer, splice, and latent geometry:
+
+```sh
+sbatch experiments/stroop/sae_codes.sbatch
+sbatch experiments/stroop/sae_transfer.sbatch
+python -m experiments.stroop.sae_splice run --data "$DATA" --sae-root "$SAE_ROOT" --output "$OUT" --revision "$MODEL_REVISION"
+python -m experiments.stroop.sae_splice summarize --runs "$OUT"
+python -m experiments.stroop.sae_summary --sae-root "$SAE_ROOT" --collect-root "$COLLECT" --output "$SAE_ROOT" --splice "$OUT/splice_summary.json"
+```
+
+Archived NYU Burst paths for the Phase 2d/2e Matryoshka W (`prefix_weight=0.1`) recipe:
+- Checkpoints: `/scratch/jm11683/sae-q2/runs/q2_stroop/sae_v6_mw` (`c24_s0..s2/sae.pt`)
+- Prepared rankings: `/scratch/jm11683/sae-q2/runs/q2_stroop/sae_codes_v6_mw/prepared`
+- Phase 2e geometry archive: `/scratch/jm11683/sae-q2/runs/q2_stroop/geometry_v7/geometry.json`
+
+---
+
+## Phase 3: Attention circuit, Matryoshka SAE bridge, Qwen2.5-VL replication, and OOD transfer
+
+Design specification: [`docs/experiments/2026-12-20-q2-phase3-circuit-replication.md`](../../docs/experiments/2026-12-20-q2-phase3-circuit-replication.md).
+
+### Pinned model checkpoints
+- `Qwen/Qwen2-VL-7B-Instruct` @ `eed13092ef92e448dd6875b2a00151bd3f7db0ac`
+- `Qwen/Qwen2.5-VL-7B-Instruct` @ `cc594898137f460bfe9f0759e9844b3ce807cfb5`
+
+### Built-in integrity checks
+1. **Native SDPA parity (`attention_hooks.py`):** every unedited capture verifies `(p @ v.float()).to(dtype)` matches native pre-`o_proj` activations (`rtol=1e-5, atol=1e-6` in FP32; `rtol=0.025, atol=0.06` in BF16).
+2. **Exact self-identity (`circuit.py`, `replicate_qwen25.py`):** every intervened trial includes a `self` pass and aborts if `max |delta logit| >= 1e-3`. Identical-donor swaps preserve native SDPA rounding with zero BF16 drift.
+3. **Zero split leakage:** `circuit.py discover` accepts `dev` only and seals `head_selection.json` with a SHA-256 digest; `test` and `ood-transfer` validate that digest and reject any overlap with discovery groups.
+4. **Site-bounded SAE bridge:** `nominate()` emits both full-window (`L15..L27`) and site-bounded (`layer <= 24`) head rankings with separate layer-matched random controls (`site_word_*`, `site_ink_*`, `site_random*`). `_nominate_intrusion()` raises an error on all-zero writes.
+5. **No-refit OOD discipline:** `replicate_qwen25.py ood-transfer` validates that the OOD dataset ID is disjoint from the clean discovery dataset and reuses frozen Phase 1 `directions.npz`, Phase 3a `head_selection.json`, and Phase 2d/2e Matryoshka W checkpoints without refitting.
+
+### Local and NYU Burst verification log (2026-12-20)
+- Local `pytest -q experiments/stroop/tests`: **155 passed, 0 failed, 3 skipped** (3 existing Modal symlink tests require Windows elevation); post-fix `test_circuit.py` + `test_replicate_qwen25.py`: **10 passed** (`78157a6`).
+- Real tiny `Qwen2VLForConditionalGeneration` and `Qwen2_5_VLForConditionalGeneration` verified on both CPU (FP32) and CUDA (BF16) across 139 intervention conditions (`post` and `last` scopes, zero self/identical-donor drift).
+- Archived Phase 0 scores reproduced all eight template-level interference estimates and 95% bootstrap intervals to reported precision.
+- All three Phase 3 `.sbatch` scripts verified with pure LF line endings (`CR=0`) and `bash -n`.
+- **NYU Burst smoke runs (`MAX_GROUPS=2`, `ff9a21a`):** `85637` prep (`42 s`, `0:0`), `85638` Phase 3a (`290 s`, `0:0`, `max_self_abs = 0.0`), `85639` Phase 3b (`474 s`, `0:0`, `max_self_abs = 0.0`).
+- **NYU Burst full runs (`ff9a21a` + OOD recovery `78157a6`):**
+  - `85648` CPU prep (`52 s`, `0:0`): 48 paired OOD groups / 336 images verified.
+  - `85649` Phase 3a (`1,375 s` = `22m 55s`, `0:0`): 36 dev + 96 held-out + 72 SAE bridge groups, `max_self_abs = 0.0`.
+  - `85650` Phase 3b (`2,854 s` = `47m 34s`, `FAILED 1:0`): completed all 132 behavior + 96 transfer + 36 dev / 96 test Qwen2.5 circuit groups (`max_self_abs = 0.0`), stopped at OOD group `ood_clean-0002` with `0.0625` (1 BF16 ULP) due to `lm.norm(hidden[:, -1:])` vs `lm.norm(hidden)[:, -1:]`.
+  - `85670` targeted OOD recovery (`SKIP_QWEN25=1`, `721 s` = `12m 01s`, `0:0`, `78157a6`): all 48 OOD behavior + 48 OOD transfer groups + `summarize` + 3 figure pairs completed with **`max_self_abs = 0.0`** across 192 behavior replays and 288 transfer self-checks (zero BF16 warnings). All 1,886 prior `phase3a`/`qwen25` files verified unchanged by SHA-256; all 24 Stage C artifacts hash-verified locally under `runs/q2_stroop_p3_dl/full/`.
