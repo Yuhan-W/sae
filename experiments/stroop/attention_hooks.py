@@ -6,12 +6,13 @@ from contextlib import contextmanager, nullcontext
 from contextvars import ContextVar
 from dataclasses import dataclass
 from importlib import import_module
+import math
 from typing import Mapping, Sequence
 
 import torch
 from transformers import Qwen2VLForConditionalGeneration, Qwen2_5_VLForConditionalGeneration
 
-from experiments.stroop.behavior import merge_surface_scores, surface_forms
+from experiments.stroop.behavior import merge_surface_scores, surface_forms, surface_mass
 from experiments.visual_binding.model import Backend, last_positions
 
 QWEN2_MODEL = "Qwen/Qwen2-VL-7B-Instruct"
@@ -38,6 +39,7 @@ class Idefics3Backend:
     """Use the checkpoint's own chat template, vision connector and Llama output head."""
 
     candidate_ids = Backend.candidate_ids
+    include_leading_space = True
 
     def __init__(self, model, processor, *, image_splitting=False):
         self.model, self.processor = model.eval(), processor
@@ -420,7 +422,8 @@ def attention_session(backend, layers, visual_span, *, capture=False, interventi
             x = ids if ids is not None else kwargs["inputs_embeds"]
             mask = torch.ones(x.shape[:2], device=x.device, dtype=torch.long)
         width = _prompt_width.get()
-        visual = (_visual_indices(visual_span, ids, mask, backend.model.config.image_token_id)
+        visual = (_visual_indices(visual_span, ids[:, :width] if ids is not None else None,
+                                  mask[:, :width], backend.model.config.image_token_id)
                   if visual_indices is None else visual_indices.reshape(1, -1).expand(len(mask), -1))
         prompt.update(padding=mask, positions=last_positions(mask[:, :width]),
                       visual=visual, capture_post=capture_post,
@@ -497,17 +500,60 @@ def attention_session(backend, layers, visual_span, *, capture=False, interventi
             handle.remove()
 
 
-def merge_logits(candidates, surfaces, scores):
-    """Return the same case-merged fields as a Phase 0 behavior row."""
-    forms, merged = merge_surface_scores(candidates, surfaces, scores)
-    return dict(log_probs=merged, surface_log_probs=forms, prediction=max(merged, key=merged.get))
+def backend_surface_forms(backend, candidate):
+    return surface_forms(candidate, leading_space=getattr(backend, "include_leading_space", False))
+
+
+def surface_sequences(backend, candidates):
+    """Preserve aliases for audit. Backend.candidate_ids normally requires unique encodings."""
+    forms = [s for c in candidates for s in backend_surface_forms(backend, c)]
+    try:
+        return forms, backend.candidate_ids(forms)
+    except (ValueError, KeyError):
+        sequences = []
+        for form in forms:
+            try:
+                seq, = backend.candidate_ids([form])
+            except (ValueError, KeyError):
+                # Small closed-vocabulary tokenizers may only accept bare words.
+                if not form.startswith(" "):
+                    raise
+                seq, = backend.candidate_ids([form.lstrip()])
+            sequences.append(seq)
+        return forms, sequences
+
+
+def merge_logits(candidates, surfaces, scores, *, seqs=None, top1=None, backend=None):
+    """Combine surface probabilities and retain the unrestricted next-token choice."""
+    forms, merged = merge_surface_scores(candidates, surfaces, scores, seqs=seqs)
+    keys = surfaces if seqs is None else seqs
+    result = dict(log_probs=merged, surface_log_probs=forms, prediction=max(merged, key=merged.get),
+                  candidate_mass=surface_mass(scores, keys))
+    if any(s.startswith(" ") for s in surfaces):
+        bare = [i for i, s in enumerate(surfaces) if not s.startswith(" ")]
+        result["bare_candidate_mass"] = surface_mass([scores[i] for i in bare], [keys[i] for i in bare])
+    if top1 is not None:
+        index, logp = top1
+        tokenizer = getattr(getattr(backend, "processor", None), "tokenizer", None)
+        decode = getattr(tokenizer, "decode", None)
+        result.update(top1_vocab_id=index, top1_vocab_prob=math.exp(logp),
+                      top1_vocab_token=decode([index]) if decode else None)
+    return result
+
+
+def merge_batch(backend, candidates, surfaces, seqs, first, scores=None):
+    """Reduce on device before transferring a batch of first-token log probabilities."""
+    if scores is None:
+        scores = first[:, [seq[0] for seq in seqs]]
+    logp, indices = first.max(-1)
+    return [merge_logits(candidates, surfaces, row, seqs=seqs, top1=(idx, lp), backend=backend)
+            for row, idx, lp in zip(scores.tolist(), indices.tolist(), logp.tolist(), strict=True)]
 
 
 @torch.inference_mode()
 def score_stroop_candidates(backend, inputs, candidates, *, hook_cm=None):
     """Sum answer-token log probabilities without EOS. Return one dict or a list for B > 1."""
-    surfaces = [s for c in candidates for s in surface_forms(c)]
-    seqs = backend.candidate_ids(surfaces)
+    surfaces, seqs = surface_sequences(backend, candidates)
     ids = inputs["input_ids"]
     width = ids.size(1)
     mask = inputs.get("attention_mask", torch.ones_like(ids))
@@ -533,5 +579,36 @@ def score_stroop_candidates(backend, inputs, candidates, *, hook_cm=None):
                 scores[:, index] = logp[:, torch.arange(len(seq)), seq].double().sum(1)
     finally:
         _prompt_width.reset(token)
-    result = [merge_logits(candidates, surfaces, row) for row in scores.cpu().tolist()]
+    result = merge_batch(backend, candidates, surfaces, seqs, first, scores)
     return result[0] if len(result) == 1 else result
+
+
+@torch.inference_mode()
+def greedy_generate_stroop(backend, inputs, *, max_new_tokens=6, hook_cm=None):
+    """Greedy full-prefix decoding of one prompt, with edits fixed at its original boundary."""
+    ids = inputs["input_ids"]
+    if len(ids) != 1 or max_new_tokens < 1:
+        raise ValueError("Expected one prompt and a positive generation length.")
+    tokenizer = backend.processor.tokenizer
+    stops = set()
+    for source in (tokenizer, backend.model.generation_config, backend.model.config):
+        eos = getattr(source, "eos_token_id", None)
+        if eos is not None:
+            stops.update(eos if isinstance(eos, (list, tuple)) else [eos])
+    if hasattr(tokenizer, "convert_tokens_to_ids"):
+        end = tokenizer.convert_tokens_to_ids("<end_of_utterance>")
+        if end is not None and end != getattr(tokenizer, "unk_token_id", None):
+            stops.add(end)
+    width = ids.size(1)
+    token = _prompt_width.set(width)
+    try:
+        with hook_cm if hook_cm is not None else nullcontext():
+            generated = backend.model.generate(
+                **inputs, max_new_tokens=max_new_tokens, do_sample=False, num_beams=1, use_cache=False,
+                eos_token_id=sorted(stops) or None, return_dict_in_generate=False)
+    finally:
+        _prompt_width.reset(token)
+    answer = generated[0, width:].tolist()
+    content = answer[:-1] if answer and answer[-1] in stops else answer
+    decode = getattr(tokenizer, "decode", None)
+    return dict(generated_ids=answer, generated_text=decode(content) if decode else "")

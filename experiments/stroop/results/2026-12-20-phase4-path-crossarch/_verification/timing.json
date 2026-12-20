@@ -1,0 +1,58 @@
+{
+  "idefics3": {
+    "first_marker_utc": "2026-12-20T20:48:45.471738+00:00",
+    "first_to_last_marker_s": 231.355,
+    "last_marker_utc": "2026-12-20T20:52:36.827198+00:00",
+    "median_marker_interval_s": 4.913,
+    "n": 48
+  },
+  "idefics3/behavior/dev_path_single": {
+    "first_marker_utc": "2026-12-20T20:45:22.838428+00:00",
+    "first_to_last_marker_s": 73.491,
+    "last_marker_utc": "2026-12-20T20:46:36.329635+00:00",
+    "median_marker_interval_s": 2.534,
+    "n": 30
+  },
+  "idefics3/behavior/ood_unseen_single": {
+    "first_marker_utc": "2026-12-20T20:46:45.828859+00:00",
+    "first_to_last_marker_s": 114.219,
+    "last_marker_utc": "2026-12-20T20:48:40.047713+00:00",
+    "median_marker_interval_s": 2.43,
+    "n": 48
+  },
+  "idefics3/discovery": {
+    "first_marker_utc": "2026-12-20T20:46:37.098428+00:00",
+    "first_to_last_marker_s": 6.057,
+    "last_marker_utc": "2026-12-20T20:46:43.155895+00:00",
+    "median_marker_interval_s": 0.209,
+    "n": 30
+  },
+  "qwen2": {
+    "first_marker_utc": "2026-12-20T20:47:10.389245+00:00",
+    "first_to_last_marker_s": 365.266,
+    "last_marker_utc": "2026-12-20T20:53:15.655448+00:00",
+    "median_marker_interval_s": 7.762,
+    "n": 48
+  },
+  "qwen2/discovery": {
+    "first_marker_utc": "2026-12-20T20:45:19.678444+00:00",
+    "first_to_last_marker_s": 78.955,
+    "last_marker_utc": "2026-12-20T20:46:38.633047+00:00",
+    "median_marker_interval_s": 3.394,
+    "n": 30
+  },
+  "qwen25": {
+    "first_marker_utc": "2026-12-20T20:56:18.986340+00:00",
+    "first_to_last_marker_s": 409.561,
+    "last_marker_utc": "2026-12-20T21:03:08.547406+00:00",
+    "median_marker_interval_s": 8.725,
+    "n": 48
+  },
+  "qwen25/discovery": {
+    "first_marker_utc": "2026-12-20T20:55:03.567954+00:00",
+    "first_to_last_marker_s": 42.978,
+    "last_marker_utc": "2026-12-20T20:55:46.545576+00:00",
+    "median_marker_interval_s": 1.831,
+    "n": 30
+  }
+}

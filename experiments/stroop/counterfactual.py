@@ -359,7 +359,9 @@ def _word_scores(backend, inputs, plans):
 
 
 def _score_fields(score):
-    return dict(prediction=score["prediction"], log_probs=score["log_probs"])
+    fields = ("candidate_mass", "bare_candidate_mass", "top1_vocab_id", "top1_vocab_prob", "top1_vocab_token")
+    return dict(prediction=score["prediction"], log_probs=score["log_probs"],
+                **{key: score[key] for key in fields if key in score})
 
 
 def _run_group(backend, data, group, layers, sets, cells, batch_size):

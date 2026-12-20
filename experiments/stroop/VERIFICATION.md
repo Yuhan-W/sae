@@ -159,8 +159,8 @@ python -m experiments.stroop.plot_phase35 --summary runs/q2_stroop/phase35/summa
     --output runs/q2_stroop/phase35/figures
 ```
 
-On NYU Burst (use `--export=NIL` if the interactive shell inherits `SLURM_EXPORT_ENV=NONE`):
-- Smoke: `MAX_GROUPS=2 sbatch --export=NIL experiments/stroop/phase35_counterfactual.sbatch`
+On NYU Burst (clear inherited `SLURM_GET_USER_ENV` and `SLURM_EXPORT_ENV` if submitting from OOD Jupyter; `--export=NIL` strips shell env vars, so pass `MAX_GROUPS=2` explicitly via `--export=ALL,MAX_GROUPS=2` or omit `--export=NIL` when overriding `MAX_GROUPS`):
+- Smoke: `sbatch --export=ALL,MAX_GROUPS=2 experiments/stroop/phase35_counterfactual.sbatch`
 - Full: `sbatch --export=NIL experiments/stroop/phase35_counterfactual.sbatch`
 
 ### Built-in integrity checks

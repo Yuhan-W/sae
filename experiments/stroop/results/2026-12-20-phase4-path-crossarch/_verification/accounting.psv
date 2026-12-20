@@ -1,0 +1,7 @@
+JobID|JobName|State|Submit|Start|End|Elapsed|ElapsedRaw|ExitCode|NodeList|AllocTRES
+85971|q2-phase4a-qwen|COMPLETED|2026-12-20T20:31:07|2026-12-20T20:32:34|2026-12-20T20:39:33|00:06:59|419|0:0|b-19-5|billing=12,cpu=12,gres/gpu=1,mem=64G,node=1
+85972|q2-phase4b-idefics3|REQUEUED|2026-12-20T20:31:07|2026-12-20T20:32:04|2026-12-20T20:32:05|00:00:01|1|0:0|b-19-8|billing=12,cpu=12,gres/gpu=1,mem=64G,node=1
+85972|q2-phase4b-idefics3|CANCELLED by 4659742|2026-12-20T20:32:06|None|2026-12-20T20:36:05|00:00:00|0|0:0|None assigned|
+85974|q2-phase4b-idefics3|COMPLETED|2026-12-20T20:36:22|2026-12-20T20:37:34|2026-12-20T20:41:15|00:03:41|221|0:0|b-19-3|billing=12,cpu=12,gres/gpu=1,mem=64G,node=1
+85977|q2-phase4a-qwen|COMPLETED|2026-12-20T20:40:27|2026-12-20T20:41:34|2026-12-20T21:03:46|00:22:12|1332|0:0|b-19-21|billing=12,cpu=12,gres/gpu=1,mem=64G,node=1
+85979|q2-phase4b-idefics3|COMPLETED|2026-12-20T20:41:32|2026-12-20T20:42:34|2026-12-20T20:53:07|00:10:33|633|0:0|b-19-9|billing=12,cpu=12,gres/gpu=1,mem=64G,node=1
