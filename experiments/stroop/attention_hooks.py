@@ -1,4 +1,4 @@
-"""Final-token attention dissection and post-image K/V swaps for Qwen VL decoders."""
+"""Attention decomposition and prompt-boundary edits for Qwen VL and Idefics3."""
 
 from __future__ import annotations
 
@@ -18,13 +18,80 @@ QWEN2_MODEL = "Qwen/Qwen2-VL-7B-Instruct"
 QWEN2_REVISION = "eed13092ef92e448dd6875b2a00151bd3f7db0ac"
 QWEN25_MODEL = "Qwen/Qwen2.5-VL-7B-Instruct"
 QWEN25_REVISION = "cc594898137f460bfe9f0759e9844b3ce807cfb5"
+IDEFICS3_MODEL = "HuggingFaceM4/Idefics3-8B-Llama3"
+IDEFICS3_REVISION = "fddb4ff79181e55a994674777e06cd5456ce3dc3"
 
 # Appended answer tokens must never move an edit off the end of the prompt.
 _prompt_width = ContextVar("stroop_prompt_width", default=None)
 
 
+def decoder(backend):
+    backbone = backend.model.model
+    return backbone.text_model if hasattr(backbone, "text_model") else backbone.language_model
+
+
+def head_count(attn):
+    return attn.num_heads if hasattr(attn, "num_heads") else attn.config.num_attention_heads
+
+
+class Idefics3Backend:
+    """Use the checkpoint's own chat template, vision connector and Llama output head."""
+
+    candidate_ids = Backend.candidate_ids
+
+    def __init__(self, model, processor, *, image_splitting=False):
+        self.model, self.processor = model.eval(), processor
+        self.device = next(model.parameters()).device
+        self.processor.tokenizer.padding_side = "left"
+        self.set_image_splitting(image_splitting)
+
+    def set_image_splitting(self, enabled):
+        self.image_splitting = bool(enabled)
+        if hasattr(self.processor, "image_processor"):
+            self.processor.image_processor.do_image_splitting = self.image_splitting
+        if hasattr(self, "stroop_spec"):
+            self.stroop_spec = dict(self.stroop_spec, image_splitting=self.image_splitting,
+                                    processor=self.processor_spec())
+
+    def processor_spec(self):
+        return Backend.describe_processor(self.processor)
+
+    def prepare(self, image, questions):
+        inputs = Backend.prepare(self, image, questions)
+        counts = (inputs["input_ids"] == self.model.config.image_token_id).sum(1)
+        if not self.image_splitting and not (counts == self.processor.image_seq_len).all():
+            raise ValueError("Expected one fixed-length Idefics3 visual sequence per prompt.")
+        return inputs
+
+    def encode(self, image, question):
+        return self.prepare(image, [question])
+
+    @torch.inference_mode()
+    def forward(self, inputs, logit_start=None):
+        # The backbone already applied text_model.norm to the entire sequence.
+        hidden = self.model.model(**inputs, use_cache=False, return_dict=True).last_hidden_state
+        return self.model.lm_head(hidden[:, logit_start:]), {}
+
+
 def load_stroop_backend(model_name, revision, device="cuda", dtype="bfloat16", layers=None,
-                        candidate_batch=8, size=448):
+                        candidate_batch=8, size=448, *, image_splitting=False):
+    if "Idefics3" in model_name:
+        from transformers import AutoProcessor, Idefics3ForConditionalGeneration
+
+        if revision == IDEFICS3_REVISION[:12]:
+            revision = IDEFICS3_REVISION
+        if not revision or len(revision) != 40 or any(c not in "0123456789abcdef" for c in revision):
+            raise ValueError("Pass a 40-character Idefics3 revision.")
+        processor = AutoProcessor.from_pretrained(model_name, revision=revision, use_fast=True)
+        if processor.image_seq_len != 169:
+            raise ValueError("Expected 169 visual tokens per Idefics3 tile.")
+        model = Idefics3ForConditionalGeneration.from_pretrained(
+            model_name, revision=revision, dtype=getattr(torch, dtype), attn_implementation="sdpa")
+        backend = Idefics3Backend(model.to(device), processor, image_splitting=image_splitting)
+        backend.stroop_spec = dict(model=model_name, revision=revision, dtype=dtype,
+                                   processor=backend.processor_spec(), attention="sdpa",
+                                   image_splitting=image_splitting)
+        return backend
     processor = Backend.load_processor(model_name, revision, size)
     cls = (Qwen2_5_VLForConditionalGeneration if "Qwen2.5-VL" in model_name
            else Qwen2VLForConditionalGeneration)
@@ -48,12 +115,14 @@ class Intervention:
     raw_query: bool = False
     row: int | None = None  # Optional independent condition in a batched forward.
     scope: str = "last"
+    reference_row: int | None = None  # Live in-batch baseline for a visual clamp.
 
     def __post_init__(self):
         if self.scope not in ("last", "post"):
             raise ValueError("Attention scope must be 'last' or 'post'.")
-        if self.scope == "post" and self.mode not in ("k_vis", "v_vis"):
-            raise ValueError("Only k_vis and v_vis support post-image scope.")
+        if self.scope == "post" and self.mode not in (
+                "k_vis", "v_vis", "all_attn", "mlp_replace", "mlp_zero", "self"):
+            raise ValueError(f"{self.mode} does not support post-image scope.")
 
 
 def head_residual_write(attn_module, head_slice, head_idx=None):
@@ -61,7 +130,7 @@ def head_residual_write(attn_module, head_slice, head_idx=None):
     dim = attn_module.head_dim
     weight = attn_module.o_proj.weight
     if head_idx is not None:
-        if not 0 <= head_idx < attn_module.num_heads:
+        if not 0 <= head_idx < head_count(attn_module):
             raise IndexError(head_idx)
         block = weight[:, head_idx * dim:(head_idx + 1) * dim]
         return torch.nn.functional.linear(head_slice.float(), block.float())
@@ -131,19 +200,59 @@ def _swap_visual(edit, target, r, h):
     return modified
 
 
+def _rotate(attn, impl, q, k, tables):
+    if hasattr(impl, "apply_multimodal_rotary_pos_emb"):
+        return impl.apply_multimodal_rotary_pos_emb(q, k, *tables, attn.rope_scaling["mrope_section"])
+    return impl.apply_rotary_pos_emb(q, k, *tables)
+
+
+def _post_tokens(tensor, prompt):
+    """Right-align post-image tokens at the final prompt position, excluding padding."""
+    positions = prompt["positions"]
+    width = prompt["post_width"]
+    indices = positions[:, None] + torch.arange(1 - width, 1, device=tensor.device)
+    rows = torch.arange(len(tensor), device=tensor.device)[:, None]
+    valid = (indices > prompt["visual"][:, -1:]) & prompt["padding"][rows, indices].bool()
+    return tensor[rows, indices], indices, valid
+
+
+def _write_post(tensor, prompt, edit, key):
+    """Transplant the shared suffix. Longer receivers retain their unmatched prefix."""
+    _, indices, valid = _post_tokens(tensor, prompt)
+    rows = torch.arange(len(tensor), device=tensor.device)
+    if edit.row is not None:
+        rows = rows[edit.row:edit.row + 1]
+    if edit.mode == "mlp_zero":
+        source = 0
+    else:
+        donor = edit.donor[key].expand(len(tensor), *edit.donor[key].shape[1:])
+        width = min(indices.size(1), donor.size(1))
+        if not width:
+            return
+        indices = indices[:, -width:]
+        valid = valid[:, -width:] & edit.donor["post_valid"].expand(len(tensor), -1)[:, -width:]
+        source = donor[rows, -width:].to(tensor.dtype)
+    r, t = rows[:, None], indices[rows]
+    previous = tensor[r, t]
+    if edit.heads is not None:
+        patched = previous.clone()
+        patched[:, :, list(edit.heads)] = source[:, :, list(edit.heads)]
+        source = patched
+    mask = valid[rows].view(*t.shape, *([1] * (tensor.ndim - 2)))
+    tensor[r, t] = torch.where(mask, source, previous)
+
+
 def _decompose(attn, data, native, prompt, edits, glyph, verify):
     """Apply Q/K/V edits before a single softmax, then compose the output edits."""
     impl = import_module(type(attn).__module__)
-    rotate = impl.apply_multimodal_rotary_pos_emb
-    section = attn.rope_scaling["mrope_section"]
     tables = data["position_embeddings"]
     positions, visual = prompt["positions"], prompt["visual"]
     b, length, _ = native.shape
-    dim, nh = attn.head_dim, attn.num_heads
+    dim, nh = attn.head_dim, head_count(attn)
     rows = torch.arange(b, device=native.device)
     ref = native[rows, positions].reshape(b, nh, dim)
     q0, k, v = (data[name].view(b, length, -1, dim).transpose(1, 2) for name in "qkv")
-    queries, k = rotate(q0, k, *tables, section)
+    queries, k = _rotate(attn, impl, q0, k, tables)
     k, v = (impl.repeat_kv(x, attn.num_key_value_groups) for x in (k, v))
     q, q0 = (x[rows, :, positions].unsqueeze(2) for x in (queries, q0))
     vi = visual[:, None, :, None].expand(-1, nh, -1, dim)
@@ -151,7 +260,7 @@ def _decompose(attn, data, native, prompt, edits, glyph, verify):
     image_q = q.clone()
     changed = torch.zeros((b, nh), device=native.device, dtype=torch.bool)
     # Earlier queries get only post-scope edits. The final query composes both scopes.
-    post = any(edit.scope == "post" for edit in edits)
+    post = any(edit.scope == "post" and edit.mode in ("k_vis", "v_vis") for edit in edits)
     if post:
         post_k, post_v = kv.clone(), vv.clone()
         post_heads = torch.zeros_like(changed)
@@ -176,8 +285,9 @@ def _decompose(attn, data, native, prompt, edits, glyph, verify):
             changed[r, h] = True
             if edit.raw_query or "q" not in edit.donor:
                 raw = edit.donor["q_raw"].expand(b, -1, -1, -1)
-                cos, sin = (x[:, rows, positions].unsqueeze(2) for x in tables)
-                source, _ = rotate(raw, raw, cos, sin, section)
+                final_tables = tuple(x.expand(*x.shape[:-3], b, -1, -1)[..., rows, positions, :]
+                                     .unsqueeze(-2) for x in tables)
+                source, _ = _rotate(attn, impl, raw, raw, final_tables)
             else:
                 source = edit.donor["q"]
             image_q[r, h] = source.expand_as(q)[r, h]
@@ -208,7 +318,6 @@ def _decompose(attn, data, native, prompt, edits, glyph, verify):
             vis[r, h] = (w @ values.float()).squeeze(2)
             total[r, h] = vis[r, h] + text[r, h]
             continue
-        changed[r, h] = True
         parts = {"all_attn": "total", "vis_ov": "vis_only", "text_ov": "text_only"}
         if edit.mode in ("head_zero", "head_replace"):
             part = edit.part
@@ -220,6 +329,7 @@ def _decompose(attn, data, native, prompt, edits, glyph, verify):
             raise ValueError(f"Unknown attention part {part}")
         if part == "total" and edit.mode != "head_zero":
             # Use the actual donor SDPA output, including native rounding.
+            changed[r, h] = True
             source = edit.donor.get("native_head", edit.donor["head_out"])
             total[r, h] = source.float().expand_as(total)[r, h]
             vis[r, h] = edit.donor["vis_ov"].expand_as(vis)[r, h]
@@ -227,8 +337,14 @@ def _decompose(attn, data, native, prompt, edits, glyph, verify):
         else:
             for name, target, slice_name in (("vis_ov", vis, "vis_only"), ("text_ov", text, "text_only")):
                 if part in ("total", slice_name):
-                    target[r, h] = (0 if edit.mode == "head_zero" else
-                                    edit.donor[name].expand_as(target)[r, h])
+                    if edit.mode == "head_zero":
+                        source = 0
+                    elif edit.reference_row is not None and b > 1:
+                        source = target[edit.reference_row:edit.reference_row + 1, h]
+                    else:
+                        source = edit.donor[name].expand_as(target)[r, h]
+                    changed[r, h] |= (target[r, h] != source).any(-1)
+                    target[r, h] = source
             total[r, h] = vis[r, h] + text[r, h]
     # Unselected heads (including every self write) retain native SDPA rounding.
     updated = torch.where(changed[..., None], total.to(ref.dtype), ref)
@@ -237,10 +353,9 @@ def _decompose(attn, data, native, prompt, edits, glyph, verify):
                   vis_weights=weights.squeeze(2), vis_mass=weights.sum(-1).squeeze(2))
     if glyph is not None:
         result["glyph_mass"] = (weights * _region(glyph, vv).mT).sum(-1).squeeze(2)
-    if not edits:
-        return result, None
-    output = native.clone()
-    output[rows, positions] = updated.flatten(1)
+    output = native.clone() if edits else native
+    if edits:
+        output[rows, positions] = updated.flatten(1)
     if post:
         # Restrict the extra attention matrix to the short post-image interval.
         # Rows can have different image ends and final prompt positions.
@@ -256,25 +371,44 @@ def _decompose(attn, data, native, prompt, edits, glyph, verify):
             write = active[:, :, None] & post_heads[:, None, :]
             edited = (image_part + text_part).transpose(1, 2).to(native.dtype)
             target.copy_(torch.where(write[..., None], edited, target))
-    return result, output
+    for edit in edits:
+        if edit.mode == "all_attn" and edit.scope == "post":
+            _write_post(output.view(b, length, nh, dim), prompt, edit, "native_post")
+    if prompt["capture_post"]:
+        tokens, _, valid = _post_tokens(output.view(b, length, nh, dim), prompt)
+        result.update(native_post=tokens, post_valid=valid)
+    return result, output if edits else None
 
 
 @contextmanager
 def attention_session(backend, layers, visual_span, *, capture=False, interventions=None,
-                      glyph_mask=None, verify_native=True):
+                      glyph_mask=None, verify_native=True, capture_post=False,
+                      capture_mlp=False, mlp_interventions=None, visual_indices=None,
+                      capture_fields=None):
     """Yield layer-indexed captures. Spans use padded indices, or None infers from image IDs.
 
     A layer accepts one Intervention or a sequence. Q/K/V changes compose first,
     then output edits in list order. Captures stay at the final prompt token.
     Post-scope swaps also edit earlier queries after the image. Teacher-forced
     answer tokens never extend the edit interval in score_stroop_candidates.
+
+    Set capture_post for native_post (batch, tokens, heads, head_dim).
+    Set capture_mlp for mlp_out (batch, width) and mlp_post (batch, tokens, width).
+    post_valid masks both right-aligned captures. Explicit indices support tiled images.
     """
-    blocks = backend.model.model.language_model.layers
+    blocks = decoder(backend).layers
     layers = tuple(layers)
-    plan = {layer: (edits,) if isinstance(edits, Intervention) else tuple(edits)
-            for layer, edits in (interventions or {}).items()}
-    has_post = any(edit.scope == "post" for edits in plan.values() for edit in edits)
-    if (set(plan) - set(layers) or len(set(layers)) != len(layers)
+    plan, mlps = {}, {}
+    for mapping in (interventions, mlp_interventions):
+        for layer, edits in (mapping or {}).items():
+            for edit in (edits,) if isinstance(edits, Intervention) else edits:
+                is_mlp = mapping is mlp_interventions or edit.mode.startswith("mlp_")
+                if is_mlp and (edit.mode not in ("self", "mlp_zero", "mlp_replace") or edit.heads is not None):
+                    raise ValueError("MLP edits apply to whole blocks.")
+                (mlps if is_mlp else plan).setdefault(layer, []).append(edit)
+    has_post = capture_post or capture_mlp or bool(mlps) or any(
+        edit.scope == "post" for edits in plan.values() for edit in edits)
+    if ((set(plan) | set(mlps)) - set(layers) or len(set(layers)) != len(layers)
             or any(i < 0 or i >= len(blocks) for i in layers)):
         raise ValueError("Check layer indices and intervention keys.")
     traces, handles, prompt = {}, [], {}
@@ -286,11 +420,14 @@ def attention_session(backend, layers, visual_span, *, capture=False, interventi
             x = ids if ids is not None else kwargs["inputs_embeds"]
             mask = torch.ones(x.shape[:2], device=x.device, dtype=torch.long)
         width = _prompt_width.get()
+        visual = (_visual_indices(visual_span, ids, mask, backend.model.config.image_token_id)
+                  if visual_indices is None else visual_indices.reshape(1, -1).expand(len(mask), -1))
         prompt.update(padding=mask, positions=last_positions(mask[:, :width]),
-                      visual=_visual_indices(visual_span, ids, mask, backend.model.config.image_token_id),
+                      visual=visual, capture_post=capture_post,
                       suffix=width is not None and mask.size(1) > width)
         if has_post:
             prompt["post_range"] = (int(prompt["visual"][:, -1].min()) + 1, int(prompt["positions"].max()))
+            prompt["post_width"] = max(0, int((prompt["positions"] - visual[:, -1]).max()))
 
     def bind(layer):
         attn = blocks[layer].self_attn
@@ -316,10 +453,35 @@ def attention_session(backend, layers, visual_span, *, capture=False, interventi
             trace, output = _decompose(attn, data, native, prompt, edits, glyph_mask, verify_native and not plan)
             data.clear()
             if capture and not prompt["suffix"]:
-                traces[layer] = {k: v.detach() for k, v in trace.items()}
+                traces[layer] = {k: v.detach() for k, v in trace.items()
+                                 if capture_fields is None or k in capture_fields}
             if output is not None:
                 return (output, *args[1:])
 
+        def write_mlp(_module, args, output):
+            items = mlps.get(layer, ())
+            values = output.clone() if items else output
+            rows = torch.arange(len(values), device=values.device)
+            positions = prompt["positions"]
+            for edit in items:
+                if edit.mode == "self":
+                    continue
+                if edit.row is not None and not 0 <= edit.row < len(values):
+                    raise IndexError("Invalid MLP condition row")
+                if edit.scope == "post":
+                    _write_post(values, prompt, edit, "mlp_post")
+                else:
+                    r = rows if edit.row is None else rows[edit.row:edit.row + 1]
+                    values[r, positions[r]] = (0 if edit.mode == "mlp_zero" else
+                                               edit.donor["mlp_out"].expand(len(values), -1)[r])
+            if capture and not prompt["suffix"]:
+                tokens, _, valid = _post_tokens(values, prompt)
+                traces[layer].update(mlp_out=values[rows, positions].detach(),
+                                     mlp_post=tokens.detach(), post_valid=valid)
+            return values
+
+        if capture_mlp or layer in mlps:
+            handles.append(blocks[layer].mlp.register_forward_hook(write_mlp))
         handles.append(attn.register_forward_pre_hook(before, with_kwargs=True))
         for name in "qkv":
             handles.append(getattr(attn, f"{name}_proj").register_forward_hook(save(name)))
