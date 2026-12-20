@@ -1,0 +1,69 @@
+{
+  "dataset_id": "6fb5ff0bea2a5fe868543a95c11852553ec531e4786bae6e9743c495925d6f33",
+  "gate_interval": "bootstrap_ci",
+  "models": {
+    "qwen2": {
+      "gate1": false,
+      "gate1_checks": {
+        "conflict_far_wins_at_least_0.75": false,
+        "conflict_far_wins_lower_above_0.60": false,
+        "conflict_short_wins_at_least_0.75": false,
+        "conflict_short_wins_lower_above_0.60": false,
+        "dual_neg_above_0.65": false,
+        "dual_pos_above_0.65": false
+      },
+      "gate2": false,
+      "gate2_checks": {
+        "arm_slope_lower_above_zero": false,
+        "balanced_accuracy_at_least_0.75": false,
+        "balanced_accuracy_lower_above_0.65": false,
+        "dist_slope_lower_above_zero": true,
+        "reach_auc_at_least_0.80": false
+      },
+      "go": false
+    },
+    "qwen25": {
+      "gate1": false,
+      "gate1_checks": {
+        "conflict_far_wins_at_least_0.75": false,
+        "conflict_far_wins_lower_above_0.60": false,
+        "conflict_short_wins_at_least_0.75": false,
+        "conflict_short_wins_lower_above_0.60": false,
+        "dual_neg_above_0.65": false,
+        "dual_pos_above_0.65": false
+      },
+      "gate2": false,
+      "gate2_checks": {
+        "arm_slope_lower_above_zero": false,
+        "balanced_accuracy_at_least_0.75": false,
+        "balanced_accuracy_lower_above_0.65": false,
+        "dist_slope_lower_above_zero": true,
+        "reach_auc_at_least_0.80": false
+      },
+      "go": false
+    },
+    "qwen3": {
+      "gate1": false,
+      "gate1_checks": {
+        "conflict_far_wins_at_least_0.75": false,
+        "conflict_far_wins_lower_above_0.60": false,
+        "conflict_short_wins_at_least_0.75": false,
+        "conflict_short_wins_lower_above_0.60": false,
+        "dual_neg_above_0.65": false,
+        "dual_pos_above_0.65": false
+      },
+      "gate2": false,
+      "gate2_checks": {
+        "arm_slope_lower_above_zero": true,
+        "balanced_accuracy_at_least_0.75": false,
+        "balanced_accuracy_lower_above_0.65": false,
+        "dist_slope_lower_above_zero": true,
+        "reach_auc_at_least_0.80": false
+      },
+      "go": false
+    }
+  },
+  "n_groups": 60,
+  "seed": 20261222,
+  "verdict": "NO-GO"
+}
