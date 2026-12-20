@@ -1,0 +1,59 @@
+{
+  "all": {
+    "relative_fit": 0.33812910032253785,
+    "median_cosine": 0.8328294119045989,
+    "actual": {
+      "target_above_center": 144,
+      "rank_first": 144,
+      "gap": 4.4370370578756955,
+      "peak": 128
+    },
+    "predicted": {
+      "target_above_center": 144,
+      "rank_first": 104,
+      "gap": 0.831923153676467,
+      "peak": 80
+    }
+  },
+  "gain": 3.478389173103361,
+  "oracle": {
+    "relative_fit": 0.7226086123478368,
+    "median_cosine": 0.8438838335547743,
+    "actual": {
+      "target_above_center": 144,
+      "rank_first": 144,
+      "gap": 4.4370370578756955,
+      "peak": 128
+    },
+    "predicted": {
+      "target_above_center": 144,
+      "rank_first": 100,
+      "gap": 2.953236256254165,
+      "peak": 75
+    }
+  },
+  "held_out": {
+    "relative_fit": 0.6859862272768344,
+    "median_cosine": 0.8297206570112593,
+    "actual": {
+      "target_above_center": 108,
+      "rank_first": 108,
+      "gap": 4.431069468315968,
+      "peak": 94
+    },
+    "predicted": {
+      "target_above_center": 108,
+      "rank_first": 78,
+      "gap": 2.89001418000017,
+      "peak": 60
+    }
+  },
+  "unpooled": {
+    "gain": 3.2865047650424017,
+    "relative_fit": 0.5989459820323622
+  },
+  "pooled_check": {
+    "gain": 3.474697809358281,
+    "relative_fit": 0.6856585282009858
+  }
+}

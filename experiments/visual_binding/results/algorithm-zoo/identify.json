@@ -1,0 +1,138 @@
+{
+  "coordinate": {
+    "train": 174,
+    "test": 1211,
+    "coordinate": {
+      "relative_error": 1.3498726938680575e-05,
+      "coefficients": [
+        3.9998916421016992
+      ],
+      "top1": 1211
+    },
+    "fourier": {
+      "relative_error": 0.8166566274385515,
+      "coefficients": [
+        23.15740538869352
+      ],
+      "top1": 1211
+    },
+    "id": {
+      "relative_error": 0.8783826292838633,
+      "coefficients": [
+        80.05746555524796
+      ],
+      "top1": 1211
+    },
+    "joint": {
+      "relative_error": 1.3388711098210383e-05,
+      "coefficients": [
+        3.9998935358409557,
+        5.970477099911527e-06,
+        -0.0001944881637273693
+      ],
+      "top1": 1211
+    }
+  },
+  "fourier": {
+    "train": 174,
+    "test": 1211,
+    "coordinate": {
+      "relative_error": 0.8300457147548125,
+      "coefficients": [
+        0.2450924711695146
+      ],
+      "top1": 1211
+    },
+    "fourier": {
+      "relative_error": 7.350712598741899e-06,
+      "coefficients": [
+        3.999860386035425
+      ],
+      "top1": 1211
+    },
+    "id": {
+      "relative_error": 0.5603176488363368,
+      "coefficients": [
+        13.93639744616252
+      ],
+      "top1": 1211
+    },
+    "joint": {
+      "relative_error": 7.0376367038470245e-06,
+      "coefficients": [
+        2.3477474100689786e-07,
+        3.9998713981800114,
+        -6.474018797206656e-05
+      ],
+      "top1": 1211
+    }
+  },
+  "id": {
+    "train": 174,
+    "test": 1211,
+    "coordinate": {
+      "relative_error": 0.8807992591722399,
+      "coefficients": [
+        0.046470658086466284
+      ],
+      "top1": 1211
+    },
+    "fourier": {
+      "relative_error": 0.5601106136361839,
+      "coefficients": [
+        0.7643425442800241
+      ],
+      "top1": 1211
+    },
+    "id": {
+      "relative_error": 4.681711917140906e-15,
+      "coefficients": [
+        3.999852543433523
+      ],
+      "top1": 1211
+    },
+    "joint": {
+      "relative_error": 2.349383686328255e-16,
+      "coefficients": [
+        -0.0,
+        -3.4406640820721103e-16,
+        3.9998525434335432
+      ],
+      "top1": 1211
+    }
+  },
+  "hybrid": {
+    "train": 174,
+    "test": 1211,
+    "coordinate": {
+      "relative_error": 0.0684597843734057,
+      "coefficients": [
+        1.4304849237858939
+      ],
+      "top1": 1211
+    },
+    "fourier": {
+      "relative_error": 0.7744062478096743,
+      "coefficients": [
+        9.307202773002988
+      ],
+      "top1": 1211
+    },
+    "id": {
+      "relative_error": 0.8483227845701286,
+      "coefficients": [
+        32.66457184828133
+      ],
+      "top1": 1211
+    },
+    "joint": {
+      "relative_error": 1.2864839647656663e-05,
+      "coefficients": [
+        1.333297923538566,
+        1.3332924562190378,
+        1.3331977716939496
+      ],
+      "top1": 1211
+    }
+  }
+}

@@ -1,0 +1,57 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Visual attention after one L21 write</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f6f8;color:#17253a;font:15px/1.45 -apple-system,system-ui,sans-serif}main{max-width:1120px;margin:auto;padding:28px 22px}h1{font-size:clamp(22px,3vw,32px);letter-spacing:-.03em;margin:0}p{margin:7px 0 14px;color:#465468}header,.controls,.slider,.plots,.legend{display:flex;flex-wrap:wrap;align-items:center;gap:12px}header,.slider,.legend{justify-content:space-between}section{background:white;border:1px solid #dce2eb;padding:18px;border-radius:12px;margin:15px 0}label{display:grid;gap:5px;font-size:13px}select,button{font:inherit;background:white;border:1px solid #bcc6d3;color:inherit;border-radius:6px;padding:8px;cursor:pointer}button:hover{background:#eff4fb}input{accent-color:#355995;width:100%;margin:12px 0}#angle{font-weight:700;font-size:21px}figure{flex:1;margin:0;min-width:0}figcaption{font-weight:600;margin-bottom:8px}canvas,img{width:100%;display:block;aspect-ratio:1}small{color:#536078}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}td,th{border-bottom:1px solid #e0e5ec;text-align:right;padding:7px 4px}td:first-child,th:first-child{text-align:left}i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}tr.on{background:#eff4fb}.legend{font-size:13px;margin-top:12px}.grad{height:9px;width:110px;display:inline-block;margin:0 6px;background:linear-gradient(90deg,#08071a,#501570,#b33754,#f78318,#fcffa4)}@media(max-width:700px){main{padding:14px 10px}section{padding:10px}.plots{gap:8px}.plots figure:first-child{flex:0 0 100%}img{width:54%;margin:auto}body{font-size:13px}td,th{padding:6px 2px}.controls{gap:6px}}
+</style>
+<main><h1>Visual attention after one L21 write</h1><p>Qwen2-VL-7B · Last prompt token · Eight selected sweeps</p>
+<div class="controls"><label>Scene and target hits<select id="scene"></select></label><label>Layer<select id="layer"><option value="-1">L22–27</option></select></label><label>Head<select id="head"><option value="-1">All 28</option></select></label></div>
+<section><header><b id="prompt"></b><span id="reply"></span></header><p id="target"></p>
+<div class="slider"><span id="angle"></span><div id="shortcuts"></div></div><input type="range" id="slider" min="0" max="17" value="9" aria-label="Command angle">
+<div class="plots"><figure><figcaption>Input</figcaption><img id="input" alt="Original scene"></figure><figure><figcaption>Before the write</figcaption><canvas id="before"></canvas></figure><figure><figcaption id="caption"></figcaption><canvas id="after"></canvas></figure></div>
+<div class="legend"><span>0 <span class="grad"></span> <span id="peak"></span></span><span id="hover">Hover on a map for patch weights</span></div></section>
+<section><header><b>Attention to object regions</b><span id="total"></span></header>
+<table><thead><tr><th>Region</th><th>Angle</th><th>Base</th><th>Current</th><th>Logit</th></tr></thead><tbody id="rows"></tbody></table>
+<p>Percentages use the full attention row, including text. Each overlapping patch goes to the object covering more pixels. Logits always describe the whole model. Shading marks its highest-ranked color among six candidates.</p>
+<small>Maps average the selected heads and layers. White outlines trace the objects. A shared power scale (0.45) spans all 18 frames for the current selection. Angles run from the horizontal axis toward the vertical axis within the occupied quadrant. Scores count the three physical targets only.</small></section></main>
+<script>
+const cases=/*DATA*/;
+const el=id=>document.getElementById(id), select=el("scene"), slider=el("slider"), layer=el("layer"), head=el("head");
+let c,values,maps,peak;
+cases.forEach((r,i)=>select.add(new Option('Scene '+r.i+'  ·  '+r.gap+'° gap  ·  '+r.hits+'/3',i)));
+for(let j=0;j<6;j++)layer.add(new Option('L'+(22+j),j));
+for(let j=0;j<28;j++)head.add(new Option('H'+j,j));
+const palette=[[8,7,26],[80,21,112],[179,55,84],[247,131,24],[252,255,164]];
+function draw(id,map){
+ const canvas=el(id); canvas.width=canvas.height=896;const ctx=canvas.getContext('2d');ctx.scale(2,2);
+ map.forEach((v,i)=>{let u=4*Math.pow(v/peak,.45),a=Math.min(3,Math.floor(u));ctx.fillStyle='rgb('+palette[a].map((x,k)=>Math.round(x+(u-a)*(palette[a+1][k]-x))).join(',')+')';ctx.fillRect(i%16*28,Math.floor(i/16)*28,28,28)});
+ for(const line of c.lines){ctx.beginPath();for(const [x,y] of line)ctx.lineTo(x+.5,y+.5);ctx.closePath();for(const [color,width] of [['#111',4],['white',2]]){ctx.lineWidth=width;ctx.strokeStyle=color;ctx.stroke()}}
+}
+function measure(){
+ maps=Array.from({length:18},(_,t)=>{let m=new Float64Array(256),count=0;
+ for(let l=0;l<6;l++)for(let h=0;h<28;h++){
+ if((layer.value>=0&&l!=layer.value)||(head.value>=0&&h!=head.value))continue;
+ count++;let off=((t*6+l)*28+h)*256;for(let p=0;p<256;p++)m[p]+=values[off+p]*100}
+ return m.map(x=>x/count)});
+ peak=Math.max(...maps.map(m=>Math.max(...m)));el('peak').textContent=peak.toPrecision(3)+'% per patch';draw('before',maps[0]);show()
+}
+function show(){
+ let t=+slider.value,deg=t*5,ix=[0,...c.targets].indexOf(deg);
+ el('angle').textContent=t?deg+'°':'Base';el('caption').textContent=t?'Write at '+deg+'°':'Base';
+ el('reply').textContent='Answer · '+c.answers[t];el('target').textContent=ix<0?'Between target commands':(t?'Target':'Center')+' · '+c.objects[ix].color+' '+c.objects[ix].shape+'   /   '+(c.objects[ix].color===c.answers[t]?'Hit':'Miss');
+ draw('after',maps[t]);el('rows').innerHTML='';
+ const pct=x=>x<.01?x.toPrecision(2)+'%':x.toFixed(2)+'%';
+ for(const [j,o] of c.objects.entries()){
+ const mass=k=>pct(maps[k].reduce((sum,v,p)=>sum+(c.assigned[p]===j?v:0),0));
+ const tr=el('rows').insertRow();if(o.color===c.answers[t])tr.className='on';
+ tr.insertCell().innerHTML='<i style="background:'+o.color+'"></i>'+o.color+' '+o.shape;
+ for(const val of [j?c.targets[j-1]+'°':'Center',mass(0),mass(t),c.scores[t][c.colors.indexOf(o.color)].toFixed(2)])tr.insertCell().textContent=val}
+ el('total').textContent='All visual patches · '+pct(maps[t].reduce((a,b)=>a+b));el('hover').textContent='Hover on a map for patch weights'
+}
+function load(){
+ c=cases[select.value];values=new Float32Array(Uint8Array.from(atob(c.data),s=>s.charCodeAt(0)).buffer);
+ el('input').src='data:image/png;base64,'+c.image;el('prompt').textContent=c.question;el('shortcuts').innerHTML='';
+ for(const d of [0,...c.targets]){let b=document.createElement('button');b.textContent=d?d+'°':'Base';b.onclick=()=>{slider.value=d/5;show()};el('shortcuts').append(b)}measure()
+}
+for(const id of ['before','after'])el(id).onmousemove=e=>{let r=e.target.getBoundingClientRect(),x=Math.floor(16*(e.clientX-r.left)/r.width),y=Math.floor(16*(e.clientY-r.top)/r.height);el('hover').textContent='Row '+(y+1)+' · Column '+(x+1)+'   /   '+maps[id==='before'?0:+slider.value][y*16+x].toPrecision(4)+'%'};
+select.onchange=load;layer.onchange=head.onchange=measure;slider.oninput=show;load()
+</script></html>

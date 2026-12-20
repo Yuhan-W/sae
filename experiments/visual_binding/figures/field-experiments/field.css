@@ -1,0 +1,21 @@
+/* Styles shared by the field-experiments figures. */
+:root {
+  --paper: #ffffff;
+  --ink: #1c1d22;
+  --muted: #676a72;
+  --faint: #a0a2a9;
+  --rule: #e4e5ea;
+  --sans: "Schibsted Grotesk", system-ui, sans-serif;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { width: 1056px; background: var(--paper); color: var(--ink); font: 400 15px/1.45 var(--sans); -webkit-font-smoothing: antialiased; }
+.figure { padding: 34px 40px 26px; }
+.figure > h1 { font: 600 19px/1.3 var(--sans); letter-spacing: -.005em; max-width: 976px; }
+.note { font-size: 12.5px; color: var(--faint); margin-top: 18px; max-width: 940px; }
+.label { font-size: 13.5px; color: var(--muted); }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 22px; align-items: center; font-size: 13.5px; color: var(--muted); }
+.legend .k { display: inline-flex; align-items: center; gap: 7px; }
+.legend svg { display: block; flex: none; }
+svg { display: block; overflow: visible; }
+text { font-family: var(--sans); }
+.m { white-space: nowrap; }

@@ -1,0 +1,1091 @@
+[
+  {
+    "w": 0,
+    "xy_share": 0.21508707285737755,
+    "natural": {
+      "n": 384,
+      "correct": 384,
+      "ties": 0,
+      "margin": 0.996614937277433,
+      "min_margin": 0.9959490783109921
+    },
+    "delete": {
+      "n": 384,
+      "correct": 384,
+      "ties": 0,
+      "margin": 0.996614937277433,
+      "min_margin": 0.9959490783109921
+    },
+    "corners": {
+      "delete_coordinate": {
+        "n": 256,
+        "correct": 256,
+        "ties": 0,
+        "margin": 0.9964482146116912,
+        "min_margin": 0.9959490783109921
+      },
+      "zero_slope": {
+        "n": 256,
+        "correct": 256,
+        "ties": 0,
+        "margin": 0.9964482146116912,
+        "min_margin": 0.9959490783109921
+      },
+      "held_add": {
+        "n": 256,
+        "correct": 256,
+        "ties": 0,
+        "margin": 0.9999999999533673,
+        "min_margin": 0.9999999999067347
+      },
+      "exact_xy_remove": {
+        "n": 256,
+        "correct": 256,
+        "ties": 0,
+        "margin": 0.9964482146116912,
+        "min_margin": 0.9959490783109921
+      },
+      "exact_xy_only": {
+        "n": 256,
+        "correct": 0,
+        "ties": 0,
+        "margin": -0.9989511483746101,
+        "min_margin": -0.9989511484883178
+      },
+      "natural": {
+        "n": 256,
+        "correct": 256,
+        "ties": 0,
+        "margin": 0.9964482146116912,
+        "min_margin": 0.9959490783109921
+      },
+      "k_add": {
+        "n": 256,
+        "correct": 256,
+        "ties": 0,
+        "margin": 1.0,
+        "min_margin": 1.0
+      },
+      "k_natural_budget": {
+        "n": 256,
+        "correct": 0,
+        "ties": 0,
+        "margin": -0.8981483970570201,
+        "min_margin": -0.9279131543995442
+      },
+      "cardinal_add": {
+        "n": 256,
+        "correct": 0,
+        "ties": 0,
+        "margin": -0.9825762297905192,
+        "min_margin": -0.9979305960283593
+      },
+      "remove": {
+        "n": 256,
+        "correct": 256,
+        "ties": 0,
+        "margin": 0.9531823932589394,
+        "min_margin": 0.9515922035761175
+      },
+      "restore": {
+        "n": 256,
+        "correct": 0,
+        "ties": 0,
+        "margin": -0.9977011195120673,
+        "min_margin": -0.9994983293518784
+      },
+      "eu_remove": {
+        "n": 256,
+        "correct": 256,
+        "ties": 0,
+        "margin": 0.9783506666438451,
+        "min_margin": 0.9771551299913064
+      },
+      "eu_restore": {
+        "n": 256,
+        "correct": 0,
+        "ties": 0,
+        "margin": -0.9983845348314944,
+        "min_margin": -0.9994909888755403
+      },
+      "full_remove": {
+        "n": 256,
+        "correct": 0,
+        "ties": 0,
+        "margin": -0.9989511483746101,
+        "min_margin": -0.9989511484883178
+      },
+      "edit_norm": 1993.069695811544,
+      "natural_norm": 117.71439124496804,
+      "projected_norm": 37.162522287441405
+    }
+  },
+  {
+    "w": 0.001,
+    "xy_share": 0.23756922024728022,
+    "natural": {
+      "n": 384,
+      "correct": 384,
+      "ties": 0,
+      "margin": 0.9968806832200435,
+      "min_margin": 0.9960668574916534
+    },
+    "delete": {
+      "n": 384,
+      "correct": 384,
+      "ties": 0,
+      "margin": 0.9965914746730521,
+      "min_margin": 0.9959210590661057
+    },
+    "corners": {
+      "delete_coordinate": {
+        "n": 256,
+        "correct": 256,
+        "ties": 0,
+        "margin": 0.9964236093572049,
+        "min_margin": 0.9959210590661057
+      },
+      "zero_slope": {
+        "n": 256,
+        "correct": 256,
+        "ties": 0,
+        "margin": 0.9963857393310729,
+        "min_margin": 0.9958461669828914
+      },
+      "held_add": {
+        "n": 256,
+        "correct": 256,
+        "ties": 0,
+        "margin": 0.9999999999518943,
+        "min_margin": 0.9999999999037882
+      },
+      "exact_xy_remove": {
+        "n": 256,
+        "correct": 256,
+        "ties": 0,
+        "margin": 0.9963857388767049,
+        "min_margin": 0.9958461678882656
+      },
+      "exact_xy_only": {
+        "n": 256,
+        "correct": 0,
+        "ties": 0,
+        "margin": -0.9989785381303649,
+        "min_margin": -0.9990492340896511
+      },
+      "natural": {
+        "n": 256,
+        "correct": 256,
+        "ties": 0,
+        "margin": 0.996802469111445,
+        "min_margin": 0.9962666631209907
+      },
+      "k_add": {
+        "n": 256,
+        "correct": 256,
+        "ties": 0,
+        "margin": 1.0,
+        "min_margin": 1.0
+      },
+      "k_natural_budget": {
+        "n": 256,
+        "correct": 0,
+        "ties": 0,
+        "margin": -0.9032691299711285,
+        "min_margin": -0.9323567703544108
+      },
+      "cardinal_add": {
+        "n": 256,
+        "correct": 0,
+        "ties": 0,
+        "margin": -0.9818180906567466,
+        "min_margin": -0.9977686750736625
+      },
+      "remove": {
+        "n": 256,
+        "correct": 256,
+        "ties": 0,
+        "margin": 0.9529037791088767,
+        "min_margin": 0.9512474293363782
+      },
+      "restore": {
+        "n": 256,
+        "correct": 0,
+        "ties": 0,
+        "margin": -0.9976144295275422,
+        "min_margin": -0.9995056527179063
+      },
+      "eu_remove": {
+        "n": 256,
+        "correct": 256,
+        "ties": 0,
+        "margin": 0.9781888721639296,
+        "min_margin": 0.9769426825950348
+      },
+      "eu_restore": {
+        "n": 256,
+        "correct": 0,
+        "ties": 0,
+        "margin": -0.9983400694638828,
+        "min_margin": -0.9995208208682865
+      },
+      "full_remove": {
+        "n": 256,
+        "correct": 0,
+        "ties": 0,
+        "margin": -0.9989823271917846,
+        "min_margin": -0.998982327301894
+      },
+      "edit_norm": 1993.069695811544,
+      "natural_norm": 117.63512106618079,
+      "projected_norm": 39.118355988161994
+    }
+  },
+  {
+    "w": 0.003,
+    "xy_share": 0.2830039351542609,
+    "natural": {
+      "n": 384,
+      "correct": 384,
+      "ties": 0,
+      "margin": 0.9973280043984113,
+      "min_margin": 0.9962915516940464
+    },
+    "delete": {
+      "n": 384,
+      "correct": 384,
+      "ties": 0,
+      "margin": 0.9965440602613302,
+      "min_margin": 0.995864438541161
+    },
+    "corners": {
+      "delete_coordinate": {
+        "n": 256,
+        "correct": 256,
+        "ties": 0,
+        "margin": 0.9963738862941145,
+        "min_margin": 0.995864438541161
+      },
+      "zero_slope": {
+        "n": 256,
+        "correct": 256,
+        "ties": 0,
+        "margin": 0.9962543520229393,
+        "min_margin": 0.9956281398920461
+      },
+      "held_add": {
+        "n": 256,
+        "correct": 256,
+        "ties": 0,
+        "margin": 0.9999999999488063,
+        "min_margin": 0.999999999897613
+      },
+      "exact_xy_remove": {
+        "n": 256,
+        "correct": 256,
+        "ties": 0,
+        "margin": 0.9962543506396695,
+        "min_margin": 0.9956281426469686
+      },
+      "exact_xy_only": {
+        "n": 256,
+        "correct": 0,
+        "ties": 0,
+        "margin": -0.9990156001471184,
+        "min_margin": -0.999217095693547
+      },
+      "natural": {
+        "n": 256,
+        "correct": 256,
+        "ties": 0,
+        "margin": 0.9973887309797621,
+        "min_margin": 0.9968012721518942
+      },
+      "k_add": {
+        "n": 256,
+        "correct": 256,
+        "ties": 0,
+        "margin": 1.0,
+        "min_margin": 1.0
+      },
+      "k_natural_budget": {
+        "n": 256,
+        "correct": 0,
+        "ties": 0,
+        "margin": -0.9115773669819488,
+        "min_margin": -0.9394932049155325
+      },
+      "cardinal_add": {
+        "n": 256,
+        "correct": 0,
+        "ties": 0,
+        "margin": -0.9801930663601854,
+        "min_margin": -0.9974020176193837
+      },
+      "remove": {
+        "n": 256,
+        "correct": 256,
+        "ties": 0,
+        "margin": 0.9523313670763819,
+        "min_margin": 0.9505343838647564
+      },
+      "restore": {
+        "n": 256,
+        "correct": 0,
+        "ties": 0,
+        "margin": -0.9974221059012269,
+        "min_margin": -0.9995083018165566
+      },
+      "eu_remove": {
+        "n": 256,
+        "correct": 256,
+        "ties": 0,
+        "margin": 0.9778553855376335,
+        "min_margin": 0.9765013893075091
+      },
+      "eu_restore": {
+        "n": 256,
+        "correct": 0,
+        "ties": 0,
+        "margin": -0.9982362478188087,
+        "min_margin": -0.9995676304939735
+      },
+      "full_remove": {
+        "n": 256,
+        "correct": 0,
+        "ties": 0,
+        "margin": -0.9990418415400513,
+        "min_margin": -0.9990418416430686
+      },
+      "edit_norm": 1993.069695811544,
+      "natural_norm": 117.70748599720422,
+      "projected_norm": 43.03002338960317
+    }
+  },
+  {
+    "w": 0.01,
+    "xy_share": 0.4353613778026945,
+    "natural": {
+      "n": 384,
+      "correct": 384,
+      "ties": 0,
+      "margin": 0.9983065258822258,
+      "min_margin": 0.996978130883306
+    },
+    "delete": {
+      "n": 384,
+      "correct": 384,
+      "ties": 0,
+      "margin": 0.9963728530950858,
+      "min_margin": 0.9956600134189499
+    },
+    "corners": {
+      "delete_coordinate": {
+        "n": 256,
+        "correct": 256,
+        "ties": 0,
+        "margin": 0.9961943481359516,
+        "min_margin": 0.9956600134189499
+      },
+      "zero_slope": {
+        "n": 256,
+        "correct": 256,
+        "ties": 0,
+        "margin": 0.9957165097998391,
+        "min_margin": 0.9947169351191761
+      },
+      "held_add": {
+        "n": 256,
+        "correct": 256,
+        "ties": 0,
+        "margin": 0.9999999999363538,
+        "min_margin": 0.9999999998727075
+      },
+      "exact_xy_remove": {
+        "n": 256,
+        "correct": 256,
+        "ties": 0,
+        "margin": 0.9957165049424698,
+        "min_margin": 0.9947169447770533
+      },
+      "exact_xy_only": {
+        "n": 256,
+        "correct": 0,
+        "ties": 0,
+        "margin": -0.9989958533632988,
+        "min_margin": -0.9995876516270902
+      },
+      "natural": {
+        "n": 256,
+        "correct": 256,
+        "ties": 0,
+        "margin": 0.9985973732075029,
+        "min_margin": 0.9979711328960649
+      },
+      "k_add": {
+        "n": 256,
+        "correct": 256,
+        "ties": 0,
+        "margin": 1.0,
+        "min_margin": 1.0
+      },
+      "k_natural_budget": {
+        "n": 256,
+        "correct": 0,
+        "ties": 0,
+        "margin": -0.9259489049047733,
+        "min_margin": -0.9516360971911088
+      },
+      "cardinal_add": {
+        "n": 256,
+        "correct": 0,
+        "ties": 0,
+        "margin": -0.973151960314117,
+        "min_margin": -0.9955343532803885
+      },
+      "remove": {
+        "n": 256,
+        "correct": 256,
+        "ties": 0,
+        "margin": 0.9501440261093679,
+        "min_margin": 0.9477548837433295
+      },
+      "restore": {
+        "n": 256,
+        "correct": 0,
+        "ties": 0,
+        "margin": -0.9965276376405203,
+        "min_margin": -0.9993951438708369
+      },
+      "eu_remove": {
+        "n": 256,
+        "correct": 256,
+        "ties": 0,
+        "margin": 0.9765686714196594,
+        "min_margin": 0.9747588989595382
+      },
+      "eu_restore": {
+        "n": 256,
+        "correct": 0,
+        "ties": 0,
+        "margin": -0.9977128331471965,
+        "min_margin": -0.9996189642815309
+      },
+      "full_remove": {
+        "n": 256,
+        "correct": 0,
+        "ties": 0,
+        "margin": -0.9992233412705505,
+        "min_margin": -0.9992233413505396
+      },
+      "edit_norm": 1993.069695811544,
+      "natural_norm": 120.35472627797456,
+      "projected_norm": 56.72085929464726
+    }
+  },
+  {
+    "w": 0.03,
+    "xy_share": 0.7239233474154265,
+    "natural": {
+      "n": 384,
+      "correct": 384,
+      "ties": 0,
+      "margin": 0.999266776327752,
+      "min_margin": 0.9983113411010798
+    },
+    "delete": {
+      "n": 384,
+      "correct": 384,
+      "ties": 0,
+      "margin": 0.9958354867382916,
+      "min_margin": 0.9950186275767952
+    },
+    "corners": {
+      "delete_coordinate": {
+        "n": 256,
+        "correct": 256,
+        "ties": 0,
+        "margin": 0.9956308857919334,
+        "min_margin": 0.9950186275767952
+      },
+      "zero_slope": {
+        "n": 256,
+        "correct": 256,
+        "ties": 0,
+        "margin": 0.9931391307475448,
+        "min_margin": 0.9901381069565117
+      },
+      "held_add": {
+        "n": 256,
+        "correct": 256,
+        "ties": 0,
+        "margin": 0.9999999998814395,
+        "min_margin": 0.9999999997628789
+      },
+      "exact_xy_remove": {
+        "n": 256,
+        "correct": 256,
+        "ties": 0,
+        "margin": 0.993139113687344,
+        "min_margin": 0.9901381409633322
+      },
+      "exact_xy_only": {
+        "n": 256,
+        "correct": 0,
+        "ties": 0,
+        "margin": -0.9979609269070169,
+        "min_margin": -0.9997618698061983
+      },
+      "natural": {
+        "n": 256,
+        "correct": 256,
+        "ties": 0,
+        "margin": 0.9995348336642298,
+        "min_margin": 0.9991206299158171
+      },
+      "k_add": {
+        "n": 256,
+        "correct": 256,
+        "ties": 0,
+        "margin": 1.0,
+        "min_margin": 1.0
+      },
+      "k_natural_budget": {
+        "n": 256,
+        "correct": 0,
+        "ties": 0,
+        "margin": -0.8795962519512128,
+        "min_margin": -0.912438414841966
+      },
+      "cardinal_add": {
+        "n": 256,
+        "correct": 0,
+        "ties": 0,
+        "margin": -0.9330386005440816,
+        "min_margin": -0.9786434353966353
+      },
+      "remove": {
+        "n": 256,
+        "correct": 256,
+        "ties": 0,
+        "margin": 0.9413751426059116,
+        "min_margin": 0.9360138783658708
+      },
+      "restore": {
+        "n": 256,
+        "correct": 0,
+        "ties": 0,
+        "margin": -0.9908419581889789,
+        "min_margin": -0.9974597688421061
+      },
+      "eu_remove": {
+        "n": 256,
+        "correct": 256,
+        "ties": 0,
+        "margin": 0.9706139348473055,
+        "min_margin": 0.9658182800079896
+      },
+      "eu_restore": {
+        "n": 256,
+        "correct": 0,
+        "ties": 0,
+        "margin": -0.9942653650109982,
+        "min_margin": -0.998802664920576
+      },
+      "full_remove": {
+        "n": 256,
+        "correct": 0,
+        "ties": 0,
+        "margin": -0.999571263189583,
+        "min_margin": -0.9995712632242039
+      },
+      "edit_norm": 1993.069695811544,
+      "natural_norm": 145.52222969831496,
+      "projected_norm": 95.83753330905898
+    }
+  },
+  {
+    "w": 0.1,
+    "xy_share": 0.9526957975095564,
+    "natural": {
+      "n": 384,
+      "correct": 384,
+      "ties": 0,
+      "margin": 0.9999081146622131,
+      "min_margin": 0.9997795835607495
+    },
+    "delete": {
+      "n": 384,
+      "correct": 384,
+      "ties": 0,
+      "margin": 0.9932458278559414,
+      "min_margin": 0.9919325398398371
+    },
+    "corners": {
+      "delete_coordinate": {
+        "n": 256,
+        "correct": 256,
+        "ties": 0,
+        "margin": 0.9929165144573001,
+        "min_margin": 0.9919325398398371
+      },
+      "zero_slope": {
+        "n": 256,
+        "correct": 256,
+        "ties": 0,
+        "margin": 0.8827455198935877,
+        "min_margin": 0.8337780240472698
+      },
+      "held_add": {
+        "n": 256,
+        "correct": 256,
+        "ties": 0,
+        "margin": 0.9999999989540153,
+        "min_margin": 0.9999999979080304
+      },
+      "exact_xy_remove": {
+        "n": 256,
+        "correct": 256,
+        "ties": 0,
+        "margin": 0.8827446611941162,
+        "min_margin": 0.8337792539082151
+      },
+      "exact_xy_only": {
+        "n": 256,
+        "correct": 0,
+        "ties": 0,
+        "margin": -0.9049995868352487,
+        "min_margin": -0.9362180799935298
+      },
+      "natural": {
+        "n": 256,
+        "correct": 256,
+        "ties": 0,
+        "margin": 0.999944849973109,
+        "min_margin": 0.9998897389590664
+      },
+      "k_add": {
+        "n": 256,
+        "correct": 256,
+        "ties": 0,
+        "margin": 1.0,
+        "min_margin": 1.0
+      },
+      "k_natural_budget": {
+        "n": 256,
+        "correct": 256,
+        "ties": 0,
+        "margin": 0.9632103977763592,
+        "min_margin": 0.937139030102972
+      },
+      "cardinal_add": {
+        "n": 256,
+        "correct": 256,
+        "ties": 0,
+        "margin": 0.3286602031515856,
+        "min_margin": 0.1978198968188375
+      },
+      "remove": {
+        "n": 256,
+        "correct": 256,
+        "ties": 0,
+        "margin": 0.4066619293473537,
+        "min_margin": 0.37884462222533866
+      },
+      "restore": {
+        "n": 256,
+        "correct": 0,
+        "ties": 0,
+        "margin": -0.425512958832563,
+        "min_margin": -0.4607469457433034
+      },
+      "eu_remove": {
+        "n": 256,
+        "correct": 256,
+        "ties": 0,
+        "margin": 0.6334196720838282,
+        "min_margin": 0.5939690401004052
+      },
+      "eu_restore": {
+        "n": 256,
+        "correct": 0,
+        "ties": 0,
+        "margin": -0.6484301528867653,
+        "min_margin": -0.6927351957263133
+      },
+      "full_remove": {
+        "n": 256,
+        "correct": 0,
+        "ties": 0,
+        "margin": -0.9999447971468999,
+        "min_margin": -0.9999447971479617
+      },
+      "edit_norm": 1993.069695811544,
+      "natural_norm": 318.83682545239753,
+      "projected_norm": 232.74589235950003
+    }
+  },
+  {
+    "w": 0.3333333333333333,
+    "xy_share": 0.9970599023901617,
+    "natural": {
+      "n": 384,
+      "correct": 384,
+      "ties": 0,
+      "margin": 0.9999998967210061,
+      "min_margin": 0.9999997521756644
+    },
+    "delete": {
+      "n": 384,
+      "correct": 384,
+      "ties": 0,
+      "margin": 0.9662495098235823,
+      "min_margin": 0.9601447303933723
+    },
+    "corners": {
+      "delete_coordinate": {
+        "n": 256,
+        "correct": 256,
+        "ties": 0,
+        "margin": 0.9647014356689168,
+        "min_margin": 0.9601447303933723
+      },
+      "zero_slope": {
+        "n": 256,
+        "correct": 0,
+        "ties": 0,
+        "margin": -0.999916399596465,
+        "min_margin": -0.9999936576838632
+      },
+      "held_add": {
+        "n": 256,
+        "correct": 256,
+        "ties": 0,
+        "margin": 0.9999985158599042,
+        "min_margin": 0.9999970317198086
+      },
+      "exact_xy_remove": {
+        "n": 256,
+        "correct": 0,
+        "ties": 0,
+        "margin": -0.9999163872992184,
+        "min_margin": -0.9999936568066432
+      },
+      "exact_xy_only": {
+        "n": 256,
+        "correct": 256,
+        "ties": 0,
+        "margin": 0.999839056477295,
+        "min_margin": 0.9996783092071884
+      },
+      "natural": {
+        "n": 256,
+        "correct": 256,
+        "ties": 0,
+        "margin": 0.9999999380106637,
+        "min_margin": 0.9999998760213563
+      },
+      "k_add": {
+        "n": 256,
+        "correct": 256,
+        "ties": 0,
+        "margin": 1.0,
+        "min_margin": 1.0
+      },
+      "k_natural_budget": {
+        "n": 256,
+        "correct": 256,
+        "ties": 0,
+        "margin": 0.999999999285099,
+        "min_margin": 0.999999998570198
+      },
+      "cardinal_add": {
+        "n": 256,
+        "correct": 256,
+        "ties": 0,
+        "margin": 0.9999387553583923,
+        "min_margin": 0.9998775182190359
+      },
+      "remove": {
+        "n": 256,
+        "correct": 0,
+        "ties": 0,
+        "margin": -0.9999596138323278,
+        "min_margin": -0.9999849255269705
+      },
+      "restore": {
+        "n": 256,
+        "correct": 256,
+        "ties": 0,
+        "margin": 0.9999342666831366,
+        "min_margin": 0.9998685661325212
+      },
+      "eu_remove": {
+        "n": 256,
+        "correct": 0,
+        "ties": 0,
+        "margin": -0.9999514576546423,
+        "min_margin": -0.999988380005973
+      },
+      "eu_restore": {
+        "n": 256,
+        "correct": 256,
+        "ties": 0,
+        "margin": 0.9999144916168978,
+        "min_margin": 0.9998290386698798
+      },
+      "full_remove": {
+        "n": 256,
+        "correct": 0,
+        "ties": 0,
+        "margin": -0.9999999380538149,
+        "min_margin": -0.9999999380538149
+      },
+      "edit_norm": 1993.069695811544,
+      "natural_norm": 1005.4699248323263,
+      "projected_norm": 689.1070891943036
+    }
+  },
+  {
+    "w": 0.5,
+    "xy_share": 0.9992426714759384,
+    "natural": {
+      "n": 384,
+      "correct": 384,
+      "ties": 0,
+      "margin": 0.9999999991918466,
+      "min_margin": 0.999999998060933
+    },
+    "delete": {
+      "n": 384,
+      "correct": 384,
+      "ties": 0,
+      "margin": 0.8955358937495802,
+      "min_margin": 0.8794194729747931
+    },
+    "corners": {
+      "delete_coordinate": {
+        "n": 256,
+        "correct": 256,
+        "ties": 0,
+        "margin": 0.8913405911106238,
+        "min_margin": 0.8794194729747931
+      },
+      "zero_slope": {
+        "n": 256,
+        "correct": 0,
+        "ties": 0,
+        "margin": -0.9999999043194647,
+        "min_margin": -0.9999999847693882
+      },
+      "held_add": {
+        "n": 256,
+        "correct": 256,
+        "ties": 0,
+        "margin": 0.9997353002362817,
+        "min_margin": 0.9994706004725634
+      },
+      "exact_xy_remove": {
+        "n": 256,
+        "correct": 0,
+        "ties": 0,
+        "margin": -0.9999999042982992,
+        "min_margin": -0.9999999847660191
+      },
+      "exact_xy_only": {
+        "n": 256,
+        "correct": 256,
+        "ties": 0,
+        "margin": 0.9999998236409949,
+        "min_margin": 0.9999996472821585
+      },
+      "natural": {
+        "n": 256,
+        "correct": 256,
+        "ties": 0,
+        "margin": 0.9999999995148505,
+        "min_margin": 0.9999999990297012
+      },
+      "k_add": {
+        "n": 256,
+        "correct": 256,
+        "ties": 0,
+        "margin": 1.0,
+        "min_margin": 1.0
+      },
+      "k_natural_budget": {
+        "n": 256,
+        "correct": 256,
+        "ties": 0,
+        "margin": 0.9999999999999982,
+        "min_margin": 0.9999999999999963
+      },
+      "cardinal_add": {
+        "n": 256,
+        "correct": 256,
+        "ties": 0,
+        "margin": 0.9999999145161782,
+        "min_margin": 0.9999998290323707
+      },
+      "remove": {
+        "n": 256,
+        "correct": 0,
+        "ties": 0,
+        "margin": -0.9999999400787827,
+        "min_margin": -0.9999999701921987
+      },
+      "restore": {
+        "n": 256,
+        "correct": 256,
+        "ties": 0,
+        "margin": 0.9999999098684685,
+        "min_margin": 0.9999998197369809
+      },
+      "eu_remove": {
+        "n": 256,
+        "correct": 0,
+        "ties": 0,
+        "margin": -0.9999999329335083,
+        "min_margin": -0.9999999755266572
+      },
+      "eu_restore": {
+        "n": 256,
+        "correct": 256,
+        "ties": 0,
+        "margin": 0.9999998902223416,
+        "min_margin": 0.9999997804447487
+      },
+      "full_remove": {
+        "n": 256,
+        "correct": 0,
+        "ties": 0,
+        "margin": -0.9999999995153724,
+        "min_margin": -0.9999999995153723
+      },
+      "edit_norm": 1993.069695811544,
+      "natural_norm": 1504.7556191922313,
+      "projected_norm": 1015.0793726477343
+    }
+  },
+  {
+    "w": 1,
+    "xy_share": 1.0,
+    "natural": {
+      "n": 384,
+      "correct": 384,
+      "ties": 0,
+      "margin": 0.9999999999999997,
+      "min_margin": 0.9999999999999991
+    },
+    "delete": {
+      "n": 384,
+      "correct": 0,
+      "ties": 384,
+      "margin": 0.0,
+      "min_margin": 0.0
+    },
+    "corners": {
+      "delete_coordinate": {
+        "n": 256,
+        "correct": 0,
+        "ties": 256,
+        "margin": 0.0,
+        "min_margin": 0.0
+      },
+      "zero_slope": {
+        "n": 256,
+        "correct": 0,
+        "ties": 0,
+        "margin": -0.9999999999999999,
+        "min_margin": -0.9999999999999998
+      },
+      "held_add": {
+        "n": 256,
+        "correct": 128,
+        "ties": 0,
+        "margin": 0.0006647582336317334,
+        "min_margin": -0.9986704835320389
+      },
+      "exact_xy_remove": {
+        "n": 256,
+        "correct": 0,
+        "ties": 0,
+        "margin": -0.9999999999999999,
+        "min_margin": -0.9999999999999998
+      },
+      "exact_xy_only": {
+        "n": 256,
+        "correct": 256,
+        "ties": 0,
+        "margin": 1.0,
+        "min_margin": 0.9999999999999996
+      },
+      "natural": {
+        "n": 256,
+        "correct": 256,
+        "ties": 0,
+        "margin": 1.0,
+        "min_margin": 0.9999999999999996
+      },
+      "k_add": {
+        "n": 256,
+        "correct": 256,
+        "ties": 0,
+        "margin": 1.0,
+        "min_margin": 0.9999999999999996
+      },
+      "k_natural_budget": {
+        "n": 256,
+        "correct": 256,
+        "ties": 0,
+        "margin": 1.0,
+        "min_margin": 1.0
+      },
+      "cardinal_add": {
+        "n": 256,
+        "correct": 256,
+        "ties": 0,
+        "margin": 1.0,
+        "min_margin": 0.9999999999999996
+      },
+      "remove": {
+        "n": 256,
+        "correct": 0,
+        "ties": 0,
+        "margin": -0.9999999999999999,
+        "min_margin": -0.9999999999999998
+      },
+      "restore": {
+        "n": 256,
+        "correct": 256,
+        "ties": 0,
+        "margin": 1.0,
+        "min_margin": 0.9999999999999996
+      },
+      "eu_remove": {
+        "n": 256,
+        "correct": 0,
+        "ties": 0,
+        "margin": -0.9999999999999999,
+        "min_margin": -0.9999999999999998
+      },
+      "eu_restore": {
+        "n": 256,
+        "correct": 256,
+        "ties": 0,
+        "margin": 1.0,
+        "min_margin": 0.9999999999999996
+      },
+      "full_remove": {
+        "n": 256,
+        "correct": 0,
+        "ties": 0,
+        "margin": -0.9999999999999999,
+        "min_margin": -0.9999999999999998
+      },
+      "edit_norm": 1993.069695811544,
+      "natural_norm": 3007.208209628362,
+      "projected_norm": 1992.9962230080273
+    }
+  }
+]

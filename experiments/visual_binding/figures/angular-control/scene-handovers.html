@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Scene handovers: fixed commands rarely hit all three targets</title>
+<link rel="stylesheet" href="../vendor/fonts/fonts.css">
+<link rel="stylesheet" href="figure.css">
+<script src="../vendor/d3/d3.min.js"></script>
+<script src="data.js"></script>
+<script src="figure.js"></script>
+<script src="../export.js"></script>
+<style>
+  .layout { display: grid; grid-template-columns: auto auto 1fr; column-gap: 40px; margin-top: 22px; align-items: start; }
+  .layout .panel-head { margin-bottom: 8px; }
+  .figure > .key { flex-direction: row; flex-wrap: wrap; gap: 10px 22px; margin-top: 16px; }
+  .divider { border-left: 1px solid var(--rule); padding-left: 36px; }
+</style>
+</head>
+<body>
+<div class="figure">
+  <h1>Every scene hands over in order but at its own angles, so fixed commands rarely get all three targets</h1>
+  <div class="layout">
+    <div id="multi"></div>
+    <div id="single"></div>
+    <div class="divider" id="spacing"></div>
+  </div>
+  <div class="key" id="key"></div>
+  <p class="note">Qwen2-VL-7B-Instruct. Strips: 48 scene groups (rows) × 17 commands from 5° to 85° (columns), targets 30° apart, sorted by mean winner. Spacing panel: 48 groups per point; the 12-05 point comes from a different scene distribution.</p>
+</div>
+<script>
+[["multi", "Multi-layer Q"], ["single", "One L21 write"]].forEach(([key, name]) => {
+  const s = D.scenes[`${key}-30`];
+  const box = d3.select(`#${key}`);
+  box.append("div").attr("class", "panel-head").html(`<h2>${name}</h2><span>all three: ${d3.sum(s.fixed)} fixed, ${d3.sum(s.oracle)} best</span>`);
+  strip(box.node(), key, 30, { cw: 15, ch: 6 });
+});
+const sp = d3.select("#spacing");
+sp.append("div").attr("class", "panel-head").html(`<h2>Accuracy by target spacing</h2><span>solid Q, dashed L21</span>`);
+spacing(sp.node(), { W: 330, H: 300 });
+document.getElementById("key").innerHTML = [
+  `<span class="k">${swatch("low")}${swatch("mid")}${swatch("high")} winning object; marks above a column are its fixed command</span>`,
+  `<span class="k">${block(C.other)} center or absent color</span>`,
+  `<span class="k"><svg width="8" height="8"><circle cx="4" cy="4" r="3" fill="${C.ink}"/></svg> all three with fixed commands</span>`,
+  `<span class="k"><svg width="8" height="8"><circle cx="4" cy="4" r="2.6" fill="none" stroke="${C.ink}"/></svg> all three only with each target's best command</span>`,
+].join("");
+figureReady(["Newsreader", "Schibsted Grotesk"]);
+</script>
+</body>
+</html>

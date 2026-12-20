@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Angular sweep: which color wins as the edit rotates</title>
+<link rel="stylesheet" href="../vendor/fonts/fonts.css">
+<link rel="stylesheet" href="../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="figure.css">
+<script src="../vendor/katex/katex.min.js"></script>
+<script src="../vendor/d3/d3.min.js"></script>
+<script src="data.js"></script>
+<script src="figure.js"></script>
+<script src="../export.js"></script>
+<style>
+  .layout { display: grid; grid-template-columns: 1fr 1fr 168px; column-gap: 28px; margin-top: 22px; align-items: end; }
+  .layout .key { padding-bottom: 34px; }
+</style>
+</head>
+<body>
+<div class="figure">
+  <h1>Rotating the edit hands the answer from one object to the next; most handovers come before the even split</h1>
+  <div class="layout">
+    <div id="multi"></div>
+    <div id="single"></div>
+    <div class="key" id="key"></div>
+  </div>
+  <p class="note">Qwen2-VL-7B-Instruct, three targets 30° apart, 48 scene groups per dial. Handover marks where the mean shares of neighboring objects cross.</p>
+</div>
+<script>
+[["multi", "Multi-layer Q"], ["single", "One L21 write"]].forEach(([key, name]) => {
+  const s = D.summary[`${key}-30`], hits = d3.sum(s.hits);
+  const box = d3.select(`#${key}`);
+  box.append("div").attr("class", "panel-head").html(`<h2>${name}</h2><span>${hits}/144 target hits, all three in ${s.all_three}/48</span>`);
+  dial(box.node(), key, 30, { width: 380, ox: 22, oy: 18, ro: 136, r1: 190, r2: 286, obj: 10 });
+});
+document.getElementById("key").innerHTML = [
+  `<span class="k">${swatch("low")}${swatch("mid")}${swatch("high")}</span>`,
+  `<span class="k" style="margin-top:-6px"><span>targets at their true angles; the open circle is the queried center object</span></span>`,
+  `<span class="k">${block(C.other)}<span>center or absent color</span></span>`,
+  `<span class="k"><span>each wedge is one command <span class="m">\\theta</span>, split by the share of scenes each color wins</span></span>`,
+  `<span class="k">${tick(false)}<span>handover</span></span>`,
+  `<span class="k">${tick(true)}<span>even split</span></span>`,
+].join("");
+renderMath();
+figureReady(["KaTeX_Main", "KaTeX_Math", "Newsreader", "Schibsted Grotesk"]);
+</script>
+</body>
+</html>

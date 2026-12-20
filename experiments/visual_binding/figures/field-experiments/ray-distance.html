@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Direction versus distance in the frozen L21 plane</title>
+<link rel="stylesheet" href="../vendor/fonts/fonts.css">
+<link rel="stylesheet" href="../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="field.css">
+<script src="../vendor/katex/katex.min.js"></script>
+<script src="../vendor/d3/d3.min.js"></script>
+<script src="data.js"></script>
+<script src="field.js"></script>
+<script src="../export.js"></script>
+<style>
+  .lede { margin-top: 10px; font-size: 15px; color: var(--muted); max-width: 920px; }
+  .layout { display: grid; grid-template-columns: 430px minmax(0, 1fr); column-gap: 48px; margin-top: 24px; }
+  h2 { font: 600 15.5px/1.3 var(--sans); }
+  .scenes { display: grid; grid-template-columns: 1fr 1fr; column-gap: 26px; margin-top: 12px; }
+  .scene .label { margin-bottom: 6px; }
+  .joint { margin-top: 4px; font-size: 13.5px; color: var(--muted); }
+  .joint b { font-size: 22px; font-weight: 600; color: var(--ink); margin-right: 4px; font-variant-numeric: tabular-nums; }
+  .right .label { margin-top: 2px; }
+  .legend { margin-top: 16px; }
+</style>
+</head>
+<body>
+<div class="figure">
+  <h1>One L21 write can reach objects in different directions, but not the nearer objects on the same line</h1>
+  <p class="lede">A single residual edit after L21 moves the model’s answer away from the queried object (open circle). Numbers count the scenes, out of 24, in which some edit selects that object.</p>
+  <div class="layout">
+    <div>
+      <h2>Which objects can be reached at all</h2>
+      <div class="scenes">
+        <div class="scene"><div class="label">Objects in different directions</div><div id="s-grid"></div><div class="joint" id="j-grid"></div></div>
+        <div class="scene"><div class="label">Objects on one line</div><div id="s-ray"></div><div class="joint" id="j-ray"></div></div>
+      </div>
+    </div>
+    <div class="right">
+      <h2>Pushing further along the line skips the nearer objects</h2>
+      <div class="label">Which object wins as the edit <span class="m">48\,c\,\hat{\mathbf r}</span> grows, 24 scenes</div>
+      <div id="area"></div>
+    </div>
+  </div>
+  <div class="legend" id="legend"></div>
+  <p class="note">Qwen2-VL-7B-Instruct, 24 scene groups per layout, top-1 among six colors. Left: any of 225 edits in the plane spanned by the two frozen directions (coefficients −1.75 to 1.75, step 0.25), a post hoc upper bound rather than a prediction. Right: 57 edits along the line toward the objects, <span class="m">c</span> from 0 to 1.75 in steps of 1/32; objects at 60, 120 and 180 px. Along this line the nearest object won once, in one scene at <span class="m">c = 0.625</span>, and no scene reached all three.</p>
+</div>
+<script>
+const INK = "#1c1d22";
+const COL = { center: "#dcd6cb", near: "#f0c46e", mid: "#d5822a", far: "#7a3f10", absent: "#c9ccd6" };
+
+// Scene diagram: open queried object, three objects with a ring showing how many scenes reach them.
+function sceneDiagram(node, objects, fills, offsets) {
+  const S = 196, pad = 26, svg = d3.select(node).append("svg").attr("width", S).attr("height", S);
+  const ext = d3.max(objects.flat().map(Math.abs));
+  const p = d3.scaleLinear([0, ext], [pad, S - pad]);
+  const arc = d3.arc().innerRadius(15).outerRadius(19);
+  const [ox, oy] = [p(0), p(0)];
+  objects.forEach(([x, y]) => svg.append("line").attr("x1", ox).attr("y1", oy).attr("x2", p(x)).attr("y2", p(y))
+    .attr("stroke", "#e4e5ea").attr("stroke-width", 1.2));
+  svg.append("circle").attr("cx", ox).attr("cy", oy).attr("r", 10).attr("fill", "#fff").attr("stroke", INK).attr("stroke-width", 1.6);
+  return (reach) => objects.forEach(([x, y], j) => {
+    const g = svg.append("g").attr("transform", `translate(${p(x)},${p(y)})`);
+    g.append("path").attr("d", arc({ startAngle: 0, endAngle: 2 * Math.PI })).attr("fill", "#eeeff3");
+    g.append("path").attr("d", arc({ startAngle: 0, endAngle: 2 * Math.PI * reach[j] / 24 })).attr("fill", INK);
+    g.append("circle").attr("r", 10).attr("fill", fills[j]);
+    const [dx, dy, anchor] = offsets[j];
+    g.append("text").attr("x", dx).attr("y", dy).attr("text-anchor", anchor).attr("font-size", 16).attr("font-weight", 600)
+      .attr("fill", INK).text(reach[j]);
+  });
+}
+// Grid: right, down, diagonal (one of the four reflections). Ray: 60, 120, 180 px to the right.
+sceneDiagram(document.getElementById("s-grid"), [[149, 0], [0, 149], [149, 149]], ["#8a8e9c", "#8a8e9c", "#8a8e9c"], [[-28, 6, "end"], [28, 6, "start"], [-28, 6, "end"]])(D.reach.grid.plane);
+sceneDiagram(document.getElementById("s-ray"), [[60, 0], [120, 0], [180, 0]], [COL.near, COL.mid, COL.far], [[0, 40, "middle"], [0, 40, "middle"], [0, 40, "middle"]])(D.reach.ray.plane);
+document.getElementById("j-grid").innerHTML = `<b>${D.reach.grid.all_three}</b> scenes reach all three`;
+document.getElementById("j-ray").innerHTML = `<b>${D.reach.ray.all_three}</b> scenes reach all three`;
+
+// Stacked winners along the line.
+(() => {
+  const R = D.ray, last = R.radii.indexOf(1.75), keys = ["far", "mid", "near", "absent", "center"];
+  const idx = { center: 0, near: 1, mid: 2, far: 3, absent: 4 };
+  const rows = d3.range(last + 1).map(c => {
+    const o = { c: R.radii[c] };
+    keys.forEach(k => o[k] = R.win.filter(w => w[c] === idx[k]).length);
+    return o;
+  });
+  const W = 498, H = 284, m = { t: 14, r: 14, b: 44, l: 30 };
+  const svg = d3.select("#area").append("svg").attr("width", W).attr("height", H).style("margin-top", "12px");
+  const x = d3.scaleLinear([0, 1.75], [m.l, W - m.r]), y = d3.scaleLinear([0, 24], [H - m.b, m.t]);
+  const series = d3.stack().keys(keys)(rows);
+  const area = d3.area().x(d => x(d.data.c)).y0(d => y(d[0])).y1(d => y(d[1])).curve(d3.curveStepAfter);
+  svg.selectAll("path.s").data(series).join("path").attr("d", area).attr("fill", d => COL[d.key]);
+  [0, 12, 24].forEach(v => svg.append("text").attr("x", m.l - 8).attr("y", y(v) + 4).attr("text-anchor", "end").attr("font-size", 12).attr("fill", "#a0a2a9").text(v));
+  [0, 0.5, 1, 1.5, 1.75].forEach(v => svg.append("text").attr("x", x(v)).attr("y", H - m.b + 18).attr("text-anchor", "middle").attr("font-size", 12).attr("fill", "#676a72").text(v));
+  svg.append("text").attr("x", (m.l + W - m.r) / 2).attr("y", H - 4).attr("text-anchor", "middle").attr("font-size", 12).attr("fill", "#a0a2a9").text("edit size c");
+  const lab = (t, cx, cy, fill) => svg.append("text").attr("x", x(cx)).attr("y", y(cy)).attr("font-size", 14).attr("font-weight", 600).attr("fill", fill).text(t);
+  lab("queried object still wins", 0.08, 15, "#5d564b");
+  lab("farthest object", 1.0, 5, "#fff");
+  lab("middle object", 1.0, 14.6, "#fff");
+  // nearest-object sliver
+  const ni = rows.findIndex(r => r.near > 0), nr = rows[ni], top = y(nr.far + nr.mid + nr.near);
+  const ly = y(nr.far + nr.mid + nr.near - 0.5), tx = x(0.08), ty = y(9);
+  svg.append("text").attr("x", tx).attr("y", ty - 6).attr("font-size", 12.5).attr("fill", INK).text("nearest object: one scene");
+  svg.append("polyline").attr("points", `${tx},${ty} ${x(0.5)},${ty} ${x(nr.c) - 1},${ly}`).attr("fill", "none").attr("stroke", INK).attr("stroke-width", 1);
+})();
+
+document.getElementById("legend").innerHTML =
+  `<span class="k"><svg width="18" height="18"><circle cx="9" cy="9" r="7" fill="none" stroke="#eeeff3" stroke-width="4"/><path d="M9 2 A7 7 0 0 1 16 9" fill="none" stroke="${INK}" stroke-width="4"/></svg> ring: share of 24 scenes in which the object can be selected</span>` +
+  ["near", "mid", "far"].map((k, j) => `<span class="k">${cellSwatch(COL[k])} ${["nearest", "middle", "farthest"][j]} object on the line</span>`).join("") +
+  `<span class="k">${cellSwatch(COL.absent)} a color not in the scene</span>`;
+renderMath();
+figureReady(["KaTeX_Main", "KaTeX_Math", "Schibsted Grotesk"]);
+</script>
+</body>
+</html>

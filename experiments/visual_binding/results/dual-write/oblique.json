@@ -1,0 +1,57 @@
+{
+  "all": {
+    "corr": 0.9763224417079177,
+    "rel": 0.13463199751846106,
+    "sign": 0.9736111111111111,
+    "positive": 655,
+    "total": 720,
+    "pd_count": 277,
+    "pd_fail": 1,
+    "other_count": 83,
+    "other_fail": 63
+  },
+  "native": {
+    "corr": 0.9736596853286756,
+    "rel": 0.15978650320642393,
+    "sign": 0.9777777777777777,
+    "positive": 631,
+    "total": 720,
+    "pd_count": 250,
+    "pd_fail": 1,
+    "other_count": 110,
+    "other_fail": 79
+  },
+  "post_left": {
+    "corr": 0.9734874960504855,
+    "rel": 0.13237032500222057,
+    "sign": 0.9722222222222222,
+    "positive": 653,
+    "total": 720,
+    "pd_count": 249,
+    "pd_fail": 1,
+    "other_count": 111,
+    "other_fail": 65
+  },
+  "post_right": {
+    "corr": 0.9754777828753416,
+    "rel": 0.1351324519111702,
+    "sign": 0.9819444444444444,
+    "positive": 671,
+    "total": 720,
+    "pd_count": 223,
+    "pd_fail": 0,
+    "other_count": 137,
+    "other_fail": 43
+  },
+  "post_span": {
+    "corr": 0.916237770343804,
+    "rel": 0.1322289154320165,
+    "sign": 0.9944444444444445,
+    "positive": 718,
+    "total": 720,
+    "pd_count": 355,
+    "pd_fail": 1,
+    "other_count": 5,
+    "other_fail": 1
+  }
+}

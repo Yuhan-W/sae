@@ -17,11 +17,11 @@
 \setlength{\tabcolsep}{5pt}
 \renewcommand{\arraystretch}{1.13}
 \raggedbottom
-\captionsetup{font=small,labelfont={bf,color=accent},labelsep=period,skip=6pt}
+\captionsetup{hypcap=false,font=small,labelfont={bf,color=accent},labelsep=period,skip=6pt}
 \pagestyle{fancy}
 \fancyhf{}
 \fancyhead[L]{\sffamily\small\color{muted} Visual binding}
-\fancyhead[R]{\sffamily\small\color{muted} 6 December 2026}
+\fancyhead[R]{\sffamily\small\color{muted} 19 December 2026}
 \fancyfoot[L]{\sffamily\small\color{muted} Phase report \quad / \quad Qwen2-VL-7B-Instruct}
 \fancyfoot[R]{\sffamily\color{accent}\thepage}
 \renewcommand{\headrulewidth}{.35pt}
@@ -47,7 +47,7 @@
 \vspace{3pt}
 {\sffamily\large\color{muted} Target selection, attribute readout, and spatial query geometry\par}
 \vspace{5pt}
-{\small 6 December 2026 \quad \textbullet \quad Follow-up to the archive at Git revision \code{bdd5527}\par}
+{\small Updated 19 December 2026 \quad \textbullet \quad Follow-up to the archive at Git revision \code{bdd5527}\par}
 
 \section*{Executive summary}
 
@@ -80,7 +80,7 @@ The two edit axes concentrate in similar heads (Pearson \(r=0.982\)). The 84 hig
 \end{center}
 
 \subsection*{Scope}
-The December 1 archive supplies the earlier visual-replacement timing and recolor results. This report follows the new work through residual localization, attention-edge tests, native query transfer, spatial query geometry, and causal tests of downstream readout and upstream L15 writes. All claims concern one checkpoint and synthetic scenes. Counts denote top rank within the permitted answers. Multiple questions or layouts from one scene group are paired observations.
+The December 1 archive supplies the visual-replacement timing and recolor results. We report top-1 among permitted answers. Section~\ref{sec:extensions} begins the earlier follow-up. Sections~\ref{sec:operator}--\ref{sec:single} add the field and single-write tests. A fixed L21 edit derived from moving keys reaches the unique diagonal on \textbf{44/48} new grids. With four occupied corners a next-layer write ranks the requested corner first on \textbf{175/192} trials but wins only \textbf{108/192} six-color decisions. Counts within images are paired.
 
 \clearpage
 \section{Localizing selection with the image held fixed}
@@ -415,13 +415,708 @@ m_{\rm end}-m_{\rm planar}-m_{\rm orthogonal}+m_{\rm start},
 averages \(-0.026\) logits, with 95\% scene-bootstrap interval \([-0.118,+0.066]\). The orthogonal component contributes to the average margin, and the combined effect is close to additive at that scale. Hit rates reflect threshold crossings and need not add. The new batch includes one additional condition. It produces 24 full-increment switches versus 22 in the original archive. All paired comparisons use the new run. \cite{diagnostics}
 
 \clearpage
+\section{Frozen steering transfers across renderings and categories}\label{sec:extensions}
+The follow-up extends steering to Blender scenes and reproduces the effect in Qwen2.5-VL with refitted axes. In Qwen2-VL, natural OV and MLP writes align with late visual keys most strongly around L19--21. Joint removal of aligned components costs 4.91 answer-margin logits against a matched control. Restoring three L21 head outputs after an L15 state replacement rescues 22/72 answers. \cite{vbblender,vbhousehold,vbqwen25,vbalignment,vbov}
+
+The original assays used simple shapes and a single checkpoint. Two rendering pilots test whether the frozen Qwen2-VL axes can steer familiar-looking objects under matched screen geometry. A second checkpoint tests whether the selection and readout results reproduce after fitting its own axes.
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}Yrrrl@{}}
+\toprule
+\textbf{Evaluation} & \textbf{H} & \textbf{V} & \textbf{D} & \textbf{Axes}\\
+\midrule
+Geometric Blender objects & 9/12 & 6/12 & 12/12 & Frozen Qwen2-VL\\
+Familiar Blender objects & 5/12 & 8/12 & 12/12 & Frozen Qwen2-VL\\
+Qwen2.5-VL synthetic shapes & 14/24 & 17/24 & 24/24 & Refit on Qwen2.5-VL\\
+\bottomrule
+\end{tabularx}
+\captionof{table}{Destination top-1 under the two-axis edit. H, V and D denote horizontal, vertical and diagonal destinations. The three rows use different test sets.}
+\end{center}
+
+The geometric Blender comparison preserves projected centers while varying rendering. The matched flat arm gets 9/12 horizontal, 10/12 vertical and 11/12 diagonal hits. The familiar-object arm uses a mug, toy car, watering can and camera. Removing the frozen plane during ordinary inference reduces the target-minus-center margin from 14.84 to 5.95 logits. A frozen two-coordinate L15 write reaches 10/12 diagonals. Both pilots use synthetic renders. \cite{vbblender,vbhousehold}
+
+On Qwen2.5-VL-7B-Instruct, the crossed L15 referring-word transplant and late visual-Q transfer each redirect 12/12 held-out questions. Target-side V edits transfer the recolored attribute on 12/12, versus 0/12 for edits to the other half. The refitted two-axis edit reaches 24/24 diagonals, versus 0/24 for a norm-matched random plane. \cite{vbqwen25}
+
+\section{Native query variation extends beyond the fitted plane}
+Cross-fitting singular directions to fixed-identity motion increments measures how many directions are needed to replay the native change. Four directions retain 73.1\% of squared query change and remove 80.7\% of the start-to-end margin error. Eight remove 89.2\% and sixteen remove 94.3\%. The original spatial plane removes 70.7\%, versus 45.0\% for the first two singular directions. The same study finds location-dependent geometry, limiting what one global plane explains. \cite{vbrank}
+
+Alternative two-axis fits were compared at matched strengths. Fisher weighting reduced corner confusion during single-axis steering, especially on marked grids. Its initial endpoint advantage did not reliably repeat. In separate functional tests, components 5--8 helped switch the selected object and carried size information. Higher directions carried orientation information with little corresponding change in average attention orientation under replay. \cite{vbaxis,vbfunction}
+
+A Kang-style L15 spatial-ID write moved the decoded final-query coordinates in the intended direction on 72/72 trials. It redirected the answer on 11/72. Removing the measured query-plane component left one hit, and restoring that component after blocking the visual query change recovered five. This separates transfer of the spatial signal from successful attribute readout. \cite{vbbridge}
+
+\clearpage
+\section{Competition changes which query components matter}
+With the circle fixed, bringing a distractor closer on the same ray increased the circle's advantage over both alternatives. Moving the triangle from a row to a column at fixed radius produced a larger selective effect on the moving distractor. Fixed-K score exchanges separated total mass directed to vision from its distribution within the image. Their answer-margin effects depend on layout. \cite{vbcompetition}
+
+For visual-only score changes \(u_i\), hold nonvisual scores fixed. If \(m\) is the native visual mass and \(p\) the visual-conditional attention distribution, the softmax Fisher energy splits into
+\[
+E_{\mathrm{mass}}=m(1-m)(\mathbb E_p[u])^2,
+\qquad E_{\mathrm{profile}}=m\operatorname{Var}_p(u).
+\]
+The identity follows from total variance. The empirical result depends on the head set. Pooling all heads gives mass shares of 98.7\% for radial changes and 92.0\% for angular changes. Three L27 heads account for 95.9\% of radial Fisher energy. The 32 screened heads reverse the local ordering (54.1\% versus 64.1\%). With an identical receiver, their finite-step KL shares differ by only $-0.8$ percentage points, with an interval spanning zero. Radial and angular moves have different lengths. \cite{vbfisher}
+
+\section{Keys and queries define a spatial score field}
+Relative coordinates decode from pooled moving-object K with median held-out \(R^2=.944\). Two principal components reconstruct 41.8\% of the K variation and 38.0\% of the corresponding query--key score variation. For RQ1, forward prediction of K from position improves from \(R^2=.243\) with a linear fit to .685 with separate sixth-degree horizontal and vertical functions and .715 with mixed powers included. A quadratic-plus-Fourier basis reaches .698. In the harder test of departures from linear interpolation at a withheld radius, the full sixth-degree fit reaches .113. Cross-shape transfer also weakens. Several bases fit the sampled layouts well, leaving the learned basis unresolved. \cite{vbkeygeo,vbkeybasis}
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}Yrrrr@{}}
+\toprule
+\textbf{Edit} & \textbf{Radial variance} & \textbf{Angular variance} & \textbf{Radial Fisher} & \textbf{Angular Fisher}\\
+\midrule
+Frozen query plane & 14.8\% & 54.5\% & 6.8\% & 45.4\%\\
+Native query SVD, rank 8 & 33.6\% & 73.5\% & 25.4\% & 74.0\%\\
+Native change minus plane & 89.9\% & 44.0\% & 90.8\% & 41.6\%\\
+\bottomrule
+\end{tabularx}
+\captionof{table}{RQ2 recovery of native within-image score changes with receiver K fixed. Recovery is the fraction of baseline squared error removed. The Fisher columns weight errors by native attention.}
+\end{center}
+
+In RQ2, the separate squared coordinates account for 9.2 percentage points of the angular rank-8 gain over the plane, versus 2.1 after permuting patch positions. Flexible spatial regressions also explain around half the weighted profile energy under permutation, limiting interpretation of their absolute fits. The frozen plane itself produces nonlinear score fields. \cite{vbquerybasis}
+
+\clearpage
+\subsection{Fixed query directions induce distinct score fields}
+For each unit direction \(\vb u\), the maps show the centered score \(\vb u^\top\vb k_i/\sqrt{128}\) using rotated queries and keys. Original horizontal and vertical columns retain their orientations. SVD signs follow the archived vectors.
+
+\begin{center}
+\includegraphics[width=.95\linewidth]{../../results/2026-12-14-query-fields/mean.png}
+\captionof{figure}{Signed score fields averaged over 288 renders and 336 query heads. Each patch is evaluated before softmax and the maps omit patch-constant shifts.}
+\end{center}
+
+SVD direction 3 gives a field correlated at .95 with the horizontal axis, and 75.2\% of its squared query norm projects onto the original plane. Directions 5 and 6 give opposing center--surround patterns, with correlations of .69 and $-.57$ with squared radius. Their projections into the original query plane are 1.3\% and 3.8\%. Restricting each patch average to renders without object pixels at that patch retains field correlations of .96--.99. This control preserves visual context elsewhere in the image. The maps motivate a distinction between translating the field and changing its shape. \cite{vbfields}
+
+\clearpage
+\section{Native residual writes prepare the later visual query}
+\subsection{Deriving edits from visual keys}
+Using the current image, form a difference between the footprint-averaged keys of the desired and original objects. Adding that difference to the visual queries gives 62/72 destination hits at a matched frozen-attention KL budget, versus 58/72 for the frozen coordinate edit. The target-key-only and tested Fisher-preconditioned directions give 0/72. Increasing the targeted score contrast follows from the edit construction. Changing the answer and matching the native text-state change are separate tests. \cite{vbkeywrite}
+
+Pulling the key difference back through the query Jacobian and writing once at L21 redirects 72/72 in each of two test sets, using a scale fixed on development scenes. The same construction at the L15 referring token gives 0/72 in both. At L21 the constructed direction has cosine .518 with the native same-image state difference, and .222 with the change in that block's own write. Removing its projection from a native-difference transplant reduces hits to 17/72, versus 72/72 after matched random removal. This is an intervention on a transplant. \cite{vbkeywrite}
+
+\subsection{Separating natural attention and MLP writes}
+Natural output swaps at the referring word show that the visual contribution of L13--15 redirects 72/72 in each direction. At the last token in L16--21, a full attention-output swap redirects 72/72, whereas swapping the MLP outputs alone redirects 0/72. Fixing the last token's MLP outputs to receiver values during the attention swap preserves all switches and costs 2.99 logits of forward margin. The referring-word contribution and direct visual contribution both matter within the last-token attention swap. These experiments leave other token positions live. \cite{vbnativewrites}
+
+\begin{center}
+\includegraphics[width=.88\linewidth]{../../results/2026-12-15-writer-alignment/alignment.png}
+\captionof{figure}{Measured native writes compared with the target-versus-center visual-key contrast in L22--27. The geometry and removal results use paired scene intervals.}
+\end{center}
+
+\clearpage
+\subsection{Alignment accumulates through distinct writes}
+Project native last-token differences onto the fixed gradient of the late visual score gap at L21. Cosine rises from .371 at L18 to .465 at L19 and .521 at L20. About 59\% of the final signed projection comes from attention across L16--21, 21\% from MLP and 20\% from the entry state. Direct visual OV gives the largest positive increment at L19, though it also aligns with the wrong destination. Word OV and MLP give the largest positive increments at L20--21. The final cosine is .519 with matching keys, .373 using another scene at the same positions and .301 using an incorrect destination. These are geometric projections, with the gradient held fixed. \cite{vbalignment}
+
+Subtracting aligned OV and MLP components together during ordinary target prompts costs 4.91 answer-margin logits against an equal-norm orthogonal control on an additional 24 scenes. All 72 answers still rank first, while removing the full measured differences reduces hits to 51/72. Removing L21 visual OV increases the late QK gap by .611 yet decreases the answer margin by .93 logits. A single average score contrast accounts for only part of the behavior. \cite{vbalignment}
+
+\section{Three L21 heads route a shared value contrast}
+L21 H18--20 share the same \(W_V\) as H14--17. For a fixed word value difference, their distinct \(W_O\) slices produce the three largest positive projections within that shared value group. At native attention weights, H18's aligned contribution comes mainly from the shape word. H19 and H20 receive a larger contribution from the question mark. Inserting two words before the mark preserves this distinction for the tested template. This manipulation leaves punctuation identity and question-boundary role coupled. \cite{vbov}
+
+\begin{center}
+\includegraphics[width=.71\linewidth]{../../results/2026-12-15-ov21/transport.png}
+\captionof{figure}{Shared-input output projections, token sources, low-rank reconstruction, and answer margins after L15-to-L21 path replacement.}
+\end{center}
+
+A rank-8 projection of native word differences reconstructs 93.2\% of the resulting three-head OV change. Rank-8 truncation of each OV matrix reconstructs 45.0\%. Replacing the L15 word state drops hits to 0/72. Restoring just the three native head outputs in that patched run recovers 22/72 and raises the margin by 4.98 logits. Transplanting the associated V changes into the ordinary target run accounts for most of the three heads' margin effect. The exact intermediate path from the L15 word to the later question-mark state remains unresolved. \cite{vbov}
+
+\clearpage
+\section{How a query specifies a spatial field}\label{sec:operator}
+A fixed pair of query directions can travel between images even when the best place to attend moves. We separate three questions. Which fields can the keys express? Which changes recur across inputs? Which changes actually move the answer?
+
+\subsection{A query acts on key displacements}
+Use column vectors. Within one head, absorb the positional rotations into the query and each key. Let \(d=128\), \(n=256\), \(K_I=[\vb k_1,\ldots,\vb k_n]\in\mathbb R^{d\times n}\) and \(H=I_n-\vb1\vb1^\top/n\). For a query edit \(\vb u\), the centered visual logit change is
+\[
+ F_I\vb u,\qquad F_I=HK_I^\top/\sqrt d\in\mathbb R^{n\times d}.
+\]
+Centering preserves the conditional distribution over image tokens. It can change the total attention allocated to the image when text logits stay fixed.
+
+Suppose \(\vb k_i=B\boldsymbol\phi(\vb p_i)+\vb c_i\), with \(B\in\mathbb R^{d\times m}\) and \(m\) spatial features. Write \(\vb q=W\vb h+\vb b\), where \(\vb h\) is the normalized projection input and \(W\) includes the query rotation. Then
+\[
+ s_i=\boldsymbol\theta^\top\boldsymbol\phi(\vb p_i)+\vb q^\top\vb c_i/\sqrt d,
+ \qquad \boldsymbol\theta=\frac{B^\top(W\vb h+\vb b)}{\sqrt d},
+ \qquad \Delta\boldsymbol\theta=\frac{(W^\top B)^\top\Delta\vb h}{\sqrt d}.
+\]
+Two control directions can adjust many coefficients together. The remainder includes every unmodeled effect, including spatial structure. No Gaussian profile or unique basis is assumed.
+
+\subsection{Available modes and modes used by native queries}
+Write \(F_I=L\Sigma R^\top\). A unit right singular vector \(\vb r_j\) drives the patch pattern \(\sigma_j\vb l_j\). For the seven queries sharing this key group, the contribution of that mode to the sum of squared centered scores is
+\[
+ e_j=\sigma_j^2\sum_{h=1}^{7}(\vb r_j^\top\vb q_h)^2 .
+\]
+Across 288 archived renders in 36 competition groups, reaching 90\% of operator energy takes 30.19 modes on average. Reaching 90\% of native score energy in the \emph{same singular order} takes 23.75. These are per-image measurements. \cite{vboperator}
+
+\begin{center}
+\includegraphics[width=.87\linewidth]{../../results/2026-12-16-key-field-geometry/spectrum.png}
+\captionof{figure}{Operator and native score energy. The effective rank depends on both the key spectrum and which query components are expressed.}
+\end{center}
+
+\clearpage
+\subsection{Two notions of distance in the command plane}
+For axes \(U=[\vb u_x,\vb u_y]\) and command \(\vb z\), let \(A=F_IU\). The squared RMS change over patches is \(\vb z^\top A^\top A\vb z/n\). For the native image-conditional probabilities \(\boldsymbol\pi\), differentiating softmax gives \(C=\operatorname{diag}(\boldsymbol\pi)-\boldsymbol\pi\boldsymbol\pi^\top\). The log partition has Hessian \(C\), so the local change in conditional attention obeys
+\[
+ D_{\rm KL}\bigl(\boldsymbol\pi\,\|\,\operatorname{softmax}(\vb s+A\vb z)\bigr)
+ =\tfrac12\vb z^\top A^\top C A\vb z+O(\|\vb z\|^3).
+\]
+Here \(\vb s\) contains only visual logits. Summing the two metric matrices separately over heads preserves differing sensitivities. For far and near layouts with metrics \(M_f,M_n\), the extreme squared norm ratios are generalized eigenvalues of \((M_n,M_f)\). The median maximum absolute departure of the norm ratio from one was 11.0\% for RMS and 6.8\% for conditional Fisher distance. Comparing different far groups gave 47.2\% and 40.7\%. \cite{vboperator}
+
+\subsection{Separating a shared field from input variation}\label{sec:balanced}
+In each of two blocks of 256 images, a red circle, blue square and green triangle each visited every patch once. Each object fit within one patch. With \(\bar F=\mathbb E_I F_I\) and \(E_I=F_I-\bar F\), expansion and \(\mathbb E_I E_I=0\) give
+\[
+ \mathbb E_I[F_IF_I^\top]=
+ \underbrace{\bar F\bar F^\top}_{\text{shared}}+
+ \underbrace{\mathbb E_I[E_IE_I^\top]}_{\text{varying}}.
+\]
+The eigenvalues are squared singular values of the mean operator and of the residual operators concatenated horizontally with \(1/\sqrt{512}\) scaling. The latter can span more than 128 spatial modes across images. \cite{vbbalanced}
+
+\begin{center}
+\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Component & Energy share & Top 8 within part & Top 8 across blocks & Mean rank at 90\%\\
+\midrule
+Shared & 24.62\% & 80.37\% & 79.69\% & 14.25\\
+Varying & 75.38\% & 15.58\% & 15.19\% & 185.25\\
+\bottomrule
+\end{tabular}
+\captionof{table}{Equal weight per layer and KV group. Across-block capture fits eight modes on one block and measures their energy on the other, then exchanges roles. Mean operators have mean cosine .992.}
+\end{center}
+\begin{center}
+\includegraphics[width=.94\linewidth]{../../results/2026-12-16-shared-key-fields/spectrum.png}
+\captionof{figure}{The shared top eight capture only 4.98\% of varying energy across blocks. This comparison concerns a particular input distribution.}
+\end{center}
+
+\clearpage
+\section{Which part of the field changes the answer?}\label{sec:fieldreplay}
+\begin{center}
+\includegraphics[width=.96\linewidth]{../../results/2026-12-16-shared-key-fields/modes.png}
+\captionof{figure}{Shared and varying spatial modes and an individual residual response. Each eigenvector has arbitrary sign. Balanced coverage makes local translated responses a plausible source of oscillatory modes.}
+\end{center}
+A uniformly translated local response on a periodic grid has a translation-invariant second moment, diagonalized by Fourier modes. Finite boundaries and interactions weaken that argument here. A wavy eigenvector alone cannot identify global propagation.
+
+\subsection{Causal replay on a fixed receiver}
+For a frozen rotated query direction \(\vb u\), \(F_I\vb u=\bar F\vb u+E_I\vb u\) exactly. For the two fitted axes the ratio \(\|\bar F\vb u\|^2/\mathbb E\|F_I\vb u\|^2\), summing energies across heads, is 29.4\% and 27.3\%. Norm-matched random directions average 23.0\% and 23.2\%. A stable gradient can coexist with large scene-specific changes. \cite{vbangular}
+
+At the final prompt token in L16--27, replay each increment on top of the unedited visual scores, leaving receiver values live. Across 24 grid groups with three commands each, full and centered edits both score 62/72. The mean alone scores 1/72, the residual 56/72 and the mean plus a spatially shuffled residual 10/72. Adding the mean to the residual improves the best-alternative margin by 1.17 logits on average, with a paired 95\% interval of [0.66, 1.68]. On an independent block, matching the mean field's RMS to the receiver edit raises it to 28/72, against 62/72 centered and 58/72 residual. \cite{vbfieldtests}
+
+\takeaway{What transfers?}{A reusable query can act on different keys in each scene. The failure of one estimated mean pattern leaves open the possibility that a common family of basis functions supports many scene-dependent patterns.}
+
+\clearpage
+\subsection{Separating visual mass from the conditional profile}
+For one head let \(L(\vb s)=\log\sum_i\exp(s_i)\) over visual logits, and let \(T\) be the corresponding log partition over nonvisual tokens. Then
+\[
+ p_i=\underbrace{\operatorname{sigmoid}(L(\vb s)-T)}_{\text{visual mass}}
+ \underbrace{\exp(s_i-L(\vb s))}_{\text{conditional profile}}.
+\]
+For reference scores \(\vb s_0\) and increment \(\vb a\), set \(\delta=L(\vb s_0+\vb a)-L(\vb s_0)\). Subtracting \(\delta\) from every edited visual score preserves the old visual partition. Adding only \(\delta\) changes the partition while preserving the old profile. To compensate for downstream text changes, add \(T_{\rm live}-T_0\) to every visual score in either arm. Thus the profile-only arm has the original mass even when the text partition changes. These corrected arms use groups 84--107. \cite{vbfieldtests}
+\begin{center}
+\small
+\begin{tabularx}{.95\linewidth}{@{}Yrr@{}}
+\toprule
+Intervention & Grid & \(20^\circ\) spacing\\
+\midrule
+Full field with reference text partition & 61/72 & 33/72\\
+Conditional profile alone & 59/72 & 33/72\\
+Visual mass alone & 0/72 & 0/72\\
+Mean profile increment alone & 0/72 & 0/72\\
+Residual profile increment alone & 58/72 & 35/72\\
+Donor profile, matching layout & 60/72 & 33/72\\
+Same donor, positions reflected through center & 0/72 & 0/72\\
+\bottomrule
+\end{tabularx}
+\captionof{table}{Each donor pair preserves identities and background. Reflection moves occupancy away from the receiver targets. The test identifies layout sensitivity without isolating a particular content feature.}
+\end{center}
+
+\subsection{Recovering a controller from keys}
+For a desired linear coordinate ramp \(\vb t\), minimizing \(\mathbb E\|F_I\vb u-\vb t\|^2+\lambda\|\vb u\|^2\) yields
+\[
+ \vb u=(\mathbb E[F_I^\top F_I]+\lambda I_d)^{-1}\bar F^\top\vb t.
+\]
+The adjoint uses only the numerator. The pseudoinverse instead solves against \(\bar F\). A fourth method averages sign-aligned destination-minus-center keys on 24 training grids. It uses masks and cardinal labels and mixes identity with displacement.
+\begin{center}
+\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Direction & Chosen norm & Grid at 150 & Grid tuned & Angle tuned\\
+\midrule
+Adjoint & 475 & 0 & 29 & 21\\
+Mean pseudoinverse & 2400 & 0 & 24 & 12\\
+Ridge & 1050 & 0 & 38 & 25\\
+Key contrast & 300 & 35 & 59 & 32\\
+Original query axes & 150 & 62 & 62 & 34\\
+\bottomrule
+\end{tabular}
+\captionof{table}{Hits out of 72 per column on groups 60--83. Cardinal calibration used groups 48--59. The pseudoinverse reached the upper search bound. A good average ramp need not yield reliable answers.}
+\end{center}
+
+\clearpage
+\section{Effective addresses under a single write}\label{sec:addresses}
+Section 16 used a target mask in the current image to construct a new edit for each trial. Can two \emph{fixed} directions select different targets without that information? We first fit a reference pair by averaging sign-corrected gradients of late destination-minus-center visual scores with respect to the last prompt residual after L21. Each axis is normalized. The fit uses 24 cardinal training groups and 12 development groups. A diagonal distractor is visible during fitting. The frozen write uses no test-time mask, donor or gradient. \cite{vbangular}
+
+\subsection{From residual coordinates to token addresses}
+Let \(V\in\mathbb R^{3584\times2}\) contain the two residual axes and write \(\vb h'=\vb h+rV\vb z\). For one downstream head let \(J_q\in\mathbb R^{128\times3584}\) map perturbations at the write site to changes of its rotated query. Visual keys precede the edited token and remain fixed. For patch \(i\),
+\[
+ s_i(\vb z)=s_i(\vb0)+\vb z^\top\underbrace{\frac{rV^\top J_q^\top\vb k_i}{\sqrt d}}_{\vb f_i}
+ +O(\|\vb z\|^2).
+\]
+The two entries of \(\vb f_i\) are the patch's effective address. For direct query edits the corresponding address is \(U^\top\vb k_i/\sqrt d\) exactly. For the L21 write we estimate slopes by central differences at \(\pm0.25\) on each axis with \(r=48\). For mass prediction we differentiate \(s_i-T\), retaining changes in the text partition. Display centering removes that common offset.
+
+\begin{center}
+\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Layout & Multi-Q & L21 & All three, Q & All three, L21\\
+\midrule
+Grid & 124/144 & 119/144 & 32/48 & 25/48\\
+\(15^\circ,45^\circ,75^\circ\) & 88/144 & 85/144 & 6/48 & 6/48\\
+\(25^\circ,45^\circ,65^\circ\) & 73/144 & 74/144 & 4/48 & 1/48\\
+\bottomrule
+\end{tabular}
+\captionof{table}{Full decoder replay on 48 paired groups. The three off-center objects share a 164 px radius in the angular layouts. The center question stays fixed. The angular sweeps use normalized edits. Grid diagonals in this experiment use signed sums.}
+\end{center}
+The L21 grid counts are 35 horizontal, 40 vertical and 44 diagonal. At both angular spacings the endpoint color margin shifted in the intended direction in all 48 scenes. Few scenes allowed all three correct reads at the requested angles. A matched random residual pair produced zero hits. The full H100 run supersedes a prefix pilot with different batching and up to 1.625 logits of baseline drift. The first 24 groups overlap.
+
+We also swept 17 commands from \(5^\circ\) to \(85^\circ\) in \(5^\circ\) steps. If \(m(\theta)\) denotes the low-angle color logit minus the high-angle color logit, the mean endpoint contrast \(m(\theta_{\rm low})-m(\theta_{\rm high})\) was 11.09 logits at \(30^\circ\) spacing and 7.39 at \(20^\circ\). The alternative commands \(5^\circ,40^\circ,85^\circ\) gave 95/144 and 88/144 hits. Searching all 17 commands separately for each target found all three colors on 15/48 and 13/48 images. These exploratory comparisons reuse the same images.
+
+Across 192 scanned images, the relative error of the linearized centered field on axial commands was 24.7\% at step 1 and 27.6\% at 1.75, pooling squared norms before taking the square root. Directional accuracy alone leaves uncertainty in response amplitude. \cite{vbaddress}
+
+\clearpage
+\subsection{From a patch grid to the decision region}
+\begin{center}
+\includegraphics[width=\linewidth]{../../results/address-space/atlas.png}
+\captionof{figure}{Each row follows the same patches from physical space to two score maps. Gray links join physical neighbors. Colored labels mark coverage-weighted object addresses. The fourth panel shows the six-color winner on a discrete command grid. A white dot marks the write used for the heatmap. The cross marks the peak-attention token in address space.}
+\end{center}
+The two upper rows revisit prior observations. In scene 44 at \(65^\circ\), the green triangle wins despite receiving 2.79\% of the pooled attention against 7.32\% for the purple circle. The highest single patch is outside the triangle, at row 15, column 11 using one-based indexing. In scene 45 at \(75^\circ\), the blue circle receives 7.49\% against 3.38\% for the green triangle, yet green wins by 0.25 logits. These are selected cases. Attention is averaged over 168 heads with text included in the denominator.
+
+In the lower pair the purple star stays at the same pixel coordinates. Moving only its competitors changes its address and opens a small winning region. The displayed rightward command can still miss. A region existing somewhere in a scan and a prescribed command reaching it are different tests. \cite{vbaddress}
+
+\clearpage
+\subsection{A similar spatial response can start at a different baseline}
+\begin{center}
+\includegraphics[width=.97\linewidth]{../../results/address-space/heads.png}
+\captionof{figure}{Two previously inspected L26 heads in scene 45. The two-dimensional maps have centered cosine .992 for the frozen Q edit, .993 at L21 step .25 and .990 at step 1. The measured attention distributions favor different objects.}
+\end{center}
+For disjoint sets of blue and green patches \(B,G\), cancellation of the common attention denominator gives an exact relation for each head,
+\[
+ \ell=\log\frac{P(B)}{P(G)}
+ =\log\sum_{i\in B}e^{s_i}-\log\sum_{i\in G}e^{s_i}.
+\]
+\begin{center}
+\small
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Head & Baseline \(\ell\) & Edited \(\ell\) & Change & Green mass & Blue mass\\
+\midrule
+L26 H3 & $-7.35$ & $-2.54$ & $+4.82$ & 47.20\% & 3.73\%\\
+L26 H19 & $-1.95$ & $+2.97$ & $+4.92$ & 3.12\% & 60.75\%\\
+\bottomrule
+\end{tabular}
+\captionof{table}{Changes use unrounded values at the archived \(75^\circ\) command. The two heads promote blue by similar log ratios, but only one crosses zero.}
+\end{center}
+The initial preference can account for the opposite final ordering here. These observations do not identify a causal contribution to the answer. The original exact-angle traces cover eight selected cases. Reprobing the two illustrated scenes with rounded displacements and a different batch changed the six endpoint and middle-command logit vectors by at most 0.125, with no winner changes. \cite{vbaddress}
+
+\takeaway{A baseline matters twice.}{It changes which tokens gain probability after softmax, and it determines how much relative gain is needed to reverse the original preference.}
+
+\clearpage
+\section{Predicting reachability from local scores}\label{sec:reachpredict}
+In a reduced model with one address and baseline per object, define \(a_j(\vb z)=b_j+\vb z^\top\vb f_j\). Object \(j\) wins strictly if every competing \(m\) satisfies
+\[
+ \vb z^\top(\vb f_j-\vb f_m)>b_m-b_j.
+\]
+With equal baselines and unrestricted commands, this is strict separation of \(\vb f_j\) from the convex hull of the other addresses. A convex combination cannot exceed all its constituents. Conversely, the vector from the nearest point of that closed hull to an exterior address strictly separates it. For a finite command set \(\mathcal Z\), the appropriate test is
+\[
+ M_j(\mathcal Z)=\max_{\vb z\in\mathcal Z}\min_{m\ne j}
+ \{b_j-b_m+\vb z^\top(\vb f_j-\vb f_m)\}>0 .
+\]
+This characterizes the reduced score model. Real objects cover multiple tokens, heads normalize separately and downstream computation affects the answer.
+
+\begin{center}
+\includegraphics[width=.80\linewidth]{../../results/2026-12-16-field-experiments/reach.png}
+\captionof{figure}{The reference L21 write on 24 paired assignments per layout. Each map scans 225 coefficient pairs in \([-1.75,1.75]^2\) at step .25. Counts above panels measure existence of a hit anywhere in the scan.}
+\end{center}
+Along one ray at 60, 120 and 180 px, the full plane reaches the three objects in 5, 13 and 24 of 24 scenes. A finer on-ray sweep at step \(1/32\) through 1.75 reaches 1, 9 and 19. No scene reaches all three on that ray. Moving the flanks from \((165,\pm96)\) to \((50,\pm96)\) with the target fixed at \((96,0)\) raises reach from 11 to 21 of 24 and mean best margin by 3.50 logits [2.47, 4.60]. Physical enclosure is only a proxy for effective geometry. \cite{vbfieldtests}
+
+\clearpage
+\subsection{Testing predictions on new assignments and layouts}
+We reused 27,000 measurements on five layouts and collected 16,200 commands on six further layouts, plus 450 for the illustrated cases. The first 12 assignments per original layout fit a shared readout, the remaining 12 test new assignments. Twelve additional groups per new layout test layout transfer. The designs are exploratory because previous aggregate failures were known. \cite{vbaddress}
+
+With a head-specific intercept \(\beta_{hi}=s_{hi}(0)-T_h(0)\) and corresponding slopes \(\vb f_{hi}\), the estimated visual mass on object mask \(B_j\) is
+\[
+ \widehat P_{hj}(\vb z)=
+ \frac{\sum_{i\in B_j}\exp(\beta_{hi}+\vb z^\top\vb f_{hi})}
+ {1+\sum_{i=1}^{256}\exp(\beta_{hi}+\vb z^\top\vb f_{hi})}.
+\]
+The one represents the nonvisual partition. We fit centered object logits from the 168 masses or their mean by ridge regression. Shared-intercept and shared-slope variants average only that quantity across heads before softmax and refit the readout. Simple baselines use physical or mean effective addresses with optional fitted baseline weights.
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}Yrrrr@{}}
+\toprule
+Predictor & New groups & New layouts & AUC & Chosen hits\\
+\midrule
+Physical position & 48.1\% & 42.4\% & .775 & 21\\
+Physical plus baseline & 68.7\% & 68.6\% & .655 & 18\\
+Mean address & 47.7\% & 42.2\% & .865 & 22\\
+Mean address plus baseline & 68.3\% & 66.8\% & .713 & 15\\
+Mean predicted mass & 63.7\% & 60.7\% & .924 & 35\\
+Separate head masses & 70.9\% & 72.6\% & .867 & 108\\
+Shared intercept & 73.3\% & 71.1\% & .907 & 75\\
+Shared slope & 73.2\% & 69.9\% & .859 & 64\\
+\bottomrule
+\end{tabularx}
+\captionof{table}{Winner accuracy excludes the five baseline and derivative probes. The last two columns use the full grid on new layouts. AUC ranks target reachability by predicted maximum margin. Chosen hits count strict six-color wins at each target's predicted best command. Of 228 noncentral targets, 177 admit a strict win.}
+\end{center}
+The per-head predictor finds 79 of 133 reachable targets in the original held-out assignments and 108 of 177 on new layouts. The pooled model ranks difficulty well but often picks the wrong command. Prediction uses local probes and known masks. Only present objects can be predicted, while the actual winner is chosen among all six colors.
+
+We can also ask how closely the selected command matches the measured maximizer. Define the first successful radius as \(\min\{\|\vb z\|:\vb z\in\mathcal Z,\ m_j(\vb z)>0\}\), where \(m_j\) is the target margin. For the per-head predictor on new layouts the median absolute radius error is .083 coefficient units. The median angular separation of predicted and measured maximizers is \(14.0^\circ\). Both summaries here use 171 targets with a positive maximum in both systems and defined angles. They omit misses and depend on how tied maxima are ordered.
+
+Moving the flanks to 70, 96, 120 and 140 px yields 11, 9, 6 and 6 reachable central-ray targets out of 12. Swapping identities at 120 gives 5. Surrounding the target on four sides gives 2, with an additional object. This finite search cannot establish global impossibility.
+
+\clearpage
+\section{Learning a dual pair from object motion}\label{sec:dual}
+What makes a single command useful across different images? We test whether it extracts a consistent displacement from keys whose individual coordinates vary. Unlike a contrast between two objects in one image, each comparison here follows the same identity. \cite{vbaddress}
+
+\subsection{A covector on key space}
+For one KV group let \(\boldsymbol\kappa_I(\vb p)\in\mathbb R^{128}\) be the coverage-weighted key of the moving object, after rotation and division by \(\sqrt{128}\). The support moves with the object. The scene index fixes its identity, the distractors and the background. For coordinate unit vectors \(\vb e_a\), estimate the columns of \(J_I\in\mathbb R^{128\times2}\) in patch units by
+\[
+ J_I\vb e_a\ \simeq\
+ \frac{\boldsymbol\kappa_I(\vb p+\epsilon\vb e_a)-
+       \boldsymbol\kappa_I(\vb p-\epsilon\vb e_a)}{2\epsilon},
+ \qquad\epsilon=1\ \text{patch}=28\ \text{px}.
+\]
+These secants include contextual and positional changes. A fixed query evaluates the displacement through \(d s=\vb q^\top J_I\,d\vb p\). Under an invertible change of key coordinates \(M\), the same score requires
+\[
+ \boldsymbol\kappa'=M\boldsymbol\kappa,\quad
+ \vb q'=M^{-\top}\vb q,\quad J'=MJ,\quad
+ (J')^\top\vb q'=J^\top\vb q.
+\]
+Thus the query acts as a covector and \(J^\top\vb q\) is its pullback to position coordinates. Converting that differential into a direction of steepest ascent requires a positive definite metric \(g\), giving \(g^{-1}J^\top\vb q\). Array shape alone cannot identify a tangent vector. The Euclidean ridge penalty below fixes a coordinate convention.
+
+\subsection{Estimating two reusable readers}
+With \(N\) training scenes, concatenate \(X=[J_1,\ldots,J_N]\in\mathbb R^{128\times 2N}\) and \(Y=[I_2,\ldots,I_2]\). Choose \(U\in\mathbb R^{128\times2}\) so that \(U^\top J_i\) approximates the same identity matrix across scenes. Differentiation gives
+\begin{align*}
+ \mathcal L(U)&=\|U^\top X-Y\|_F^2+\lambda\|U\|_F^2,
+ &\lambda&=\operatorname{tr}(X^\top X)/(2N),\\
+ \tfrac12\nabla_U\mathcal L&=(XX^\top+\lambda I_{128})U-XY^\top,\\
+ U_*&=(XX^\top+\lambda I_{128})^{-1}XY^\top
+ =X(X^\top X+\lambda I_{2N})^{-1}Y^\top .
+\end{align*}
+The final equality follows by moving \(X\) through the regularized Gram matrix. The mean movement comparator is \(XY^\top/N\). The fitted pair is replicated across the seven heads per group and mapped through the inverse final-token rotation for use in raw query coordinates.
+
+To use this solution in the decoder, let \(R_{q,\ell}\) denote the last prompt rotation and \(R_{i,\ell}\) the rotation at image token \(i\). If a fitted column \(\vb u\) lives in the rotated frame, set \(\vb u_{\rm raw}=R_{q,\ell}^{-1}\vb u\). Then
+\[
+ (R_{q,\ell}\vb u_{\rm raw})^\top R_{i,\ell}\vb k_i^{\rm raw}
+ =\vb u^\top R_{i,\ell}\vb k_i^{\rm raw}.
+\]
+This step uses the prompt position and its rotary table. It does not use the query vector produced by the question.
+
+The forward pass includes the image followed by a question. Causal masking prevents later question tokens from changing the earlier visual keys. The fit uses known movement labels, footprints and the fixed prompt rotation. It uses neither native query changes nor answers. Gain calibration is separate.
+
+\clearpage
+\subsection{How much variation survives the pairing?}
+For any nonzero collection of matrices define
+\[
+ C(Z)=\frac{\|\mathbb E Z\|_F^2}{\mathbb E\|Z\|_F^2}
+ =1-\frac{\mathbb E\|Z-\mathbb E Z\|_F^2}{\mathbb E\|Z\|_F^2}.
+\]
+We rendered 384 images in 96 groups at 16 anchors with offsets in \(\{-84,-28,28,84\}\) px on each axis. The first 48 groups fit the dual and the last 48 test new assignments. Raw movement has \(C(J)=.293\). We compute \(G_h=U_h^\top J_h\), then either average the matrices across heads before measuring stability or retain all entries. \cite{vbaddress}
+\begin{center}
+\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Reader & \(C\), pooled & \(C\), separate & Positive XX & Positive YY\\
+\midrule
+Native query axes & .817 & .768 & 46/48 & 48/48\\
+Mean movement & .835 & .770 & 48/48 & 48/48\\
+Ridge dual & .964 & .949 & 48/48 & 48/48\\
+Random pair & .452 & .271 & 27/48 & 44/48\\
+\bottomrule
+\end{tabular}
+\captionof{table}{A stable response may still be weak or misaligned. Positivity is measured on the pooled diagonal. The projection changes both dimension and metric. One random draw is a control, not a null distribution.}
+\end{center}
+\begin{center}
+\includegraphics[width=.95\linewidth]{../../results/address-space/pairing.png}
+\captionof{figure}{Each top panel uses a common RMS scale within that reader. The bottom panels distinguish extrapolation from insufficient score gain.}
+\end{center}
+Checkerboard training and testing on disjoint anchor positions gives \(C=.959\) with both signs correct in every test scene. Training on the left half gives 24/48 correct horizontal signs on the right and 48/48 vertical. The opposite split reverses the same horizontal pattern.
+
+\clearpage
+\subsection{Do the key-derived directions change answers?}
+For each requested displacement \(\vb z\), normalize the full stack of raw edits \(U_{\rm raw}\vb z\) to a fixed query norm. Replay its visual score increment against each receiver's keys on the final prompt token in L16--27, keeping live nonvisual logits. This multi-query comparison isolates a chosen field and uses no test-time footprint. \cite{vbaddress}
+
+\begin{center}
+\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+&\multicolumn{2}{c}{Grid}&\multicolumn{2}{c}{\(20^\circ\) spacing}\\
+\cmidrule(lr){2-3}\cmidrule(l){4-5}
+Direction & 150 & 300 & 150 & 300\\
+\midrule
+Original query axes & 125 & 116 & 70 & 68\\
+Mean movement & 8 & 116 & 15 & 68\\
+Ridge dual & 0 & 66 & 4 & 57\\
+Earlier key contrast & 60 & 120 & 46 & 61\\
+Random pair & 0 & 0 & 0 & 0\\
+\bottomrule
+\end{tabular}
+\captionof{table}{Equal query budgets on groups 108--155. Each cell counts hits in 144 commands. Consistent movement sensitivity does not imply equal control at a fixed norm.}
+\end{center}
+
+A separate sweep on groups 156--179 raised ridge-dual grid hits from 37/72 at norm 300 to 64/72 at 450. We then froze 150 for the original axes and 450 for the remaining methods and evaluated groups 180--227.
+\begin{center}
+\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Direction & Norm & Grid & Grid diagonal & \(20^\circ\) spacing\\
+\midrule
+Original query axes & 150 & 118/144 & 48/48 & 70/144\\
+Mean movement & 450 & 115/144 & 40/48 & 54/144\\
+Ridge dual & 450 & 121/144 & 43/48 & 81/144\\
+Earlier key contrast & 450 & 108/144 & 47/48 & 59/144\\
+Random pair & 450 & 0/144 & 0/48 & 0/144\\
+\bottomrule
+\end{tabular}
+\captionof{table}{Independent confirmation with unequal gains. Diagonal trials are included in the grid total. All methods use the same receivers and the same six candidate colors.}
+\end{center}
+
+The paired 95\% scene-bootstrap intervals for ridge dual minus original axes are \([-6.3,9.7]\) percentage points on the grid and approximately \([0,15.3]\) at \(20^\circ\) spacing. The point estimates do not establish superiority. The experiment shows that tracking an object's keys during cardinal moves supplies enough information to construct useful diagonal commands.
+
+\takeaway{Remaining question.}{Correct signs for the two coordinate directions leave cross-axis terms unconstrained. A controller can pass both tests yet reverse a diagonal displacement. We next derive a condition for all matched directions and test its predictions on independently rendered diagonal movements.}
+
+\clearpage
+\section{When do directions compose across space?}\label{sec:transport}
+\subsection{From a matched direction to a positivity condition}
+Define the two-dimensional address \(\vb a_I(\vb p)=U^\top\boldsymbol\kappa_I(\vb p)\) and its Jacobian \(G_I(\vb p)=U^\top J_I(\vb p)\). For a collection of heads take the arithmetic mean of these addresses and their Jacobians. This defines a diagnostic score, not a model-wide softmax. For any nonzero command \(\vb z\), hold the reader fixed and move the object in the same direction. The chain rule yields
+\begin{align*}
+ s_{\vb z}(\vb p)&=\vb z^\top\vb a_I(\vb p),\\
+ \left.\frac{d}{dt}s_{\vb z}(\vb p+t\vb z)\right|_{t=0}
+ &=\vb z^\top G_I(\vb p)\vb z=\vb z^\top S_I(\vb p)\vb z,
+ & S_I&=\tfrac12(G_I+G_I^\top).
+\end{align*}
+The skew-symmetric part contributes zero because its scalar quadratic form equals its own negative. By the Rayleigh quotient, the worst response over all unit commands is therefore
+\[
+ \boxed{\min_{\|\vb z\|=1}\vb z^\top G_I\vb z=\lambda_{\min}(S_I).}
+\]
+Strict positivity for every matched direction is equivalent to positive definiteness of \(S_I\). In two dimensions this requires
+\[
+ G_{xx}>0,\qquad 4G_{xx}G_{yy}>(G_{xy}+G_{yx})^2.
+\]
+For \(\vb z_\pm=(1,\pm1)^\top/\sqrt2\), the predicted response is
+\[
+ \rho_\pm=\tfrac12\bigl(G_{xx}+G_{yy}\pm(G_{xy}+G_{yx})\bigr).
+\]
+Thus off-axis coupling can defeat a diagonal command even with both diagonal entries positive. Conversely, testing only two diagonals cannot establish positivity in every direction.
+
+\subsection{What generalizes beyond one point?}
+Let \(\Delta=\vb p_1-\vb p_0\). If the same reader applies along the entire segment, the address is continuously differentiable there and \(S_I\succeq\mu I_2\) everywhere on it for some \(\mu>0\), then
+\[
+ \Delta^\top[\vb a_I(\vb p_1)-\vb a_I(\vb p_0)]
+ =\int_0^1\Delta^\top S_I(\vb p_0+t\Delta)\Delta\,dt
+ \geq\mu\|\Delta\|^2 .
+\]
+Uniformity across scenes would additionally require a common bound over those scenes. For angular fidelity a stronger sufficient condition is \(\|G_I-\gamma I_2\|_2\leq\eta\gamma\) with \(\gamma>0\) and \(\eta<1\). Then the matched response is at least \((1-\eta)\gamma\|\vb z\|^2\) and the vector distortion relative to \(\gamma\vb z\) is at most \(\eta\). Positive definiteness alone allows shear.
+
+The next tests use finite secants and discrete images. They probe these predictions at sampled points. They cannot certify a continuous bound, nor do they compare a moving object's score against every distractor's baseline.
+
+\clearpage
+\subsection{Spatial coverage and the role of direct rotation}
+At 45 anchors in a \(7\times7\) grid without its corners, we moved one object by 28 px on either side of each axis. The anchor spacing was 56 px. Eight assignments were measured alone and with three fixed distractors. To vary spatial support at equal sample count, three fits each used 18 anchors with distractors from four assignments. The remaining four supplied the evaluation images. \cite{vbdualwrite}
+
+\begin{center}
+\includegraphics[width=.96\linewidth]{../../results/dual-write/transport.png}
+\captionof{figure}{The top row shows mean horizontal response. The bottom row averages the smaller eigenvalue computed separately for each instance. All panels use the same signed color scale. A reader trained on one side can reverse direction on the other.}
+\end{center}
+
+\begin{center}
+\small
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Training support & Positive definite, alone & With distractors & Positive diagonal moves\\
+\midrule
+Left & 70.6\% & 67.8\% & 653/720\\
+Right & 66.1\% & 57.8\% & 671/720\\
+Distributed & 98.9\% & 98.3\% & 718/720\\
+\bottomrule
+\end{tabular}
+\captionof{table}{Each positivity column uses 180 anchor--assignment pairs. The last column tests two actual diagonal motions under both context conditions.}
+\end{center}
+
+Refitting the same dual separately on keys before and after the current layer's rotary transform gave relative Frobenius differences of 1.39\%, 1.41\% and 1.32\% between pairing maps for the three supports. The reversal is already visible before that rotation. This comparison allows the fitted reader to change and preserves upstream position encoding. It cannot isolate the effect of removing rotary encoding from the network.
+
+\clearpage
+\subsection{Testing the derivative on independently rendered diagonals}
+For each unit diagonal \(\vb z_\pm\), render displacements of one patch on each axis in both signs. The distance along the diagonal is \(h=\sqrt2\) patches. Compare the observed scalar secant
+\[
+ \widehat\rho_\pm=
+ \vb z_\pm^\top U^\top
+ \frac{\boldsymbol\kappa_I(\vb p+h\vb z_\pm)
+       -\boldsymbol\kappa_I(\vb p-h\vb z_\pm)}{2h}
+\]
+with \(\rho_\pm\) computed only from the four axial probes. Both quantities average matched head contributions. Pixel rounding, nonlinear changes and different step lengths can separate the estimates. The 720 measurements are repeated observations on four assignments. \cite{vbdualwrite}
+
+\begin{center}
+\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Reader & Correlation & Sign agreement & Failures if \(S\succ0\) & Otherwise\\
+\midrule
+Original query axes & .974 & 97.8\% & 1/250 & 79/110\\
+Original movement dual & .976 & 97.4\% & 1/277 & 63/83\\
+Left refit & .973 & 97.2\% & 1/249 & 65/111\\
+Right refit & .975 & 98.2\% & 0/223 & 43/137\\
+Distributed refit & .916 & 99.4\% & 1/355 & 1/5\\
+\bottomrule
+\end{tabular}
+\captionof{table}{Correlation and sign agreement compare predicted and measured responses, including predicted reversals. The last columns count instances with at least one nonpositive measured diagonal out of 360 anchor--assignment--context combinations split by the axial test.}
+\end{center}
+
+The original movement dual predicts 701 of 720 signs correctly, while only 655 of those measured responses are positive. Correctly predicting a reversal is evidence for the local model and simultaneously a failure of direction transfer. The distributed refit reduces reversals to two. It uses a broader range of positions than the original 48-group dual.
+
+\subsection{Does spatial support matter for actual commands?}
+On 48 new grid groups (292--339), the left, right and distributed refits produced 19, 18 and 36 diagonal hits respectively in multi-query replay at norm 450. With the fixed residual construction below the same fits yielded 28, 18 and 43 at command scale 64. The distributed residual fit nevertheless reached only 14 horizontal targets. These outcomes measure final answers, whereas the positivity condition concerns a moving object's own projected score.
+
+\takeaway{Scope of the result.}{Exact linearity of scores in a direct query edit, positive response to moving an object and correct selection among competing objects are three distinct claims. The second can be tested from cardinal motions. The third requires a behavioral experiment.}
+
+\clearpage
+\section{From key motion to a single residual write}\label{sec:single}
+Can a signal supplied once at the final prompt token replace direct edits at 336 queries? We start with the original movement dual from Section~\ref{sec:dual}. We use the same two columns for every test image. A separate set of cardinal answers chooses a scalar gain. \cite{vbdualwrite}
+
+\subsection{Pulling the query directions back to the residual stream}
+Let \(\vb h\in\mathbb R^{3584}\) be the last prompt state just after zero-based L21. Let \(Q(\vb h)\) stack raw final-token queries in L22--27, with other input states fixed. Let \(U_\ell\in\mathbb R^{3584\times2}\) contain the corresponding pre-rotation query directions and let \(\mathcal U\) stack them vertically. For a command \(\vb z\), the linearized alignment with the requested edit is
+\[
+ \langle\mathcal U\vb z,Q(\vb h+\Delta\vb h)-Q(\vb h)\rangle
+ \simeq \langle J_Q^\top\mathcal U\vb z,\Delta\vb h\rangle .
+\]
+At fixed Euclidean norm this expression is maximized along the transpose product by Cauchy--Schwarz. It maximizes local alignment. Exact query reconstruction would be a different inverse problem.
+
+For layer input \(\vb x_\ell\), write \(D_\ell\) for the diagonal RMSNorm weights, \(m=3584\), \(a_\ell=(\|\vb x_\ell\|^2/m+\epsilon)^{-1/2}\), and \(P_\ell=\partial\vb x_\ell/\partial\vb h\). Differentiating \(a_\ell D_\ell\vb x_\ell\) gives
+\begin{align*}
+ d a_\ell&=-a_\ell^3\vb x_\ell^\top d\vb x_\ell/m,\\
+ J_Q^\top\mathcal U
+ &=\sum_{\ell=22}^{27}P_\ell^\top
+ \left(a_\ell I_m-\frac{a_\ell^3}{m}\vb x_\ell\vb x_\ell^\top\right)
+ D_\ell W_{Q,\ell}^\top U_\ell .
+\end{align*}
+The Jacobian variant averages column-normalized products over 16 training receivers, then normalizes again. It differentiates queries, without an answer gradient. The reproduced queries differ from the reference by at most 0.37\% in relative norm.
+
+For a weight-only approximation, take \(P_\ell\approx I_m\), omit the radial correction and give the layers equal scale. Denoting column normalization by \(\mathcal N\), we obtain
+\[
+ V_{\rm static}=\mathcal N\!\left(\sum_{\ell=22}^{27}D_\ell W_{Q,\ell}^\top U_\ell\right),
+ \qquad V_{\rm next}=\mathcal N(D_{22}W_{Q,22}^\top U_{22}).
+\]
+The latter uses only L22. Both require the previously learned key directions. Neither requires any receiver gradient. The single update \(\vb h\leftarrow\vb h+rV\vb z\) leaves all later layers to run normally. No target mask, donor, query override or attention clamp is used in these arms.
+
+\subsection{Which information enters each construction?}
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}lYY@{}}
+\toprule
+Method & Direction construction & Information used for a test write\\
+\midrule
+Section 16 target contrast & Receiver keys and query Jacobian & Target and source footprints on the current image\\
+Section~\ref{sec:addresses} reference & Training score gradients and signed cardinal labels & Frozen axes, command and gain\\
+Static and next layer & Movement dual and fixed projection and normalization weights & Frozen axes, command and gain\\
+Jacobian & Movement dual and training query Jacobians & Frozen axes, command and gain\\
+\bottomrule
+\end{tabularx}
+\captionof{table}{All arms see the normal image and text. The three frozen constructions use no test-time geometric measurement beyond the requested command.}
+\end{center}
+
+\clearpage
+\subsection{Composition through six downstream layers}
+Choose signed axis coefficients \(c_x,c_y\) and a common denominator \(d_c=\|V\vb c\|\). For \(\Delta_a=r c_a\vb v_a/d_c\) the two components add exactly to the requested residual edit. Let \(S\) stack patch-centered visual logits over all 168 downstream heads. Define
+\begin{align*}
+ A&=S(\vb h+\Delta_x+\Delta_y)-S(\vb h),\\
+ B&=[S(\vb h+\Delta_x)-S(\vb h)]+[S(\vb h+\Delta_y)-S(\vb h)].
+\end{align*}
+To first order \(A=B\). If \(S\) is twice differentiable, the discrepancy is the integrated mixed derivative
+\[
+ A-B=\int_0^1\!\!\int_0^1
+ D^2 S(\vb h+s\Delta_x+t\Delta_y)[\Delta_x,\Delta_y]\,ds\,dt .
+\]
+This follows by applying the fundamental theorem of calculus once along each component. Measurements use separate forwards for all four terms. The mean cosine tests orientation, and \(\|A-B\|/\|A\|\) also detects gain error. \cite{vbdualwrite}
+
+\begin{center}
+\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Write & Norm & Query cosine & Field cosine & Field error\\
+\midrule
+Static & 16 & .998 & .999 & 4.4\%\\
+Static & 64 & .974 & .979 & 20.6\%\\
+Jacobian & 64 & .977 & .983 & 18.6\%\\
+Next layer & 64 & .971 & .985 & 19.0\%\\
+\bottomrule
+\end{tabular}
+\captionof{table}{Averages over 48 grid scenes. At 64 the static field's cosine with the requested downstream multi-query field is .765. Internal additivity is stronger than agreement with that external target.}
+\end{center}
+
+\subsection{Transfer under frozen directions}
+Groups 228--243 select gain using horizontal and vertical answers. The first test on groups 244--291 normalizes each combined edit to that gain. The transfer layout removes grid lines and changes two target shapes to a hexagon and a pentagon. The same assignments appear across layouts.
+\begin{center}
+\small
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Write & Gain & Grid H/V/D & Transfer H/V/D & Angular hits & All angles\\
+\midrule
+Static & 64 & 25/33/44 & 31/29/46 & 70/144 & 4/48\\
+Jacobian & 64 & 29/34/45 & 34/27/46 & 70/144 & 4/48\\
+Next layer & 64 & 23/38/43 & 28/32/45 & 68/144 & 2/48\\
+Earlier gradient & 48 & 26/42/47 & 30/35/46 & 71/144 & 3/48\\
+\bottomrule
+\end{tabular}
+\captionof{table}{Each H/V/D entry gives three counts out of 48. Angular commands request \(25^\circ,45^\circ,65^\circ\) in one quadrant. All unedited center prompts were correct.}
+\end{center}
+
+\clearpage
+\subsection{Gain and the unique diagonal target}
+Both static columns have unit norm and inner product .006. For signs \(s_x,s_y\in\{-1,1\}\),
+\[
+ \|r(s_x\vb v_x+s_y\vb v_y)\|^2=2r^2(1+s_xs_y\vb v_x^\top\vb v_y).
+\]
+Adding both full-strength axes at 64 therefore gives a norm near 90.5. In the first grid test, normalizing the diagonal gives 44/48 hits versus 19/48 for the full sum. In a new set of 48 groups we fix the coefficients at \((s_x,s_y)/\sqrt2\) without measuring a receiver response. This yields 44/48 against 17/48 for the full sum. The independently tested scale 90.51 also gives 17/48. \cite{vbdualwrite}
+
+\begin{center}
+\includegraphics[width=\linewidth]{../../results/dual-write/composition.png}
+\captionof{figure}{Left, confirmation groups 292--339. At scale 64 the static write selects 24 horizontal, 34 vertical and 44 diagonal targets. Right, groups 340--387 put four competing corners in each image. The question still requests the center.}
+\end{center}
+
+At the confirmation gain, random directions yield 0/144. The static write gets all three grid commands right on 15/48 images versus 30/48 for multi-query replay at 450. The two methods get 66/144 and 71/144 at \(20^\circ\) spacing. The successful diagonal result concerns a grid with only one occupied diagonal corner.
+
+\subsection{A stronger within-image test}
+Place five distinct colors at the center and four corners. Hold the image, question and starting state fixed. Change only the two coefficient signs. The previous six-layer static transpose at scale 64 now gives 44/192 correct. Of the other 148 trials, 143 still return the center. Taking only the L22 transpose and summing both axes at full strength gives 115/192 with all four correct on 7/48 images. We therefore tested both the construction and the gain on new assignments.
+
+\clearpage
+\subsection{Ranking a corner and overriding the center}\label{sec:corners}
+We recalibrated gains on 16 five-object images with competitors in the four cardinal directions (groups 388--403). We then tested all four sign combinations on each of 48 new corner images (404--451). The question names the center throughout. The comparison includes a separate multi-query sweep with its own norm units. \cite{vbdualwrite}
+\begin{center}
+\includegraphics[width=.88\linewidth]{../../results/dual-write/corners.png}
+\captionof{figure}{Each row gives 48 answers. The first column counts residual center choices. The last column counts an absent color. Multi-query 600 is the strongest of three tested settings on these images.}
+\end{center}
+
+\begin{center}
+\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Method & Scale & Six colors & All four correct & Corner ranking\\
+\midrule
+Static & 64 & 32/192 & 0/48 & 146/192\\
+Next layer & 80 & 108/192 & 1/48 & 175/192\\
+Next layer & 90.51 & 111/192 & 2/48 & 163/192\\
+Multi-query & 300 & 16/192 & 0/48 & 175/192\\
+Multi-query & 450 & 141/192 & 11/48 & 190/192\\
+Multi-query & 600 & 182/192 & 38/48 & 190/192\\
+\bottomrule
+\end{tabular}
+\captionof{table}{The fourth column counts images with four correct six-color answers. The last excludes center and absent colors. The random control ranks 53/192 corners correctly.}
+\end{center}
+For the L22 transpose at 80, 82 of 84 errors return the center. The requested corner ranks first among corners on all four commands in 35/48 images, but wins all four six-color comparisons in only one. Recalibrating the six-layer static edit to 80 yields just 19/192. The 95\% bootstrap interval resampling images for the 80-scale L22 write is 50--62.5\% on six colors. A relative preference can remain too weak to displace the original answer.
+
+\clearpage
 \section{Boundaries and reproducibility}
 \subsection{Relation to prior work}
 Assouel et al.\ and Cui et al.\ study positional or ordinal binding in visual question answering. Kang et al.\ identify and steer linear spatial IDs at object words. Shi et al.\ extract continuous spatial axes from object-token hidden states and intervene on spatial judgments. Tehenan et al.\ test additive spatial relations in textual models. The present experiments use final-prompt queries on visual attention edges, and test held-out diagonal composition with receiver-side color readout. \cite{assouel,cui,kang,shi,tehenan}
 
-The plane contributes to ordinary visual binding, and a two-coordinate L15 edit can recruit it downstream. The dimension of the native L15 state remains open. The head and window comparisons test sufficiency for steering. The fixed-identity measurements use cardinal displacements at one step size. All results use one checkpoint and synthetic layouts.
+The plane contributes to ordinary visual binding, and a two-coordinate L15 edit can recruit it downstream. The dimension of the native L15 state remains open. The head and window comparisons test sufficiency for steering. The original fixed-identity query measurements use cardinal steps. Section~\ref{sec:transport} also tests diagonal key displacements. The original phase uses Qwen2-VL-7B-Instruct and synthetic layouts. The follow-up pilots include synthetic Blender renders and a separately fitted Qwen2.5-VL-7B-Instruct replication.
 
-\subsection{Configuration and data}
+\subsection{Original phase configuration and data}
 \begin{tabularx}{\linewidth}{@{}lY@{}}
 \toprule
 Checkpoint & Qwen/Qwen2-VL-7B-Instruct \par
@@ -458,6 +1153,58 @@ Run the drivers from the repository root with \code{PYTHONPATH=. modal run}. Res
 
 
 \clearpage
+\section{Matched query and key geometry}\label{sec:matchedqk}
+Can natural queries and moving object keys share an address geometry, and does that geometry predict the scores inside one image? The two tests require different partners for the same query.
+
+\subsection{Two scores on a common lattice}
+For each of 24 shape--color assignments, the named target traverses all 81 positions on a $9\times9$ grid at 28-pixel spacing. The prompt and three distractors stay fixed within each trajectory. We repeat these 1,944 inputs for the instruction checkpoint and three random initializations. Accuracy among six colors is 1,944/1,944 for the checkpoint and 324, 243 and 324 correct for the controls.
+
+Write $a$ for target location, $r$ for a visual token and $p$ for a candidate location. For each of 336 heads in L16--27, take the final prompt query $q(a)$, the corresponding rotated key $K_a(r)$ divided by $\sqrt{128}$, and normalized target coverage $m_p(r)$. Define
+\[
+ k(p)=\sum_r m_p(r)K_p(r),\qquad
+ C(a,p)=q(a)^\top k(p),\qquad
+ S(a,p)=q(a)^\top\sum_r m_p(r)K_a(r).
+\]
+The crossed matrix $C$ pairs different forwards off the diagonal. The same-image matrix $S$ averages actual visual logits under translated masks within one image per row. Their diagonals agree by construction and were checked numerically. Both measurements precede softmax.
+
+\subsection{Which physical directions pair?}
+Let $\phi$ contain $x,y,x^2,y^2$, each centered and scaled to unit variance on the grid. With angle brackets denoting position means, set $B_Q=\langle q\phi^\top\rangle$ and $B_K=\langle k\phi^\top\rangle$. The $4\times4$ interaction matrix satisfies
+\[
+ M=B_Q^\top B_K=\frac{1}{81^2}\sum_{a,p}\phi(a)C(a,p)\phi(p)^\top .
+\]
+We checked both computations in double precision. Mean within-scene energy captured by the four terms is 90.9\% for Q and 93.9\% for object K. Random K also fits well (97.6--97.9\%), while random Q reaches only 15.1--16.4\%. A smooth K trajectory alone gives little evidence of a trained spatial reader.
+
+\begin{center}
+\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Matched component & $x$ & $y$ & $x^2$ & $y^2$\\
+\midrule
+Mean direction cosine & .515 & .494 & .479 & .411\\
+Heads with positive mean pairing & 93.5\% & 96.7\% & 92.3\% & 94.3\%\\
+Share of crossed interaction energy & 43.6\% & 33.2\% & 10.0\% & 1.9\%\\
+\bottomrule
+\end{tabular}
+\end{center}
+These estimates use 16 held-out scenes. After removing both position main effects, all 16 entries capture 95.4\% of crossed interaction energy in sample. The diagonal alone captures 88.8\%. Positive quadratic pairings also indicate departures from a simple negative squared-distance score, whose double-centered form contains only linear matches.
+
+\clearpage
+\subsection{How far does relative position predict scores?}
+Fit each head on eight assignments and the 41 even-parity query locations. Evaluate on the other 16 assignments and 40 odd-parity query locations, using all candidate locations. A relative model fits one value for each of 289 offsets $p-a$. The four-feature model fits a bilinear form with 16 coefficients. Coincidence fits only $\mathbf{1}[p=a]$.
+
+To retain absolute candidate preferences, subtract each row's mean. The relative model explains 63.8\% of crossed variation and 64.9\% of same-image variation, compared with 43.1\% and 7.0\% for a fixed preference over candidates. For the interaction test below, also subtract column means separately within each split. Project predictions and targets identically. Report $1-\mathrm{SSE}/\|Y\|_F^2$ across heads within scene, then average over scenes.
+\begin{center}
+\includegraphics[width=.90\linewidth]{../../results/functional-geometry/paired.png}
+\end{center}
+The offset fit explains 85.7\% of crossed interaction (95\% scene interval 83.5--87.6\%) and 67.9\% in the same image (67.1--68.7\%). Applying the crossed offset fit directly to same-image interactions explains only 18.9\%. The 16-coefficient model reaches 88.6\% and 39.6\% respectively. These fits use physical coordinates supplied by the analyst.
+
+Holding Q at its within-scene mean and retaining each image's K reconstructs 97.8\% of the double-centered same-image scores across all positions in the test scenes. This descriptive control uses the full trajectory. The mean query still carries the prompt and target identity.
+
+\takeaway{Scope.}{Random models reach 38.9--42.1\% on same-image offset prediction and approximately zero on crossed interactions. Moving image content can produce a relative signal. Neither test establishes an exact translation action or causal necessity.}
+
+{\footnotesize Run \code{functional\_geometry.py} and \code{matched\_qk.py}. See the functional-geometry results in \code{paired.json}.}
+
+\clearpage
 \begin{thebibliography}{99}
 \small\raggedright
 \bibitem{selection} Visual Binding project. \emph{Causal localization of target selection and attribute readout}. 4 December 2026. \code{results/2026-12-04-selection-readout/README.md}. \href{https://modal.com/apps/cnwangyuhan/main/ap-a5JNmkr8vUJvKOIoMPxQbm}{Residual localization run}.
@@ -476,6 +1223,29 @@ Run the drivers from the repository root with \code{PYTHONPATH=. modal run}. Res
 \bibitem{kang} Raphi Kang, Hongqiao Chen, Georgia Gkioxari, and Pietro Perona. \emph{Linear mechanisms for spatiotemporal reasoning in vision language models}. ICLR 2026. \href{https://arxiv.org/abs/2601.12626}{arXiv:2601.12626}.
 \bibitem{shi} Zhiyuan Shi et al. \emph{S-Space: Exploring spatial workspace in multimodal language models}. 2026. \href{https://arxiv.org/abs/2610.13527}{arXiv:2610.13527}.
 \bibitem{tehenan} Matthieu Tehenan, Christian Bolivar Moya, Tenghai Long, and Guang Lin. \emph{Linear spatial world models emerge in large language models}. 2025. \href{https://arxiv.org/abs/2506.02996}{arXiv:2506.02996}.
+\bibitem{vbblender} Visual Binding project. \href{https://github.com/Yuhan-W/sae/blob/28c716db2350361463b2919f4854858f06c2017a/experiments/visual_binding/results/2026-12-06-blender-spatial-transfer/README.md}{Frozen query axes in Blender scenes}. December 2026.
+\bibitem{vbhousehold} Visual Binding project. \href{https://github.com/Yuhan-W/sae/blob/28c716db2350361463b2919f4854858f06c2017a/experiments/visual_binding/results/2026-12-06-household-spatial-transfer/README.md}{Frozen interventions on familiar tabletop objects}. December 2026.
+\bibitem{vbqwen25} Visual Binding project. \href{https://github.com/Yuhan-W/sae/blob/28c716db2350361463b2919f4854858f06c2017a/experiments/visual_binding/results/2026-12-10-qwen25-replication/README.md}{Qwen2.5-VL replication}. December 2026.
+\bibitem{vbrank} Visual Binding project. \href{https://github.com/Yuhan-W/sae/blob/28c716db2350361463b2919f4854858f06c2017a/experiments/visual_binding/results/2026-12-14-native-query-rank/README.md}{Native query rank and causal recovery}. December 2026.
+\bibitem{vbaxis} Visual Binding project. \href{https://github.com/Yuhan-W/sae/blob/28c716db2350361463b2919f4854858f06c2017a/experiments/visual_binding/results/2026-12-14-query-axis-audit/README.md}{Query axis fitting audit}. December 2026.
+\bibitem{vbfunction} Visual Binding project. \href{https://github.com/Yuhan-W/sae/blob/28c716db2350361463b2919f4854858f06c2017a/experiments/visual_binding/results/2026-12-14-query-function/README.md}{Functions of higher query components}. December 2026.
+\bibitem{vbbridge} Visual Binding project. \href{https://github.com/Yuhan-W/sae/blob/28c716db2350361463b2919f4854858f06c2017a/experiments/visual_binding/results/2026-12-14-spatial-id-bridge/README.md}{Spatial ID transfer to the final query}. December 2026.
+\bibitem{vbcompetition} Visual Binding project. \href{https://github.com/Yuhan-W/sae/blob/28c716db2350361463b2919f4854858f06c2017a/experiments/visual_binding/results/2026-12-14-competition-audit/README.md}{Competition and visual score interventions}. December 2026.
+\bibitem{vbfisher} Visual Binding project. \href{https://github.com/Yuhan-W/sae/blob/28c716db2350361463b2919f4854858f06c2017a/experiments/visual_binding/results/2026-12-14-query-fisher/README.md}{Fisher decomposition of visual score changes}. December 2026.
+\bibitem{vbkeygeo} Visual Binding project. \href{https://github.com/Yuhan-W/sae/blob/28c716db2350361463b2919f4854858f06c2017a/experiments/visual_binding/results/2026-12-14-key-geometry/README.md}{Visual key geometry}. December 2026.
+\bibitem{vbkeybasis} Visual Binding project. \href{https://github.com/Yuhan-W/sae/blob/28c716db2350361463b2919f4854858f06c2017a/experiments/visual_binding/results/2026-12-14-key-basis/README.md}{Spatial basis functions for visual keys}. December 2026.
+\bibitem{vbquerybasis} Visual Binding project. \href{https://github.com/Yuhan-W/sae/blob/28c716db2350361463b2919f4854858f06c2017a/experiments/visual_binding/results/2026-12-14-query-basis/README.md}{Spatial components of native query edits}. December 2026.
+\bibitem{vbfields} Visual Binding project. \href{https://github.com/Yuhan-W/sae/blob/28c716db2350361463b2919f4854858f06c2017a/experiments/visual_binding/results/2026-12-14-query-fields/README.md}{Query-induced spatial score fields}. December 2026.
+\bibitem{vbkeywrite} Visual Binding project. \href{https://github.com/Yuhan-W/sae/blob/28c716db2350361463b2919f4854858f06c2017a/experiments/visual_binding/results/2026-12-15-key-write/README.md}{Key-derived query and residual edits}. December 2026.
+\bibitem{vbnativewrites} Visual Binding project. \href{https://github.com/Yuhan-W/sae/blob/28c716db2350361463b2919f4854858f06c2017a/experiments/visual_binding/results/2026-12-15-natural-writes/README.md}{Natural attention and MLP writes}. December 2026.
+\bibitem{vbalignment} Visual Binding project. \href{https://github.com/Yuhan-W/sae/blob/28c716db2350361463b2919f4854858f06c2017a/experiments/visual_binding/results/2026-12-15-writer-alignment/README.md}{Native writes and downstream key alignment}. December 2026.
+\bibitem{vbov} Visual Binding project. \href{https://github.com/Yuhan-W/sae/blob/28c716db2350361463b2919f4854858f06c2017a/experiments/visual_binding/results/2026-12-15-ov21/README.md}{L21 OV transport and token sources}. December 2026.
+\bibitem{vboperator} Visual Binding project. \emph{Operator spectrum and conditional Fisher geometry}. \code{key\_field\_geometry.py}, \code{results/2026-12-16-key-field-geometry/summary.json}. Reanalysis of competition groups 12--47.
+\bibitem{vbbalanced} Visual Binding project. \emph{Balanced spatial fields}. \code{shared\_key\_fields.py} and \code{analyze\_shared\_key\_fields.py}. \code{results/2026-12-16-shared-key-fields/summary.json}. Seed 2026121602.
+\bibitem{vbangular} Visual Binding project. \emph{Angular control and attention probes}. \code{angular\_control.py} and \code{angular\_attention.py}. \code{results/2026-12-16-angular-control/README.md}, \code{full.json} and \code{attention/}. Seed 2026121603.
+\bibitem{vbfieldtests} Visual Binding project. \emph{Score decomposition and layout transfer}. \code{field\_experiments.py}. \code{results/2026-12-16-field-experiments/README.md}. Scene seed 2026121604.
+\bibitem{vbaddress} Visual Binding project. \emph{Effective addresses, reachability and dual fitting}. \code{address\_space.py} and \code{analyze\_address.py}. \code{results/address-space/README.md}, \code{prediction.json} and \code{audit.json}. Movement seed 2026121605. Full traces under \code{output/binding\_circuit/address-space/} at repository root.
+\bibitem{vbdualwrite} Visual Binding project. \emph{Spatial transport and single residual writes}. \code{dual\_write.py} and \code{analyze\_dual\_write.py}. \code{results/dual-write/README.md}, \code{oblique.json}, \code{behavior.json} and \code{summary.json}. Movement and corner permutation seed 2026121606. The field generator supplies assignment IDs. Checkpoint \code{eed13092ef92e448dd6875b2a00151bd3f7db0ac}.
 \end{thebibliography}
 
 \end{document}

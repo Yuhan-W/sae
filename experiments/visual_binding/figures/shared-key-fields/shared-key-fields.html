@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>A quarter of the key field is the same in every layout</title>
+<link rel="stylesheet" href="../vendor/fonts/fonts.css">
+<link rel="stylesheet" href="../vendor/katex/katex.min.css">
+<script src="../vendor/katex/katex.min.js"></script>
+<script src="../vendor/d3/d3.min.js"></script>
+<script src="data.js"></script>
+<script src="../export.js"></script>
+<style>
+  :root {
+    --paper: #ffffff;
+    --ink: #1b1e24;
+    --muted: #5f636d;
+    --faint: #989ba4;
+    --rule: #e3e4e8;
+    --well: #f3f3f5;
+    --sans: "Schibsted Grotesk", system-ui, sans-serif;
+    --serif: "Newsreader", Georgia, serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { width: 1760px; background: var(--paper); color: var(--ink); font: 400 14px/1.45 var(--sans); -webkit-font-smoothing: antialiased; }
+  .figure { padding: 40px 48px 30px; }
+  svg { display: block; overflow: visible; }
+  text { font-family: var(--sans); }
+  .m { white-space: nowrap; }
+
+  /* header: claim and definition on the left, the stimulus on the right */
+  header { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 48px; align-items: end; }
+  h1 { font: 500 33px/1.12 var(--serif); letter-spacing: -.012em; text-wrap: balance; }
+  .lede { margin-top: 12px; font-size: 15px; color: var(--muted); max-width: 1080px; }
+  .lede .katex { color: var(--ink); font-size: 1.05em; }
+  .stimulus { display: grid; grid-template-columns: 92px 236px; column-gap: 14px; align-items: center; font-size: 12.5px; color: var(--muted); line-height: 1.4; }
+  .stimulus b { display: block; font-weight: 600; color: var(--ink); font-size: 13px; margin-bottom: 2px; }
+
+  .body { margin-top: 30px; padding-top: 26px; border-top: 1px solid var(--rule); display: grid; grid-template-columns: minmax(0, 1fr) 520px; column-gap: 56px; }
+  h2 { font: 600 15.5px/1.3 var(--sans); }
+  .sub { font-size: 13px; color: var(--muted); margin-top: 3px; }
+
+  /* mode plates */
+  .part + .part { margin-top: 34px; }
+  .part-head { display: flex; align-items: baseline; gap: 12px; }
+  .part-head .key { display: inline-flex; align-items: baseline; gap: 8px; font: 600 17px/1.2 var(--sans); }
+  .part-head .key i { width: 11px; height: 11px; border-radius: 2px; align-self: center; }
+  .part-head .energy { font: 600 17px/1.2 var(--sans); }
+  .part-head .desc { font-size: 13px; color: var(--muted); }
+  .tiles { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 14px; margin-top: 10px; }
+  .tile .cap { display: flex; justify-content: space-between; margin-top: 6px; font-size: 12.5px; color: var(--faint); }
+  .tile .cap b { font-weight: 600; color: var(--ink); font-size: 13.5px; }
+  .ramp { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--muted); margin-top: 20px; }
+
+  /* right column */
+  .right { display: flex; flex-direction: column; gap: 30px; min-width: 0; }
+  .repeat { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 30px; margin-top: 14px; }
+  .cosine { border-left: 1px solid var(--rule); padding-left: 26px; font-size: 12.5px; color: var(--muted); }
+  .cosine .big { font: 600 30px/1 var(--sans); color: var(--ink); margin: 6px 0 12px; }
+  .matrix-key { font-size: 12.5px; color: var(--muted); margin-top: 12px; }
+
+  .note { font-size: 12px; color: var(--faint); margin-top: 26px; padding-top: 12px; border-top: 1px solid var(--rule); max-width: 1560px; }
+</style>
+</head>
+<body>
+<div class="figure">
+  <header>
+    <div>
+      <h1>A quarter of the late-layer key field is the same in every layout, and it lives in a few spatial patterns</h1>
+      <p class="lede">For each image, the centered keys of one layer and KV head form a patch × channel field <span class="m">\mathbf F\in\mathbb R^{256\times128}</span>. Its patch Gram splits exactly into a part shared by all layouts and a part that varies with layout: <span class="m">\mathbb E[\mathbf F\mathbf F^{\top}]=\bar{\mathbf F}\bar{\mathbf F}^{\top}+\mathbb E[(\mathbf F-\bar{\mathbf F})(\mathbf F-\bar{\mathbf F})^{\top}]</span>.</p>
+    </div>
+    <div class="stimulus">
+      <div id="scene"></div>
+      <div><b>512 balanced layouts</b>A circle, a square and a triangle, one patch each. Across the set every shape visits every patch twice.</div>
+    </div>
+  </header>
+
+  <div class="body">
+    <div>
+      <h2 id="modes-title"></h2>
+      <p class="sub">Leading spatial modes on the 16 × 16 patch grid. Each caption gives the mode’s share of its own part’s energy.</p>
+      <div style="margin-top:18px">
+        <div class="part" id="part-shared"></div>
+        <div class="part" id="part-varying"></div>
+      </div>
+      <div class="ramp" id="ramp"></div>
+    </div>
+
+    <div class="right">
+      <div>
+        <h2>Shared energy is concentrated; varying energy is spread</h2>
+        <p class="sub">Cumulative energy within each part by mode rank, mean of 48 layer–KV groups</p>
+        <div id="curves" style="margin-top:12px"></div>
+      </div>
+      <div>
+        <h2>The shared modes reappear in an independent block</h2>
+        <p class="sub">Top-8 modes from one block of 256 layouts, energy they capture in the other block</p>
+        <div class="repeat">
+          <div id="matrix"></div>
+          <div class="cosine">Cosine of the two<br>blocks’ mean fields<div class="big">${COS}</div><div id="cos-strip"></div><p style="margin-top:8px">Each dot is one of the 48 layer–KV groups.</p></div>
+        </div>
+        <p class="matrix-key" id="matrix-key"></p>
+      </div>
+    </div>
+  </div>
+
+  <p class="note" id="note"></p>
+</div>
+<script>
+const D = window.DATA;
+const C = { shared: "#22406b", varying: "#c2852b", ink: "#1b1e24", muted: "#5f636d", faint: "#989ba4", rule: "#e3e4e8", well: "#f3f3f5" };
+const pct = (v, d = 0) => `${(100 * v).toFixed(d)}%`;
+const KEYS = ["shared", "varying"];
+
+/* Stimulus thumbnail ------------------------------------------------------- */
+(() => {
+  const S = 92, p = S / 16, svg = d3.select("#scene").append("svg").attr("width", S).attr("height", S);
+  svg.append("rect").attr("width", S).attr("height", S).attr("fill", "#e0e0e0");
+  const g = svg.append("g").attr("stroke", "#fff").attr("stroke-width", .5);
+  for (let i = 1; i < 16; i++) {
+    g.append("line").attr("x1", i * p).attr("x2", i * p).attr("y2", S);
+    g.append("line").attr("y1", i * p).attr("y2", i * p).attr("x2", S);
+  }
+  const r = 13 / 28 * p, [c, q, t] = D.example.map(i => [(i % 16 + .5) * p, (Math.floor(i / 16) + .5) * p]);
+  svg.append("circle").attr("cx", c[0]).attr("cy", c[1]).attr("r", r).attr("fill", "#d73027");
+  svg.append("rect").attr("x", q[0] - r * .89).attr("y", q[1] - r * .89).attr("width", r * 1.78).attr("height", r * 1.78).attr("fill", "#3267c8");
+  svg.append("path").attr("d", `M${t[0]},${t[1] - r}L${t[0] + r * .87},${t[1] + r * .5}L${t[0] - r * .87},${t[1] + r * .5}Z`).attr("fill", "#24934c");
+})();
+
+/* Mode plates -------------------------------------------------------------- */
+const diverge = d3.scaleLinear([-1, -.5, 0, .5, 1], ["#4f2d7f", "#a990c9", "#f6f5f3", "#7fc0a8", "#136650"]).interpolate(d3.interpolateLab);
+const color = v => diverge(Math.max(-1, Math.min(1, v)));
+d3.select("#modes-title").text(`What the two parts look like at L${D.shown.layer}, KV group ${D.shown.kv + 1}`);
+const layerMeans = D.share.groups.map(g => d3.mean(g));
+const parts = {
+  shared: { name: "Shared", energy: D.share.mean, desc: `${pct(d3.min(layerMeans))}–${pct(d3.max(layerMeans))} by layer. Coarse halves and a strong right-hand column.` },
+  varying: { name: "Varies with layout", energy: 1 - D.share.mean, desc: "Smooth waves across the whole grid." },
+};
+KEYS.forEach(k => {
+  const P = parts[k], M = D.modes[k], box = d3.select(`#part-${k}`);
+  const top6 = d3.sum(M.pct);
+  box.append("div").attr("class", "part-head").html(
+    `<span class="key"><i style="background:${C[k]}"></i>${P.name}</span>` +
+    `<span class="energy" style="color:${C[k]}">${pct(P.energy)} of the energy</span>` +
+    `<span class="desc">${P.desc} These six hold ${pct(top6)} of the part.</span>`);
+  const tiles = box.append("div").attr("class", "tiles");
+  M.fields.forEach((f, j) => {
+    const t = tiles.append("div").attr("class", "tile");
+    const S = 160, p = S / 16, a = M.scale[j];
+    const svg = t.append("svg").attr("viewBox", `0 0 ${S} ${S}`).attr("width", "100%").attr("shape-rendering", "crispEdges");
+    f.forEach((v, i) => svg.append("rect").attr("x", (i % 16) * p).attr("y", Math.floor(i / 16) * p).attr("width", p + .05).attr("height", p + .05).attr("fill", color(v / a)));
+    t.append("div").attr("class", "cap").html(`<b>${pct(M.pct[j], 1)}</b><span>mode ${j + 1}</span>`);
+  });
+});
+(() => {
+  const w = 180, ramp = d3.select("#ramp");
+  ramp.append("span").text("−1");
+  const svg = ramp.append("svg").attr("width", w).attr("height", 10);
+  const grad = svg.append("defs").append("linearGradient").attr("id", "g");
+  d3.range(0, 1.001, .05).forEach(t => grad.append("stop").attr("offset", t).attr("stop-color", color(2 * t - 1)));
+  svg.append("rect").attr("width", w).attr("height", 10).attr("rx", 1.5).attr("fill", "url(#g)");
+  ramp.append("span").text("+1");
+  ramp.append("span").style("margin-left", "8px").text(`Each mode divided by its ${D.clip}th-percentile absolute entry; larger entries are clipped. Signs make the largest entry positive and are arbitrary.`);
+})();
+
+/* Cumulative energy -------------------------------------------------------- */
+(() => {
+  const W = 520, H = 236, m = { t: 10, r: 14, b: 38, l: 40 };
+  const svg = d3.select("#curves").append("svg").attr("width", W).attr("height", H);
+  const x = d3.scaleLog().base(2).domain([1, 256]).range([m.l, W - m.r]);
+  const y = d3.scaleLinear([0, 1], [H - m.b, m.t]);
+  [0, .25, .5, .75, .9, 1].forEach(t => {
+    svg.append("line").attr("x1", m.l).attr("x2", W - m.r).attr("y1", y(t)).attr("y2", y(t)).attr("stroke", t === 0 ? "#c9cbd1" : "#eff0f3");
+    svg.append("text").attr("x", m.l - 8).attr("y", y(t) + 4).attr("text-anchor", "end").attr("font-size", 11.5).attr("fill", C.faint).text(pct(t));
+  });
+  svg.append("line").attr("x1", m.l).attr("x2", W - m.r).attr("y1", y(.9)).attr("y2", y(.9)).attr("stroke", "#b9bcc4").attr("stroke-dasharray", "3 3");
+  [1, 2, 4, 8, 16, 32, 64, 128, 256].forEach(t => svg.append("text").attr("x", x(t)).attr("y", H - m.b + 17).attr("text-anchor", "middle").attr("font-size", 11.5)
+    .attr("fill", t === 8 ? C.ink : C.faint).attr("font-weight", t === 8 ? 600 : 400).text(t));
+  svg.append("text").attr("x", (m.l + W - m.r) / 2).attr("y", H - 3).attr("text-anchor", "middle").attr("font-size", 12).attr("fill", C.muted).text("spatial mode rank (log scale)");
+  // rank 8: the subspace size used in the block comparison below
+  svg.append("line").attr("x1", x(8)).attr("x2", x(8)).attr("y1", y(0)).attr("y2", y(1)).attr("stroke", C.ink).attr("stroke-width", 1).attr("opacity", .35);
+  KEYS.forEach(k => {
+    svg.append("path").attr("d", d3.line((_, i) => x(i + 1), v => y(v))(D.curves[k])).attr("fill", "none").attr("stroke", C[k]).attr("stroke-width", 2.4);
+    const r = D.rank90[k];
+    svg.append("circle").attr("cx", x(r)).attr("cy", y(.9)).attr("r", 4.2).attr("fill", "#fff").attr("stroke", C[k]).attr("stroke-width", 2);
+    svg.append("circle").attr("cx", x(8)).attr("cy", y(D.top8[k])).attr("r", 4.2).attr("fill", C[k]);
+  });
+  const lab = (xx, yy, anchor, k, html) => svg.append("text").attr("x", xx).attr("y", yy).attr("text-anchor", anchor).attr("font-size", 12.5).attr("fill", C[k]).html(html);
+  lab(x(8) - 8, y(D.top8.shared) - 8, "end", "shared", `<tspan font-weight="600">${pct(D.top8.shared)}</tspan>`);
+  lab(x(8) + 8, y(D.top8.varying) + 18, "start", "varying", `<tspan font-weight="600">${pct(D.top8.varying)}</tspan>`);
+  lab(x(8) + 12, y(.6), "start", "shared", `<tspan font-weight="600">shared</tspan>: 90% at ${D.rank90.shared.toFixed(0)} modes`);
+  lab(x(256), y(.3), "end", "varying", `<tspan font-weight="600">varying</tspan>: 90% at ${D.rank90.varying.toFixed(0)} modes`);
+  svg.append("text").attr("x", x(8)).attr("y", m.t - 2).attr("text-anchor", "middle").attr("font-size", 11.5).attr("fill", C.muted).text("8 modes, used below");
+})();
+
+/* Held-out coverage matrix ------------------------------------------------- */
+(() => {
+  const cell = 112, gap = 8, left = 74, top = 22, W = left + 2 * cell + gap, H = top + 2 * cell + gap;
+  const svg = d3.select("#matrix").append("svg").attr("width", W).attr("height", H);
+  const cov = D.coverage, chance = cov.chance;
+  ["shared part", "varying part"].forEach((t, j) => svg.append("text").attr("x", left + j * (cell + gap) + cell / 2).attr("y", 10)
+    .attr("text-anchor", "middle").attr("font-size", 12.5).attr("fill", C.muted).text(t));
+  KEYS.forEach((k, i) => {
+    const y0 = top + i * (cell + gap);
+    const lbl = svg.append("text").attr("x", 0).attr("y", y0 + cell / 2 - 3).attr("font-size", 13).attr("font-weight", 600).attr("fill", C[k]);
+    lbl.append("tspan").text(k === "shared" ? "Shared" : "Varying");
+    lbl.append("tspan").attr("x", 0).attr("dy", 17).text("top 8");
+    KEYS.forEach((_, j) => {
+      const x0 = left + j * (cell + gap), v = cov.mean[i][j];
+      svg.append("rect").attr("x", x0).attr("y", y0).attr("width", cell).attr("height", cell).attr("fill", C.well);
+      const s = cell * Math.sqrt(v), c = cell * Math.sqrt(chance);
+      svg.append("rect").attr("x", x0).attr("y", y0 + cell - s).attr("width", s).attr("height", s).attr("fill", C[k]).attr("opacity", i === j ? 1 : .5);
+      svg.append("rect").attr("x", x0 + .5).attr("y", y0 + cell - c + .5).attr("width", c - 1).attr("height", c - 1).attr("fill", "none")
+        .attr("stroke", C.ink).attr("stroke-width", 1).attr("stroke-dasharray", "2 2");
+      // a large square carries its number inside, top-left in white; otherwise the number sits in the empty top-right
+      const inside = s > cell * .6;
+      const tx = inside ? x0 + 9 : x0 + cell - 9, anchor = inside ? "start" : "end", ty = inside ? y0 + cell - s + 24 : y0 + 24;
+      svg.append("text").attr("x", tx).attr("y", ty).attr("text-anchor", anchor).attr("font-size", 19).attr("font-weight", 600)
+        .attr("fill", inside ? "#fff" : C.ink).text(pct(v, v < .1 ? 1 : 0));
+      svg.append("text").attr("x", tx).attr("y", ty + 16).attr("text-anchor", anchor).attr("font-size", 11)
+        .attr("fill", inside ? "#ffffffc0" : C.faint).text(`${pct(cov.min[i][j])}–${pct(cov.max[i][j])}`);
+    });
+  });
+  d3.select("#matrix-key").text(`Rows: modes from one block. Columns: the other block. Square area is the mean energy captured; small figures give the range over groups. Dashed square: a random 8-dimensional subspace, ${pct(chance, 1)}.`);
+})();
+
+/* Mean-field cosine across blocks ----------------------------------------- */
+(() => {
+  const W = 150, H = 44, x = d3.scaleLinear([.98, 1], [0, W]);
+  const svg = d3.select("#cos-strip").append("svg").attr("width", W).attr("height", H);
+  // light vertical jitter by rank so 48 dots near 0.992 stay distinguishable
+  const sorted = D.cosine.groups.map((v, i) => [v, i]).sort((a, b) => a[0] - b[0]);
+  svg.append("line").attr("x2", W).attr("y1", 30).attr("y2", 30).attr("stroke", "#c9cbd1");
+  sorted.forEach(([v], r) => svg.append("circle").attr("cx", x(v)).attr("cy", 22 - (r % 4) * 5).attr("r", 2.6).attr("fill", C.shared).attr("opacity", .55));
+  [.98, .99, 1].forEach(t => svg.append("text").attr("x", x(t)).attr("y", H).attr("text-anchor", "middle").attr("font-size", 11).attr("fill", C.faint).text(t.toFixed(2)));
+})();
+document.querySelector(".cosine .big").textContent = D.cosine.mean.toFixed(3);
+
+d3.select("#note").text(
+  `Qwen2-VL-7B-Instruct, prompt “${D.design.prompt}” Keys after multimodal RoPE, divided by √128 and centered over the 256 image patches, at L16–27 × 4 KV groups. ` +
+  `512 layouts in two blocks of 256 (seed ${D.design.seed}); shared share per block ${pct(D.share.split[0], 1)} and ${pct(D.share.split[1], 1)}. ` +
+  `Curves and block comparisons average the 48 groups with equal weight; the matrix averages both directions. Mode shapes are shown for one group only, and near-tied modes need not be individually stable.`);
+
+document.querySelectorAll(".m").forEach(el => katex.render(el.textContent, el, { throwOnError: true }));
+figureReady(["KaTeX_Main", "KaTeX_AMS", "Schibsted Grotesk", "Newsreader"]);
+</script>
+</body>
+</html>

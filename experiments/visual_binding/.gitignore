@@ -1,0 +1,18 @@
+# Regenerable arrays and interactive exports. See results/local-artifacts.sha256.
+/results/2026-12-16-angular-control/attention/*.npz
+/results/2026-12-16-field-experiments/axes.npz
+/results/2026-12-16-key-field-geometry/geometry.npz
+/results/2026-12-16-shared-key-fields/fields.npz
+/results/address-alignment/maps.npz
+/results/address-space/move*.npz
+/results/algorithm-zoo/weights.pt
+/results/dual-write/motion*.npz
+/results/dual-write/diag*.npz
+/results/functional-geometry/pooled.npz
+/results/radial-control/attention_*.npz
+/results/radial-control/fit.npz
+/results/shared-key-locality/grid_fields.npz
+/results/shared-key-locality/kernels.npz
+/results/smooth-keys/*.npz
+/results/spectral-filter/maps.npz
+/results/spectral-filter/ranks.html

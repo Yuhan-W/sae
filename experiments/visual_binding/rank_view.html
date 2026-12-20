@@ -1,0 +1,48 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Individual spectral ranks</title>
+<style>
+body{font:15px/1.45 system-ui;color:#17334a;margin:2.5vw;background:#f8fafb}h1{font-size:clamp(23px,3vw,36px);margin:0}p{max-width:950px}section{display:flex;gap:10px;flex-wrap:wrap;align-items:end}label{font-size:12px;font-weight:600}select,button{display:block;font:14px system-ui;padding:7px;background:white;border:1px solid #b9c8d3;border-radius:5px;color:inherit;cursor:pointer}button:hover{background:#def0ff}article{overflow:auto;max-height:72vh;margin-top:14px}table{border-spacing:5px;width:100%;text-align:center;font-variant-numeric:tabular-nums;font-size:12px}th{position:sticky;left:0;z-index:1;background:#f8fafb;white-space:nowrap}thead th{top:0;z-index:2}td{min-width:72px;cursor:zoom-in}canvas{image-rendering:pixelated;width:100%;display:block}dialog{max-width:85vw;width:420px;border:0;color:inherit;border-radius:10px}dialog::backdrop{background:#142537aa}#big{margin:12px auto;width:90%}footer{font-size:12px;color:#47637a}td:hover{outline:2px solid #157990}
+</style>
+<h1>Spatial responses by spectral rank</h1>
+<p>Each cell shows the signed contribution of one local rank. Choose a single head to remove averaging. Select a tile for a larger map and its scale.</p>
+<section>
+<label>Layer<select id="layer"><option value="-1">All layers</option></select></label>
+<label>KV group<select id="group"></select></label>
+<label>Query head<select id="head"></select></label>
+<label>Field<select id="field"><option>Mean</option><option>One image</option><option>Image − mean</option></select></label>
+<label>Scale<select id="scale"><option>Shared within row</option><option>Per tile</option></select></label>
+<button id="prev">←</button><label>Ranks<select id="page"></select></label><button id="next">→</button>
+</section>
+<p id="info"></p><article><table id="grid"></table></article>
+<footer>Qwen2-VL-7B · L16–27 · 16 held-out trajectories. One image uses the first held-out assignment at (−4, −4). Percentages always use the full 1,296-image ensemble over the selected heads, irrespective of field view. Ranks order eigenvalues within each KV group. Blue is positive, red negative.</footer>
+<dialog id="pop"><button onclick="this.parentElement.close()">Close</button><p id="detail"></p><canvas id="big"></canvas></dialog>
+<script>
+const labels=/*LABELS*/,raw=/*DATA*/,el=id=>document.getElementById(id);
+for(let k in raw)raw[k]=new Float32Array(Uint8Array.from(atob(raw[k]),c=>c.charCodeAt(0)).buffer);
+const {shared,sample,coeff,eigenvalues}=raw,layer=el('layer'),group=el('group'),head=el('head'),page=el('page');
+for(let i=0;i<12;i++)layer.add(new Option('L'+(16+i),i));
+for(let i=0;i<8;i++)page.add(new Option((16*i+1)+'–'+(16*i+16),i));
+function options(){group.innerHTML='<option value="-1">All groups</option>';group.disabled=layer.value<0;if(!group.disabled)for(let i=0;i<4;i++)group.add(new Option('KV '+i,i));heads()}
+function heads(){head.innerHTML='<option value="-1">All heads</option>';head.disabled=group.value<0;if(!head.disabled)for(let i=0;i<7;i++)head.add(new Option('H'+(7*group.value+i),i));draw()}
+function paint(c,v,m){c.width=c.height=16;let ctx=c.getContext('2d');v.forEach((x,i)=>{let t=Math.abs(x)/(m||1);let rgb=(x>0?[5,48,97]:[103,0,31]).map(a=>Math.round(248+(a-248)*t));ctx.fillStyle='rgb('+rgb.join(',')+')';ctx.fillRect(i%16,i>>4,1,1)})}
+function pct(x,n){return x>0&&x<.01?x.toExponential(1):x.toFixed(n)}
+function draw(){
+let start=16*page.value,mode=el('field').selectedIndex,gs=[],hs=head.value<0?[0,1,2,3,4,5,6]:[+head.value];
+for(let i=0;i<48;i++)if(layer.value<0||(i>>2)==layer.value&&(group.value<0||i%4==group.value))gs.push(i);
+let count=gs.length*hs.length;
+el('info').textContent=count+' head(s) · '+el('field').value+' · '+el('scale').value;
+let table=el('grid');table.innerHTML='<thead><tr><th>Rank</th>'+Array.from({length:16},(_,j)=>'<th>'+(start+j+1)+'</th>').join('')+'</tr></thead><tbody></tbody>';
+labels.forEach((name,a)=>{
+let row=table.tBodies[0].insertRow();row.innerHTML='<th>'+name+'</th>';
+let E=new Float64Array(128),map=new Float64Array(32768);
+for(let g of gs)for(let n=0;n<128;n++){
+let sum=0;for(let h of hs){let x=coeff[((a*48+g)*7+h)*128+n];sum+=x;E[n]+=x*x*eigenvalues[g*128+n]}
+for(let r=0;r<256;r++){let i=(g*256+r)*128+n;map[n*256+r]+=sum/count*(mode===0?shared[i]:mode===1?sample[i]:sample[i]-shared[i])}}
+let total=E.reduce((a,b)=>a+b),lim=map.reduce((a,b)=>Math.max(a,Math.abs(b)),0);
+for(let j=start;j<start+16;j++){let cell=row.insertCell(),c=document.createElement('canvas'),v=map.slice(j*256,j*256+256),m=el('scale').selectedIndex?Math.max(...v.map(Math.abs)):lim;
+paint(c,v,m);cell.append(c,pct(100*E[j]/total,2)+'%');cell.tabIndex=0;
+cell.onclick=()=>{el('detail').textContent=name+' · Rank '+(j+1)+' · Scale ±'+m.toPrecision(4)+' logits · '+pct(100*E[j]/total,3)+'% of score energy';paint(el('big'),v,m);el('pop').showModal()};cell.onkeydown=e=>{if(e.key==='Enter')cell.click()}}
+})}
+layer.onchange=options;group.onchange=heads;for(let e of [head,page,el('field'),el('scale')])e.onchange=draw;
+for(let [k,v] of [['next',1],['prev',-1]])el(k).onclick=()=>{page.value=(+page.value+v+8)%8;draw()};options()
+</script></html>

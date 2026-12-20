@@ -1,0 +1,18 @@
+{
+  "audit": {
+    "model.visual.patch_embed.proj.weight": 0.019947584718465805,
+    "model.language_model.embed_tokens.weight": 0.019990762695670128,
+    "model.language_model.layers.16.self_attn.q_proj.weight": 0.01997445523738861,
+    "model.language_model.layers.16.self_attn.k_proj.weight": 0.019995272159576416,
+    "lm_head.weight": 0.01997308060526848
+  },
+  "env": {
+    "seconds": 65.324936796,
+    "gpu": "NVIDIA H100 80GB HBM3",
+    "peak": 19143811072,
+    "torch": "2.8.0+cu128",
+    "transformers": "4.57.1"
+  },
+  "model": "Qwen/Qwen2-VL-7B-Instruct",
+  "revision": "eed13092ef92e448dd6875b2a00151bd3f7db0ac"
+}
