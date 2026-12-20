@@ -2,7 +2,7 @@
 
 Can a vision-language model use both arm length and button distance when either single cue can give the wrong answer? The two conflict conditions reverse which cue is misleading. The numeric and visual controls probe arithmetic and individual measurements on the same geometries.
 
-The protocol is [the December 20 design](../../docs/experiments/2026-12-20-q4-v2-p0-litmus.md). All inputs are generated locally. No legacy datasets, model results or experiment modules are loaded.
+The protocol is [the December 20 design](../../docs/experiments/2026-12-20-q4-v2-p0-litmus.md). Official 60-group Burst results (`NO-GO`, Slurm smoke `85973`, full `85981`) are archived under [`results/2026-12-20-p0-litmus/`](results/2026-12-20-p0-litmus/) and analyzed in [the December 20 results report](../../docs/results/2026-12-20-q4-v2-p0-litmus.md). All inputs are generated locally. No legacy datasets, model results or experiment modules are loaded.
 
 ## Run from the repository root
 
