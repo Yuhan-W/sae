@@ -1,0 +1,12 @@
+key,comparison,unit,planned_blocks,observed_main_blocks,rule,status
+upper_parent,Upper parent separation,px,840,0,Lower bound above 0,Not evaluated
+full_parent,Interior parent separation,px,420,0,Lower bound above 0,Not evaluated
+upper_gap,Upper aligned gap,px,840,0,Upper bound below 0,Not evaluated
+full_gap,Interior gap,px,420,0,Lower bound above 0,Not evaluated
+diagonal_gap,Lower minus upper gap,px,420,0,Lower bound above 0 and also check 1,Not evaluated
+pin_gap,Fixed-pin inner ray effect,px,420,0,Lower bound above 0,Not evaluated
+button_gap,Fixed-button ray effect,px,420,0,Entire interval strictly inside -1 to +1,Not evaluated
+anchor_gap,Paired pin minus button effect,px,420,0,Lower bound above 0,Not evaluated
+vertical_drop,Vertical parent minus joint mean square,px²,420,0,Lower bound above 0,Not evaluated
+horizontal_drop,Lateral parent minus joint mean square,px²,420,0,Lower bound above 0,Not evaluated
+vertical_excess,Vertical joint mean square minus 16,px²,420,0,Lower bound above 0,Not evaluated

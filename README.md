@@ -8,9 +8,9 @@ Our first MLLM pilot uses controlled edits to test how Qwen2-VL-7B-Instruct repr
 
 ## Reachability across visual edits
 
-Can an image readout track the distance between a pin and a button while ignoring a shift of the entire drawing? On 1,920 new scenes, a joint readout reduced mean squared drift by about one third while retaining 92.09% of the original distance response. A follow-up found that retention depended on the placement of the pin and button. The model's answers still rarely favored reachability under the tested prompt.
+Can a model tell whether an arm can reach a button? A linear readout tracked changes in reach margin across arm and button edits. Reducing translation drift preserved much of the distance response, but the result depended on placement. A local visual intervention moved a downstream margin prediction while the intervals for all four mean signed answer changes lay inside ±0.01 log odds. Weak delivery and strong wording and order effects leave the model’s use of the margin unresolved. The final generalization study stopped at its budget check. The December 19 placement findings remain limited to horizontal arms and symmetric rendering. Both official tests stayed sealed.
 
-[Q4 overview](experiments/affordance/README.md) · [Independent validation](experiments/affordance/results/2026-12-18-joint-validation/README.md) · [Position and bearing](experiments/affordance/results/2026-12-19-position-bearing/README.md)
+[Q4 overview](experiments/affordance/README.md) · [Independent validation](experiments/affordance/results/2026-12-18-joint-validation/README.md) · [Position and bearing](experiments/affordance/results/2026-12-19-position-bearing/README.md) · [Causal intervention](experiments/affordance/results/2026-12-20-causal-intervention/README.md) · [Generalization stop](experiments/affordance/results/2026-12-20-generalization-stop/README.md)
 
 ## Method: sparse autoencoder analysis
 

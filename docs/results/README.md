@@ -16,3 +16,5 @@ Each file in this folder is a dated summary of one analysis run. Code, data and 
 - [Distance versus bearing with matched 16 px edits](../../experiments/affordance/results/2026-12-17-distance-bearing/README.md) · [Source and offline checks](../../experiments/affordance/polar/README.md)
 - [December 17–18 · Rigid translation, scene accuracy and independent validation](../../experiments/affordance/results/2026-12-18-joint-validation/README.md)
 - [December 19 · Pin height, ray direction and lateral placement](../../experiments/affordance/results/2026-12-19-position-bearing/README.md)
+- [December 20 · Local visual writes, downstream margin predictions and answer sensitivity](../../experiments/affordance/results/2026-12-20-causal-intervention/README.md) · [Protected decisions](../../experiments/affordance/results/2026-12-20-causal-intervention/decisions.md)
+- [December 20 · Orientation and rendering study stopped before main acquisition](../../experiments/affordance/results/2026-12-20-generalization-stop/README.md) · [Eleven unevaluated contrasts](../../experiments/affordance/results/2026-12-20-generalization-stop/decision_status.csv)
