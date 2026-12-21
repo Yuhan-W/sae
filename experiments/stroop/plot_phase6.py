@@ -30,8 +30,8 @@ def plot(summary_path, output_dir):
     qwen_models = [m for m in ("qwen2", "qwen25") if m in models]
     all_models = [m for m in ("qwen2", "qwen25", "idefics3") if m in models]
 
-    fig = plt.figure(figsize=(10.6, 8.2), dpi=220)
-    gs = fig.add_gridspec(3, 2, hspace=0.46, wspace=0.26)
+    fig = plt.figure(figsize=(10.8, 8.6), dpi=220)
+    gs = fig.add_gridspec(3, 2, hspace=0.52, wspace=0.26)
 
     # Panel A1: C1 Reciprocal word_8 vis_ov vs text_ov vs random (last scope)
     ax = fig.add_subplot(gs[0, 0])
@@ -56,19 +56,19 @@ def plot(summary_path, output_dir):
     ax.axhline(0, color="#94a3b8", lw=0.8, ls="--")
     ax.set_xticks(xs); ax.set_xticklabels([c[0] for c in conds], fontsize=7.5)
     ax.set_ylabel("Oriented margin shift (nats)", fontsize=8)
-    ax.set_title("A1. C1 Reciprocal word_8 edits (P_def <-> U_hard, last)", fontsize=8.8, fontweight="bold")
+    ax.set_title("A1. Reciprocal word_8 edits (P_def <-> U_hard, last)", fontsize=8.8, fontweight="bold")
     ax.legend(frameon=False, fontsize=7.2, loc="best")
     ax.spines["top"].set_visible(False); ax.spines["right"].set_visible(False)
 
     # Panel A2: C1 Mid-layer 19-21 forward gain & live self-baseline clamping
     ax = fig.add_subplot(gs[0, 1])
     if qwen_models:
-        cats = [("last\nUnclamped", "last", "unclamped"),
-                ("last\nClamp word_8", "last", "clamped"),
-                ("last\nRandom clamp", "last", "random_clamped"),
-                ("suffix\nUnclamped", "suffix", "unclamped"),
-                ("suffix\nClamp word_8", "suffix", "clamped"),
-                ("suffix\nRandom clamp", "suffix", "random_clamped")]
+        cats = [("last\nOpen", "last", "unclamped"),
+                ("last\nClamp\nword_8", "last", "clamped"),
+                ("last\nRnd\nclamp", "last", "random_clamped"),
+                ("suffix\nOpen", "suffix", "unclamped"),
+                ("suffix\nClamp\nword_8", "suffix", "clamped"),
+                ("suffix\nRnd\nclamp", "suffix", "random_clamped")]
         xs = np.arange(len(cats))
         offs = np.linspace(-0.15, 0.15, len(qwen_models))
         for idx, m in enumerate(qwen_models):
@@ -81,12 +81,12 @@ def plot(summary_path, output_dir):
         ax.set_xticks(xs); ax.set_xticklabels([c[0] for c in cats], fontsize=7.4)
         ax.set_ylabel("Forward margin gain (nats)", fontsize=8)
         ax.legend(frameon=False, fontsize=7.2)
-    ax.set_title("A2. C1 Forward L19-21 prompt defense + live word_8 clamp", fontsize=8.8, fontweight="bold")
+    ax.set_title("A2. Forward L19-21 prompt defense + live word_8 clamp", fontsize=8.8, fontweight="bold")
     ax.spines["top"].set_visible(False); ax.spines["right"].set_visible(False)
 
     # Panel B1 & B2: C2 Controlled 2x4 v_vis factorial + vis_ov(last) on D1 & D3 (U_hard)
-    for col, (task, title) in enumerate([("D1", "B1. C2 D1 Absent-word induction (B->C, U_hard)"),
-                                         ("D3", "B2. C2 D3 Neutral rescue (B->N, U_hard)")]):
+    for col, (task, title) in enumerate([("D1", "B1. D1 Absent-word induction (B->C, U_hard)"),
+                                         ("D3", "B2. D3 Neutral rescue (B->N, U_hard)")]):
         ax = fig.add_subplot(gs[1, col])
         if qwen_models:
             ks = [("k=8", "word_8"), ("k=16", "word_16"), ("k=32", "word_32"), ("All 252", "all_19_27")]
@@ -109,8 +109,8 @@ def plot(summary_path, output_dir):
         ax.spines["top"].set_visible(False); ax.spines["right"].set_visible(False)
 
     # Panel C1 & C2: B2 Shared-6 vs Spec-2 vs Other-spec-2 vs Full-8 on P_def neutral & U_hard neutral
-    for col, (tmpl, title) in enumerate([("P_def", "C1. B2 Neutral suppression-reversal on P_def (H5)"),
-                                         ("U_hard", "C2. B2 Neutral suppression-reversal on U_hard")]):
+    for col, (tmpl, title) in enumerate([("P_def", "C1. Neutral suppression-reversal on P_def ($H^{\\mathrm{M}}_5$)"),
+                                         ("U_hard", "C2. Neutral suppression-reversal on U_hard")]):
         ax = fig.add_subplot(gs[2, col])
         if qwen_models:
             arms = [("Shared 6", "shared_6"), ("Spec 2", "spec_2"), ("Other spec 2", "other_spec_2"),

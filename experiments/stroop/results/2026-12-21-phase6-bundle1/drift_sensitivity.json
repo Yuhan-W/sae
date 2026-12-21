@@ -1,0 +1,250 @@
+{
+  "drift_receivers": [
+    {
+      "group_id": "ood_fresh-0044",
+      "model": "idefics3",
+      "n_edits": 11,
+      "paired": "orange",
+      "role": "rec_conflict",
+      "single": "blue",
+      "template": "P_def"
+    },
+    {
+      "group_id": "ood_unseen-0007",
+      "model": "qwen2",
+      "n_edits": 161,
+      "paired": "green",
+      "role": "rec_conflict",
+      "single": "yellow",
+      "template": "T0"
+    },
+    {
+      "group_id": "ood_unseen-0003",
+      "model": "qwen25",
+      "n_edits": 206,
+      "paired": "red",
+      "role": "rec_conflict",
+      "single": "orange",
+      "template": "U_hard"
+    }
+  ],
+  "full": {
+    "H1": {
+      "holm_p": 1.3834995139041715e-08,
+      "joint_p": 1.3834995139041715e-08,
+      "passed": true,
+      "qwen2": {
+        "estimate": 0.7015432998800918,
+        "gate_ok": true,
+        "gate_value": 2.375670836283767,
+        "n": 48,
+        "p": 1.3834995139041715e-08,
+        "positive": 46
+      },
+      "qwen25": {
+        "estimate": 1.3200937419791496,
+        "gate_ok": true,
+        "gate_value": 4.313075897553827,
+        "n": 48,
+        "p": 2.903143629566849e-14,
+        "positive": 48
+      }
+    },
+    "H2": {
+      "holm_p": 7.921484733052134e-10,
+      "joint_p": 3.534217444089186e-10,
+      "passed": true,
+      "qwen2": {
+        "estimate": 0.6263224560518879,
+        "gate_ok": true,
+        "gate_value": 2.375670836283767,
+        "n": 48,
+        "p": 3.534217444089186e-10,
+        "positive": 48
+      },
+      "qwen25": {
+        "estimate": 1.0831047868053265,
+        "gate_ok": true,
+        "gate_value": 4.313075897553827,
+        "n": 48,
+        "p": 2.0829093172574074e-14,
+        "positive": 48
+      }
+    },
+    "H3": {
+      "holm_p": 7.921484733052134e-10,
+      "joint_p": 2.6404949110173777e-10,
+      "passed": true,
+      "qwen2": {
+        "estimate": 0.40623529612334064,
+        "gate_ok": true,
+        "gate_value": 1.3582070488634548,
+        "n": 48,
+        "p": 2.6404949110173777e-10,
+        "positive": 47
+      },
+      "qwen25": {
+        "estimate": 0.6802372807338183,
+        "gate_ok": true,
+        "gate_value": 1.9667126802557642,
+        "n": 48,
+        "p": 1.7526557591290474e-20,
+        "positive": 48
+      }
+    },
+    "H4": {
+      "holm_p": 2.40926918986135e-15,
+      "joint_p": 4.8185383797227005e-16,
+      "passed": true,
+      "qwen2": {
+        "estimate": 0.7749705524109135,
+        "gate_ok": true,
+        "gate_value": null,
+        "n": 48,
+        "p": 5.625977182065578e-24,
+        "positive": 48
+      },
+      "qwen25": {
+        "estimate": 0.9424340977286375,
+        "gate_ok": true,
+        "gate_value": null,
+        "n": 48,
+        "p": 4.8185383797227005e-16,
+        "positive": 47
+      }
+    },
+    "H5": {
+      "holm_p": 3.2274138904880105e-15,
+      "joint_p": 8.068534726220026e-16,
+      "passed": true,
+      "qwen2": {
+        "estimate": 1.7281043923817192,
+        "gate_ok": true,
+        "gate_value": null,
+        "n": 48,
+        "p": 8.068534726220026e-16,
+        "positive": 47
+      },
+      "qwen25": {
+        "estimate": 2.69191306102246,
+        "gate_ok": true,
+        "gate_value": null,
+        "n": 48,
+        "p": 7.367369924499475e-16,
+        "positive": 46
+      }
+    }
+  },
+  "no_drift_common": {
+    "H1": {
+      "holm_p": 3.836641082644357e-08,
+      "joint_p": 3.836641082644357e-08,
+      "passed": true,
+      "qwen2": {
+        "estimate": 0.6992242092203831,
+        "gate_ok": true,
+        "gate_value": 2.363182057425892,
+        "n": 46,
+        "p": 3.836641082644357e-08,
+        "positive": 44
+      },
+      "qwen25": {
+        "estimate": 1.3204644679911597,
+        "gate_ok": true,
+        "gate_value": 4.346452368367733,
+        "n": 46,
+        "p": 1.5290011580212515e-13,
+        "positive": 46
+      }
+    },
+    "H2": {
+      "holm_p": 3.4268731960704876e-09,
+      "joint_p": 1.351449569132766e-09,
+      "passed": true,
+      "qwen2": {
+        "estimate": 0.6233050309287396,
+        "gate_ok": true,
+        "gate_value": 2.363182057425892,
+        "n": 46,
+        "p": 1.351449569132766e-09,
+        "positive": 46
+      },
+      "qwen25": {
+        "estimate": 1.0818221300432473,
+        "gate_ok": true,
+        "gate_value": 4.346452368367733,
+        "n": 46,
+        "p": 1.1124914061100735e-13,
+        "positive": 46
+      }
+    },
+    "H3": {
+      "holm_p": 3.4268731960704876e-09,
+      "joint_p": 1.1422910653568293e-09,
+      "passed": true,
+      "qwen2": {
+        "estimate": 0.4033341044566768,
+        "gate_ok": true,
+        "gate_value": 1.3540713815545558,
+        "n": 46,
+        "p": 1.1422910653568293e-09,
+        "positive": 45
+      },
+      "qwen25": {
+        "estimate": 0.6823362502348518,
+        "gate_ok": true,
+        "gate_value": 1.9745272688850106,
+        "n": 46,
+        "p": 2.1662822931351499e-19,
+        "positive": 46
+      }
+    },
+    "H4": {
+      "holm_p": 5.253812706412618e-15,
+      "joint_p": 1.0507625412825236e-15,
+      "passed": true,
+      "qwen2": {
+        "estimate": 0.7821317246780093,
+        "gate_ok": true,
+        "gate_value": null,
+        "n": 46,
+        "p": 2.8219377058735945e-23,
+        "positive": 46
+      },
+      "qwen25": {
+        "estimate": 0.9634534238304573,
+        "gate_ok": true,
+        "gate_value": null,
+        "n": 46,
+        "p": 1.0507625412825236e-15,
+        "positive": 45
+      }
+    },
+    "H5": {
+      "holm_p": 6.932733765891053e-15,
+      "joint_p": 1.7331834414727633e-15,
+      "passed": true,
+      "qwen2": {
+        "estimate": 1.7640629778171928,
+        "gate_ok": true,
+        "gate_value": null,
+        "n": 46,
+        "p": 1.7331834414727633e-15,
+        "positive": 45
+      },
+      "qwen25": {
+        "estimate": 2.7529481201717987,
+        "gate_ok": true,
+        "gate_value": null,
+        "n": 46,
+        "p": 1.4891553917009046e-15,
+        "positive": 44
+      }
+    }
+  },
+  "omitted_ids": [
+    "ood_unseen-0003",
+    "ood_unseen-0007"
+  ],
+  "scope": "Post hoc only. Both checkpoints exclude the union of all Qwen scenes with any batch label drift, including the T0-only case."
+}

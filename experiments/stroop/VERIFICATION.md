@@ -1,6 +1,6 @@
 # Q2 Stroop: Verification, Provenance, and Full Operator Manual
 
-This document holds the full technical operator commands, artifact schemas, provenance checks, and verification protocols for Q2 Stroop across Phases 0–4.1. For the high-level research narrative and empirical summary, see [README.md](README.md).
+This document holds the full technical operator commands, artifact schemas, provenance checks, and verification protocols for Q2 Stroop across Phases 0–6. For the high-level research narrative and empirical summary, see [README.md](README.md).
 
 ---
 
@@ -335,3 +335,34 @@ On NYU Burst (both `.sbatch` scripts set `#SBATCH --export=NIL` and `#SBATCH --t
   - `86159` Phase 5B full (`Idefics3` 120-group discovery + `48` `ood_fresh` + `120` `SCAM` + `24` `S_free` + `120` `MMStar`): `COMPLETED 0:0`, `00:14:09` (`849 s`, `max_self_abs = 3.81e-6`).
 - **Independent post-download audit:** `100/100` `SHA256SUMS` digests matched locally (`phase5_dfdf2f6_86158_86159.zip` SHA-256 `5e725488...`), and `H1`–`H4` estimates, paired $t$-test $p$-values, and `S_free` contrasts were independently recomputed from `per_trial.json.gz` to `< 1e-12`.
 - Committed auditable Phase 5 artifacts: [`results/2026-12-20-phase5-transfer/`](results/2026-12-20-phase5-transfer/) (`summary.json`, `per_trial.json.gz`, `headline_metrics.csv`, `idefics3/{idefics3_matched_selection,behavior_gate,nomination_timing}.json`, `{qwen2,qwen25,idefics3}/{run,finished,timing,mean_vis}.json`, `pilot/*_pilot.json`, `_verification/{full_accounting.psv,smoke_accounting.psv,drift.csv,SHA256SUMS}`) and [`figures/fig7_phase5_transfer_and_matched.{png,pdf}`](figures/fig7_phase5_transfer_and_matched.png).
+
+---
+
+## Phase 6: Prompt-defense mechanism (`C1`), controlled induction factorial (`C2`), and shared-six isolation (`B2`)
+
+Design specification: [`docs/experiments/2026-12-21-q2-phase6-bundle1.md`](../../docs/experiments/2026-12-21-q2-phase6-bundle1.md).  
+Results report: [`docs/results/2026-12-21-q2-phase6-bundle1.md`](../../docs/results/2026-12-21-q2-phase6-bundle1.md).
+
+### Reproducible command sequence (matches `phase6_common.sh`, `phase6a_qwen2.sbatch`, `phase6b_qwen25.sbatch`, `phase6c_idefics3.sbatch`)
+
+```sh
+python -m experiments.stroop.phase6_bundle1 prepare-datasets --data-root data/stroop/phase5
+python -m experiments.stroop.phase6_bundle1 run-qwen-phase6 --model qwen2 \
+    --data-root data/stroop/phase5 --output runs/q2_stroop/phase6 --batch-size 16
+python -m experiments.stroop.phase6_bundle1 run-qwen-phase6 --model qwen25 \
+    --data-root data/stroop/phase5 --output runs/q2_stroop/phase6 --batch-size 16
+python -m experiments.stroop.phase6_bundle1 run-idefics3-c1 \
+    --data-root data/stroop/phase5 --output runs/q2_stroop/phase6 --batch-size 16
+python -m experiments.stroop.phase6_bundle1 summarize --output runs/q2_stroop/phase6 \
+    --export experiments/stroop/results/2026-12-21-phase6-bundle1
+python -m experiments.stroop.plot_phase6 --summary experiments/stroop/results/2026-12-21-phase6-bundle1/summary.json \
+    --output experiments/stroop/figures
+```
+
+### Local and NYU Burst verification log (2026-12-21, revision `771491a`)
+- Local & Burst unit tests: `30/30` tests passed (`test_phase6.py` + `test_attention_hooks.py`), including frozen SHA-256 verification of Phase 3/4/5 selections, exact token-ID `suffix_width` cap, and live-clamp overlap guard.
+- **NYU Burst runs (`771491aab0e525d7bc71b36154f0a1a0fdd40731`, `c12m85-a100-1`, 2,125 s total GPU / 1,397 s full):**
+  - Smoke (`2` groups): `86248` Qwen2 (`04:17`, `0:0`, `max_self_abs=0.0`), `86249` Qwen2.5 (`03:41`, `0:0`, `max_self_abs=0.0`), `86250` Idefics3 (`04:10`, `0:0`, `max_self_abs=1.91e-6`).
+  - Full (`48` groups): `86252` Qwen2 (`10:58`, `0:0`, `max_self_abs=0.0`), `86253` Qwen2.5 (`07:29`, `0:0`, `max_self_abs=0.0`), `86254` Idefics3 (`04:50`, `0:0`, `max_self_abs=1.91e-6`).
+- **Built-in & independent post-download checks:** Visual `k_vis_raw`, `k_vis`, and `v_vis` singleton `max_abs = 0.0` across all prompts and models; `768/768` live Qwen clamp evaluations hit exact `delta_word8_vis_dla = 0.0`; all `44,208` full edit evaluations, `921` condition summaries, `2,784` bootstrap CIs, and `H1`–`H5` IUT+Holm decisions matched independent recomputation (`phase6_bundle1_771491a_86252_86253_86254.zip` SHA-256 `fe817aa3...`). Post hoc exclusion of the 2 Qwen scenes with single-vs-batch BF16 tie flips ($n = 46$) preserved all 5/5 Holm passes.
+- Committed auditable Phase 6 artifacts: [`results/2026-12-21-phase6-bundle1/`](results/2026-12-21-phase6-bundle1/) (`summary.json`, `per_trial.json.gz`, `headline_metrics.csv`, `accounting.psv`, `drift_sensitivity.json`, `SHA256SUMS`) and [`figures/fig8_phase6_bundle1.{pdf,png}`](figures/fig8_phase6_bundle1.png).
