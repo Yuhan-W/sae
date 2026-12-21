@@ -1,0 +1,44 @@
+{
+  "qwen2": {
+    "n": 48,
+    "first": "2026-12-20T23:47:38+00:00",
+    "last": "2026-12-20T23:48:13+00:00",
+    "median_round_sec": 0.7405,
+    "sec_after_first": 34.946
+  },
+  "qwen25": {
+    "n": 48,
+    "first": "2026-12-20T23:50:10+00:00",
+    "last": "2026-12-20T23:51:01+00:00",
+    "median_round_sec": 1.0643,
+    "sec_after_first": 51.1397
+  },
+  "idefics3/behavior/dev_path_single": {
+    "n": 30,
+    "first": "2026-12-20T23:47:03+00:00",
+    "last": "2026-12-20T23:47:51+00:00",
+    "median_round_sec": 1.6619,
+    "sec_after_first": 48.2319
+  },
+  "idefics3/behavior/ood_unseen_single": {
+    "n": 48,
+    "first": "2026-12-20T23:48:06+00:00",
+    "last": "2026-12-20T23:49:19+00:00",
+    "median_round_sec": 1.5464,
+    "sec_after_first": 72.6668
+  },
+  "idefics3/discovery": {
+    "n": 30,
+    "first": "2026-12-20T23:47:52+00:00",
+    "last": "2026-12-20T23:48:04+00:00",
+    "median_round_sec": 0.4156,
+    "sec_after_first": 12.0527
+  },
+  "idefics3": {
+    "n": 48,
+    "first": "2026-12-20T23:49:29+00:00",
+    "last": "2026-12-20T23:56:21+00:00",
+    "median_round_sec": 8.7579,
+    "sec_after_first": 412.1857
+  }
+}

@@ -17,15 +17,26 @@ from experiments.visual_binding.common import (
 CASE_FORMS = ("lower", "capitalized")
 
 
-def surface_forms(candidate) -> list[str]:
-    return [candidate, candidate.capitalize()]
+def surface_forms(candidate, *, leading_space=False) -> list[str]:
+    forms = [candidate, candidate.capitalize()]
+    return forms + [" " + form for form in forms] if leading_space else forms
 
 
-def merge_surface_scores(candidates, surfaces, surface_log_probs):
-    scores = dict(zip(surfaces, map(float, surface_log_probs)))
-    merged = {candidate: float(np.logaddexp(scores[candidate], scores[candidate.capitalize()]))
-              for candidate in candidates}
+def merge_surface_scores(candidates, surfaces, surface_log_probs, *, seqs=None):
+    """Keep all surface labels for inspection, counting each encoding once per word."""
+    scores = dict(zip(surfaces, map(float, surface_log_probs), strict=True))
+    groups = {c.lower(): {} for c in candidates}
+    keys = surfaces if seqs is None else map(tuple, seqs)
+    for form, key in zip(surfaces, keys, strict=True):
+        groups[form.strip().lower()][key] = scores[form]
+    merged = {c: float(np.logaddexp.reduce(list(groups[c.lower()].values()))) for c in candidates}
     return scores, merged
+
+
+def surface_mass(scores, seqs):
+    """Sum distinct answer sequences across the whole candidate vocabulary."""
+    unique = dict(zip(map(tuple, seqs), scores, strict=True))
+    return float(np.exp(min(float(np.logaddexp.reduce(list(unique.values()))), 0.)))
 
 
 def plan_rows(group, config, templates=(0, 1)) -> list[dict]:
@@ -84,8 +95,8 @@ def score_dataset(data, output, backend, model_spec, splits=DEFAULT_SPLITS,
                     surfaces = [form for candidate in candidates for form in surface_forms(candidate)]
                     scored = backend.score(inputs, surfaces)
                     surface_log_probs, log_probs = merge_surface_scores(
-                        candidates, surfaces, scored["log_probs"])
-                    candidate_mass = float(np.exp(np.logaddexp.reduce(list(surface_log_probs.values()))))
+                        candidates, surfaces, scored["log_probs"], seqs=scored["token_ids"])
+                    candidate_mass = surface_mass(scored["log_probs"], scored["token_ids"])
                     prediction = max(candidates, key=log_probs.get)
                     rows.append({**row, "log_probs": log_probs, "surface_log_probs": surface_log_probs,
                                  "candidate_mass": candidate_mass,

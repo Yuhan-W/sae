@@ -1,6 +1,6 @@
 # Q2 Stroop: Verification, Provenance, and Full Operator Manual
 
-This document holds the full technical operator commands, artifact schemas, provenance checks, and verification protocols for Q2 Stroop across Phases 0–4. For the high-level research narrative and empirical summary, see [README.md](README.md).
+This document holds the full technical operator commands, artifact schemas, provenance checks, and verification protocols for Q2 Stroop across Phases 0–4.1. For the high-level research narrative and empirical summary, see [README.md](README.md).
 
 ---
 
@@ -159,8 +159,8 @@ python -m experiments.stroop.plot_phase35 --summary runs/q2_stroop/phase35/summa
     --output runs/q2_stroop/phase35/figures
 ```
 
-On NYU Burst (use `--export=NIL` if the interactive shell inherits `SLURM_EXPORT_ENV=NONE`):
-- Smoke: `MAX_GROUPS=2 sbatch --export=NIL experiments/stroop/phase35_counterfactual.sbatch`
+On NYU Burst (clear inherited `SLURM_GET_USER_ENV` and `SLURM_EXPORT_ENV` if submitting from OOD Jupyter; `--export=NIL` strips shell env vars, so pass `MAX_GROUPS=2` explicitly via `--export=ALL,MAX_GROUPS=2` or omit `--export=NIL` when overriding `MAX_GROUPS`):
+- Smoke: `sbatch --export=ALL,MAX_GROUPS=2 experiments/stroop/phase35_counterfactual.sbatch`
 - Full: `sbatch --export=NIL experiments/stroop/phase35_counterfactual.sbatch`
 
 ### Built-in integrity checks
@@ -240,3 +240,55 @@ On NYU Burst (both `.sbatch` scripts set `#SBATCH --export=NIL`; clear inherited
   - `85979` Phase 4B full (`48` groups × 214 Idefics3 conditions): `COMPLETED 0:0`, `00:10:33`, `max_self_abs = 1.91e-6`.
 - **Independent post-download audit:** All 33 Burst archive files matched SHA-256 digests locally (`phase4_698084e_85977_85979.zip` SHA-256 `1a30c90c...`), and all 956 conditions, 45,888 scene-by-condition records, 210 intervals, and 217 paired random/blocked contrasts were independently recomputed from `per_trial.json.gz`.
 - Committed auditable Phase 4 artifacts: [`results/2026-12-20-phase4-path-crossarch/`](results/2026-12-20-phase4-path-crossarch/) (`summary.json`, `per_trial.json.gz`, `headline_metrics.csv`, `dev_path_manifest.json`, `ood_unseen_manifest.json`, `qwen2/{midlayer_selection,run}.json`, `qwen25/{midlayer_selection,run}.json`, `idefics3/{idefics3_head_selection,behavior_gate,run}.json`) and [`figures/fig5_path_and_crossarch.png`](figures/fig5_path_and_crossarch.png).
+
+---
+
+## Phase 4.1: Clean live self-baseline clamping, `Idefics3` 4-form scoring, and greedy generation parity
+
+Design specification: [`docs/experiments/2026-12-20-q2-phase4.1-targeted-closure.md`](../../docs/experiments/2026-12-20-q2-phase4.1-targeted-closure.md).  
+Results report: [`docs/results/2026-12-20-q2-phase4.1-targeted-closure.md`](../../docs/results/2026-12-20-q2-phase4.1-targeted-closure.md).
+
+### Reproducible command sequence (matches `phase41_common.sh`, `phase41a_qwen_clamp.sbatch`, `phase41b_idefics3.sbatch`)
+
+```sh
+python -m experiments.stroop.phase41_closure run-qwen-clamp --model qwen2 \
+    --head-selection experiments/stroop/results/2026-12-20-phase3/phase3a_head_selection.json \
+    --midlayer-selection experiments/stroop/results/2026-12-20-phase4-path-crossarch/qwen2/midlayer_selection.json \
+    --dev-data data/stroop/dev_path_seed20261220 --data data/stroop/ood_unseen_seed20261222 \
+    --output runs/q2_stroop/phase41 --batch-size 16
+
+python -m experiments.stroop.phase41_closure run-qwen-clamp --model qwen25 \
+    --head-selection experiments/stroop/results/2026-12-20-phase3/qwen25_head_selection.json \
+    --midlayer-selection experiments/stroop/results/2026-12-20-phase4-path-crossarch/qwen25/midlayer_selection.json \
+    --dev-data data/stroop/dev_path_seed20261220 --data data/stroop/ood_unseen_seed20261222 \
+    --output runs/q2_stroop/phase41 --batch-size 16
+
+python -m experiments.stroop.phase41_closure run-idefics3-v2 \
+    --dev-data data/stroop/dev_path_seed20261220 --data data/stroop/ood_unseen_seed20261222 \
+    --output runs/q2_stroop/phase41 --batch-size 16
+
+python -m experiments.stroop.phase41_closure summarize --output runs/q2_stroop/phase41 \
+    --export experiments/stroop/results/2026-12-20-phase4.1-closure
+python -m experiments.stroop.plot_phase41 --summary runs/q2_stroop/phase41/summary.json \
+    --output runs/q2_stroop/phase41/figures
+```
+
+On NYU Burst (both `.sbatch` scripts set `#SBATCH --export=NIL`; clear inherited `SLURM_GET_USER_ENV` / `SLURM_EXPORT_ENV` in the submitting shell if inside OOD Jupyter):
+- Smokes (`MAX_GROUPS=2`): `sbatch experiments/stroop/phase41a_qwen_clamp.sbatch 2` and `sbatch experiments/stroop/phase41b_idefics3.sbatch 2`
+- Full parallel runs: `sbatch experiments/stroop/phase41a_qwen_clamp.sbatch` and `sbatch experiments/stroop/phase41b_idefics3.sbatch`
+
+### Built-in integrity checks
+1. **Confound-free live clamping:** Every clamped Qwen condition binds `reference_row=0` (live unedited conflict baseline in the same batch). Across all 288 clamped trials (`6` paths $\times$ `48` scenes), `max_abs_delta_word8_vis_dla` was `0.0`.
+2. **4-form boundary & greedy parity (`Idefics3` only; Qwen 2-form unchanged):** `Idefics3Backend` merges `[w, W, " "+w, " "+W]` across `56` verified distinct single-token held-out forms, recording `candidate_mass`, `bare_candidate_mass`, and unrestricted `top1_vocab_{id,prob,token}`. Greedy generation (`max_new_tokens=6`, `do_sample=False`, `use_cache=False`, `_prompt_width` fixed at prompt end across decode steps) parsed `432/432` outputs and agreed with forced choice on `427/432` (`98.84%`) trials.
+3. **Self-replay parity & paired-batch drift:** Singleton candidate log-prob `max_self_abs` was `0.0` (`Qwen2`), `0.0` (`Qwen2.5`), and `1.91e-6` (`Idefics3`). Singleton vs paired-batch label differences occurred on `1` Qwen2 scene (`19` rows), `2` Qwen2.5 scenes (`28` rows), and `3` Idefics3 scenes (`172` rows); all intervention contrasts pair against their in-batch baseline.
+
+### Local and NYU Burst verification log (2026-12-20, revision `3335953`)
+- Local `python -m pytest -q experiments/stroop/tests`: **206 passed, 0 failed, 3 skipped** (3 Windows symlink Modal tests); Burst CPU verification passed `53/53` targeted tests.
+- All three Phase 4.1 shell scripts verified pure LF (`CR=0`) and `bash -n`.
+- **NYU Burst runs (`3335953`, `c12m85-a100-1`):**
+  - `86075` Phase 4.1A smoke (`2` groups): `COMPLETED 0:0`, `00:06:42`, `max_self_abs = 0.0`.
+  - `86076` Phase 4.1B smoke (`2` groups): `COMPLETED 0:0`, `00:04:13`, `max_self_abs = 0.0`.
+  - `86082` Phase 4.1A full (`48` groups $\times$ `19` Qwen2 + `28` Qwen2.5 conditions): `COMPLETED 0:0`, `00:06:54`, `max_self_abs = 0.0`.
+  - `86083` Phase 4.1B full (`48` groups $\times$ `324` Idefics3 conditions + `432` greedy generations): `COMPLETED 0:0`, `00:12:22`, `max_self_abs = 1.91e-6`.
+- **Independent post-download audit:** All `52/52` Burst payload files matched SHA-256 digests (`phase41_3335953_86082_86083.zip` SHA-256 `bb4e112d...`), and all `17,808` formal scene-condition records, `432` greedy generations, and `11,410` exported CSV rows were independently recomputed with zero discrepancies.
+- Committed auditable Phase 4.1 artifacts: [`results/2026-12-20-phase4.1-closure/`](results/2026-12-20-phase4.1-closure/) (`summary.json`, `per_trial.json.gz`, `headline_metrics.csv`, `idefics3/{idefics3_head_selection_v2,behavior_gate}.json`, `_verification/{accounting.psv,smoke_accounting.psv,full_timing.json,commit}`) and [`figures/fig6_phase41_closure.{png,pdf}`](figures/fig6_phase41_closure.png).

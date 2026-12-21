@@ -1,0 +1,23 @@
+{
+  "qwen2": {
+    "first_marker_utc": "2026-12-20T20:49:52.948403+00:00",
+    "first_to_last_marker_s": 208.574,
+    "last_marker_utc": "2026-12-20T20:53:21.522145+00:00",
+    "median_marker_interval_s": 3.536,
+    "n": 60
+  },
+  "qwen25": {
+    "first_marker_utc": "2026-12-20T20:55:13.166707+00:00",
+    "first_to_last_marker_s": 280.706,
+    "last_marker_utc": "2026-12-20T20:59:53.872694+00:00",
+    "median_marker_interval_s": 4.747,
+    "n": 60
+  },
+  "qwen3": {
+    "first_marker_utc": "2026-12-20T21:01:47.933663+00:00",
+    "first_to_last_marker_s": 175.28,
+    "last_marker_utc": "2026-12-20T21:04:43.214112+00:00",
+    "median_marker_interval_s": 2.971,
+    "n": 60
+  }
+}

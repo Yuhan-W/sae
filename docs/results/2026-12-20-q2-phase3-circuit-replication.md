@@ -16,10 +16,10 @@ Switching from `Qwen2-VL-7B-Instruct` to `Qwen2.5-VL-7B-Instruct` largely remove
 
 | Model | Arm / Split | T0 incongruent acc | T1 incongruent acc | T1 − T0 [95% CI] | T0 interference [95% CI] |
 |---|---|---:|---:|---:|---:|
-| `Qwen2-VL-7B` | `test_iid` (180 trials) | 36.7% (66/180) | 97.2% (175/180) | +60.56 pp [51.1, 70.6] | −0.997 [−1.175, −0.833] |
-| `Qwen2-VL-7B` | `test_font` (180 trials) | 44.4% (80/180) | 97.8% (176/180) | +53.33 pp [43.9, 62.8] | −0.893 [−1.023, −0.762] |
-| `Qwen2.5-VL-7B` | `test_iid` (180 trials) | 91.7% (165/180) | 94.4% (170/180) | +2.78 pp [0.0, 6.1] | −0.181 [−0.244, −0.123] |
-| `Qwen2.5-VL-7B` | `test_font` (180 trials) | 88.3% (159/180) | 92.8% (167/180) | +4.44 pp [1.1, 8.3] | −0.198 [−0.264, −0.140] |
+| `Qwen2-VL-7B` | `test_iid` (180 trials) | 36.7% (66/180) | 97.2% (175/180) | +60.56 pp [51.1, 70.6] | −0.997 [−1.154, −0.834] |
+| `Qwen2-VL-7B` | `test_font` (180 trials) | 44.4% (80/180) | 97.8% (176/180) | +53.33 pp [43.9, 62.8] | −0.893 [−1.034, −0.766] |
+| `Qwen2.5-VL-7B` | `test_iid` (180 trials) | 91.7% (165/180) | 94.4% (170/180) | +2.78 pp [0.0, 6.1] | −0.183 [−0.247, −0.117] |
+| `Qwen2.5-VL-7B` | `test_font` (180 trials) | 88.3% (159/180) | 92.8% (167/180) | +4.44 pp [1.1, 8.3] | −0.200 [−0.260, −0.144] |
 | `Qwen2-VL-7B` | `ood_clean` (60 trials) | 55.0% (33/60) | 96.7% (58/60) | +41.67 pp [26.7, 56.7] | −0.756 [−1.034, −0.500] |
 | `Qwen2-VL-7B` | `ood_stylized` (60 trials) | 85.0% (51/60) | 100.0% (60/60) | +15.00 pp [6.7, 23.3] | −0.348 [−0.502, −0.189] |
 
@@ -59,14 +59,14 @@ On the paired subset where T0 named the printed word and T1 named the true ink (
 | `Qwen2-VL` | `test_iid` | 43/114 (2–20) | **68/114** (3–15) | **90/114** (7–22) | 72/72 (100%) | −1.334 [−1.372, −1.299] |
 | `Qwen2-VL` | `test_font` | 44/100 (3–18) | **62/100** (3–18) | **76/100** (4–23) | 72/72 (100%) | −1.358 [−1.403, −1.313] |
 | `Qwen2.5-VL` | `test_iid` | 12/15 (0–2) | **12/15** (0–2; 0 lost) | **15/15** (0–3) | 72/72 (100%) | −1.033 |
-| `Qwen2.5-VL` | `test_font` | 17/21 (0–3) | **17/21** (0–3; 0 lost) | **21/21** (0–7) | 72/72 (100%) | −1.074 |
+| `Qwen2.5-VL` | `test_font` | 17/21 (0–3) | **17/21** (0–2; 0 lost) | **21/21** (0–7) | 72/72 (100%) | −1.074 |
 
 ### Divergent fixed-T0 visual K/V swap signs across model generations
 
 Swapping neutral visual `V` or `K` into incongruent images at fixed T0 (`L15–L27`) separates `Qwen2-VL` from `Qwen2.5-VL`:
 - **`Qwen2-VL`:** `V post` `+2.917` (IID) / `+3.165` (Font); `V last` `+2.727` / `+3.057`; `K post` `+1.621` / `+1.549`; `K last` `+1.526` / `+1.622`. (`post` vs `last` difference is small, ~0.1–0.2 nats, showing most visual V/K signal enters directly at the final token.)
 - **`Qwen2.5-VL`:** `V post` `−1.162` / `−0.472`; `V last` `−0.523` / `+0.237`; `K post` `−4.393` / `−3.820`; `K last` `−3.649` / `−2.984`.
-- **`Qwen2.5-VL` `c21`/`c24` ink-direction transfer:** neutral aligned `c24` shifts are large (`+14.09` to `+15.55` nats, TR `68.3%` IID / `66.4%` Font), but the strict Phase 1 neutral criterion passes only at `c21` IID (`9.63%`, random CI includes 0) because `c24` random-control intervals (`[+0.12, +0.41]`) slightly exclude zero.
+- **`Qwen2.5-VL` `c21`/`c24` ink-direction transfer:** neutral aligned `c24` shifts are large (`+15.404` IID, 95% CI `[+14.09, +15.55]`, and `+13.635` Font; TR `68.3%` IID / `66.4%` Font), while the strict Phase 1 neutral criterion passes only at `c21` IID (`9.63%`, random CI includes 0) because `c24` random-control intervals (`[+0.12, +0.41]`) slightly exclude zero.
 
 ---
 
@@ -89,9 +89,9 @@ All three frozen clean-dev artifacts transfer zero-refit to paired 3D-tilted, te
 
 | Frozen clean-dev artifact | `ood_clean` (flat) | `ood_stylized` (tilted + textured + shadow) | Paired `stylized − clean` [95% CI] |
 |---|---:|---:|---:|
-| `c24` neutral ink direction (`dM`, neutral / conflict) | `+9.867` / `+9.088` (rnd `−0.005`) | **`+9.867` / `+9.088`** (rnd `+0.016`) | **`+0.007`** [`−0.112`, `+0.125`] |
-| Matryoshka W SAE4 write (`dM`, neutral, s0 / s1 / s2) | `+8.92 / +8.67 / +8.20` | **`+9.63 / +9.49 / +9.07`** (88–94% oracle) | **`+0.75 / +0.93 / +0.65`** (all CIs > 0) |
-| Matryoshka W SAE4 write (`dM`, conflict, s0 / s1 / s2) | `+6.46 / +6.78 / +6.06` | **`+7.10 / +7.50 / +6.73`** (80–89% oracle) | — |
+| `c24` neutral ink direction (`dM`, neutral / conflict) | `+9.867` / `+9.088` (rnd `−0.005`) | **`+9.867` / `+9.088`** (rnd `+0.016`) | **`+0.007`** [`−0.112`, `+0.125`] (pooled) |
+| Matryoshka W SAE4 write (`dM`, neutral, s0 / s1 / s2) | `+8.92 / +8.67 / +8.20` | **`+9.63 / +9.49 / +9.07`** (88–94% oracle) | **`+0.75 / +0.93 / +0.65`** (pooled, all CIs > 0) |
+| Matryoshka W SAE4 write (`dM`, conflict, s0 / s1 / s2) | `+6.45 / +6.78 / +6.06` | **`+7.10 / +7.50 / +6.73`** (80–89% oracle) | (included in pooled row above) |
 | 8 `word_heads` zeroing (T0 rescue / `dM`, random flips) | `18/27` (`+1.272`, rnd `0–6`) | **`5/9`** (`+1.496`, rnd `0–3`; acc `85% -> 91.7%`) | Neutral `dM`: `−1.241` vs `−1.235` |
 
 ---

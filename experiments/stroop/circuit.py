@@ -19,7 +19,7 @@ from experiments.sae_analysis.sae import TopKSAE
 from experiments.stroop import behavior
 from experiments.stroop.attention_hooks import (
     QWEN2_MODEL, QWEN2_REVISION, Intervention, attention_session, head_residual_write,
-    decoder, head_count, load_stroop_backend, merge_logits, score_stroop_candidates,
+    decoder, head_count, load_stroop_backend, merge_batch, score_stroop_candidates, surface_sequences,
 )
 from experiments.stroop.dataset import COLOR_WORDS, QUESTIONS, load_dataset
 from experiments.stroop.geometry import PAIRS, TEST_SPLITS
@@ -112,11 +112,16 @@ def inputs_for(backend, data, variant, template=0, question="ink"):
         return backend.prepare(image, [QUESTIONS[question][template]])
 
 
-def ink_ids(backend, candidates=COLOR_WORDS):
-    sequences = backend.candidate_ids([s for c in candidates for s in behavior.surface_forms(c)])
+def _single_token_forms(backend, candidates):
+    surfaces, sequences = surface_sequences(backend, candidates)
     if any(len(seq) != 1 for seq in sequences):
         raise ValueError("Head DLA and batched decoder replay require single-token ink forms.")
-    return [seq[0] for seq in sequences]
+    return surfaces, sequences
+
+
+def ink_ids(backend, candidates=COLOR_WORDS):
+    _, sequences = _single_token_forms(backend, candidates)
+    return list(dict.fromkeys(seq[0] for seq in sequences))
 
 
 @torch.inference_mode()
@@ -155,10 +160,10 @@ def capture_prompt(backend, inputs, layers, states=(24,), replay=False, *,
                                                        capture_post=capture_post, capture_mlp=capture_mlp))
         logits, _ = backend.forward(inputs, logit_start=-1)
     logits = logits[0, -1].float()
-    ids = ink_ids(backend, candidates)
-    surfaces = [s for c in candidates for s in behavior.surface_forms(c)]
+    surfaces, seqs = _single_token_forms(backend, candidates)
+    score, = merge_batch(backend, candidates, surfaces, seqs, logits.log_softmax(-1)[None])
     saved.update(trace=traces, logits=logits, final=saved[len(lm.layers) - 1],
-                 candidates=candidates, score=merge_logits(candidates, surfaces, logits.log_softmax(-1)[ids].tolist()))
+                 candidates=candidates, score=score)
     return saved
 
 
@@ -169,14 +174,11 @@ def rms_contrast(backend, record, word, ink):
     For x in R^d and s^2 = x^T x / d + eps, the gradient is
     g / s - x (x^T g) / (d s^3), where g includes the learned norm gains.
     """
-    candidates = record.get("candidates", COLOR_WORDS)
-    ids = ink_ids(backend, candidates)
     norm = decoder(backend).norm
     x = record["final"]
 
     def unembedding(label):
-        i = 2 * candidates.index(label)
-        tokens = ids[i:i + 2]
+        tokens = ink_ids(backend, [label])
         mix = record["logits"][tokens].softmax(0)
         return backend.model.lm_head.weight[tokens].float().T @ mix
 
@@ -328,8 +330,8 @@ def replay(backend, record, plans, batch_size=16, *, observer=None, paired=False
 
     lm = decoder(backend)
     candidates = record.get("candidates", COLOR_WORDS)
-    ids = ink_ids(backend, candidates)
-    surfaces = [s for c in candidates for s in behavior.surface_forms(c)]
+    surfaces, seqs = _single_token_forms(backend, candidates)
+    ids = list(dict.fromkeys(seq[0] for seq in seqs))
 
     def forward(plans_in_batch):
         edits = defaultdict(list)
@@ -376,7 +378,7 @@ def replay(backend, record, plans, batch_size=16, *, observer=None, paired=False
             logits, readouts = forward([{}, identity, *conditions, *([{}] * padding)])
             self_abs = max(self_abs, verify(logits[0], logits[1]))
             ref, edited = logits[0], logits[2:2 + len(chunk)]
-            baseline = merge_logits(candidates, surfaces, ref.log_softmax(-1)[ids].tolist())
+            baseline, = merge_batch(backend, candidates, surfaces, seqs, ref.log_softmax(-1)[None])
             drift = float((ref - record["logits"]).abs().max())
             batched = paired or baseline["prediction"] == record["score"]["prediction"]
         if not batched:
@@ -385,12 +387,11 @@ def replay(backend, record, plans, batch_size=16, *, observer=None, paired=False
             edited = torch.cat([logits for logits, _ in runs])
             if observer:
                 readouts = torch.cat([single_readout, single_readout, *(r for _, r in runs)])
-        values = edited.log_softmax(-1)[:, ids].cpu().tolist()
+        values = merge_batch(backend, candidates, surfaces, seqs, edited.log_softmax(-1))
         if observer:
             changes = (readouts[2:2 + len(chunk)] - readouts[:1]).cpu().tolist()
         for i, ((name, _), value) in enumerate(zip(chunk, values)):
-            scores[name] = dict(merge_logits(candidates, surfaces, value),
-                                baseline=baseline, batch_logit_drift=drift)
+            scores[name] = dict(value, baseline=baseline, batch_logit_drift=drift)
             if paired:
                 scores[name]["batch_label_drift"] = baseline["prediction"] != record["score"]["prediction"]
             if observer:
