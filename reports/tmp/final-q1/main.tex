@@ -1,0 +1,227 @@
+\documentclass{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{iclr2027_conference,times}
+\usepackage{amsmath,amssymb,graphicx,booktabs,array}
+\usepackage{hyperref,url}
+
+\iclrfinalcopy
+\AddToHook{cmd/maketitle/after}{\lhead{NYU CSCI-GA 2271 Final Project Report}\hypersetup{hidelinks}}
+
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+
+\title{\raggedright How Multimodal Transformers Address Visual Space\\[3pt]
+\large\normalfont Query--Key Geometry, Single-Site Control, Cross-Domain Transfer, and Native Boundaries}
+\author{Contributor A\\
+New York University}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+How does a text query select a location in an image? We investigate visual binding in \texttt{Qwen2-VL-7B-Instruct} and \texttt{Qwen2.5-VL-7B-Instruct} by separating the spatial functions accessible through attention from the queries produced during ordinary inference. A single residual addition at the final prompt token redirects a center question to a requested corner on 184/192 gridded commands (48 scenes; 189/192 plain) with all downstream blocks live. Frozen 2D query axes transfer zero-refit to 3D Cycles-rendered geometric and household Blender scenes (12/12 diagonal hits each), and refitted two-axis steering replicates in \texttt{Qwen2.5-VL} (24/24 diagonal hits). We prove a local directional matching criterion for query--key Jacobians that predicts 701/720 held-out diagonal score signs ($r=.976$). Three randomly initialized networks already exhibit low-order key variation along one axis, whereas only the trained checkpoint aligns natural query changes with both physical axes ($R^2=.951$, singular-value ratio $.909$ vs.\ $\le .066$ at initialization) and relays referring-word values through three \texttt{L21} heads (\texttt{H18--20}). Yet this alignment captures only part of native selection: a motion-fitted predictor explains 23.3\% of conditional visual attention change during fixed-image referent switching; local dual frames steer 95/108 decisions at high gain while natural removal shows strong intervention-site dependence (144/144 retained under visual-score removal vs.\ 139/144 and larger margin loss under \texttt{L21} residual removal); and four exact two-block models prove that accuracy plus linear steering cannot uniquely identify an internal coordinate algorithm.
+\end{abstract}
+
+\section{Introduction}
+A green circle sits between four objects of different colors. Ask a multimodal transformer what color the circle is and it answers green. Keep the question and image fixed, add one vector at the final prompt token after block 21, and the answer changes to the color of the upper-left star; flip the horizontal sign of that vector and the answer follows the upper-right triangle (Figure~\ref{fig:control}). How can two signs specify where to read across images whose contents change?
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.95\linewidth]{figures/control.pdf}
+\caption{One image and one fixed question, \emph{What color is the circle?} Each edit adds a signed combination of two fixed axes and a common radial component after block 21. Rings mark objects matching the top-ranked color (added for display). Shown is the first test scene with all four commands correct (41 of 48 scenes); positive $y$ points down.}
+\label{fig:control}
+\end{figure}
+
+Prior work identifies spatial indices in visual binding \citep{assouel}, linear location codes at textual tokens \citep{kang}, and language-versus-vision spatial separation \citep{cui}. A complementary question concerns the receiving side of attention: a text token may carry location information, yet every new image supplies new visual keys. What stays stable enough for one query perturbation to favor the same physical direction across scenes, 3D renderings, and checkpoints? And when a spatial intervention succeeds, how much of that mechanism is actually necessary during ordinary inference?
+
+We study both sides of the attention score field through \emph{effective addresses}: two query directions assign every visual token a pair of score responses. Linearity guarantees additivity of responses while leaving their relationship to physical space open. We make four contributions:
+\begin{enumerate}
+    \item \textbf{Single-site compositional control and transfer:} We isolate a selection--readout transition (\texttt{L13}$\to$\texttt{L15}), construct a single \texttt{L21} residual edit achieving 184/192 gridded and 189/192 plain corner redirects across 48 scenes, demonstrate zero-refit transfer of frozen 2D axes to 3D Cycles-rendered geometric and household tabletop scenes (12/12 diagonal hits each), and replicate refitted selection--readout and two-axis steering in \texttt{Qwen2.5-VL-7B-Instruct}.
+    \item \textbf{Directional geometry and trained-versus-random alignment:} We prove a local positive-definiteness criterion on query--key Jacobians (701/720 held-out diagonal signs), show that random keys collapse along the horizontal axis while the trained checkpoint aligns natural queries with both axes across \texttt{L16--L27}, and recover a four-function subspace from visual keys alone via spatial smoothness.
+    \item \textbf{Head-level relay mechanism:} We trace how three \texttt{L21} heads (\texttt{H18--20}) transmit the \texttt{L15} referring-word state into the final prompt query primarily via value writes ($1.62$ logits removed vs.\ $-0.06$ for attention-weight terms).
+    \item \textbf{Native necessity and identifiability boundaries:} We show that motion-fitted predictors explain 23.3\% of fixed-image referent-switch attention, compare visual-score removal (144/144 retained, 2.30-logit drop) directly against \texttt{L21} residual removal (139/144 retained, 3.81-logit drop, exceeding its equal-norm remainder), and prove via four exact two-block models that accuracy and linear steering do not uniquely identify an internal spatial code.
+\end{enumerate}
+
+\section{Formulation, Effective Addresses, and Setup}
+\paragraph{Query--key geometry.}
+We use column-vector notation throughout. For an attention head of width $d=128$, let $K_I \in \R^{n \times d}$ stack post-mRoPE visual keys for image $I$ as rows ($n=256$ merged visual patches), and let $q \in \R^d$ denote the post-mRoPE query at the final prompt token. With centering matrix $H_n = I_n - \mathbf{1}\mathbf{1}^\top / n \in \R^{n \times n}$, centered visual logits and conditional visual attention are
+\begin{equation}
+F_I = H_n K_I / \sqrt{d} \in \R^{n \times d}, \qquad
+s_I = F_I q \in \R^n, \qquad
+\pi_I = \operatorname{softmax}(s_I) \in \R^n.
+\label{eq:field}
+\end{equation}
+For query directions $U \in \R^{d \times m}$ and coefficients $z \in \R^m$, the logit shift is
+\begin{equation}
+A_I = F_I U \in \R^{n \times m}, \qquad s_I(q + U z) - s_I(q) = A_I z.
+\label{eq:address}
+\end{equation}
+Row $i$ of $A_I$ is the transpose of token $i$'s \emph{effective address}; row differences determine log-odds shifts between visual tokens. Centering preserves $\pi_I$ while omitting total visual-versus-text mass, tracked separately with uncentered logits. Following one moving object across renders $I_c(p)$ at $p \in \R^2$ in context $c$ with normalized patch weights $w_{c,p} \in \R^n$ defines the object key trajectory and address
+\begin{equation}
+\kappa_c(p) = K_{I_c(p)}^\top w_{c,p} / \sqrt{d} \in \R^d, \qquad a_c(p) = U^\top \kappa_c(p) \in \R^m.
+\label{eq:trajectory}
+\end{equation}
+
+\paragraph{Models, protocols, and replay checks.}
+We evaluate \texttt{Qwen2-VL-7B-Instruct} \citep{wang} (\texttt{eed13092}, 28 blocks, 28 query heads, 4 KV groups, $d=128$, $448\times 448$ inputs yielding $16\times 16$ merged 28-px patches) in BF16 alongside \texttt{Qwen2.5-VL-7B-Instruct} \citep{bai2025qwen25vl} (\texttt{cc594898}) and three fresh full-architecture random initializations preserving rotary buffers \citep{su}. Unless noted, analyses span zero-based blocks \texttt{L16--L27} ($43{,}008$ concatenated query entries). We distinguish three intervention protocols: (i) multi-layer \texttt{L16--L27} visual query edits, (ii) single-site \texttt{L21} residual edits with all downstream layers live, and (iii) paired natural-component removal at either visual scores or the \texttt{L21} residual. Zero-edit replays preserve baseline winners across all panels, reproducing baseline candidate logits exactly in steering and ablation scripts and within $0.25$ max logit difference (query replay MAE $0.0068$) in BF16 \texttt{L21} relay logs.
+
+\section{Compositional Control and Cross-Domain Transfer}
+\subsection{Selection--Readout Dissociation and Multi-Layer Steering}
+In a 10-group two-object binding diagnostic (4 discovery groups, 6 holdout groups), a donor image swaps object locations and assigns fresh colors to both sites. Splicing visual residuals at \texttt{L13} yields the new-location color on 20/20 questions across all 10 groups, whereas splicing at \texttt{L15} yields the new color at the \emph{old} location on 20/20 questions (identical under reversed color-to-shape queries). Holding the \texttt{L15} hybrid fixed and patching a crossed text donor (matching location, distinct answer) redirects the 12 explicit holdout questions to the new location on 12/12 shape-to-color and 11/12 color-to-shape trials at the \texttt{L15} referring word, and 12/12 on both at the \texttt{L21} final prompt token (at \texttt{L22}, the patch copies the source answer category on 15/20 color-to-shape trials).
+
+Regressing within-scene centered pre-mRoPE final-token queries across \texttt{L16--L27} onto horizontal and vertical target coordinates on 24 cardinal fitting groups (excluding corner queries; gain 2 selected on 8 validation groups) yields two query axes. On 24 held-out scenes asking about the center, adding signed axes redirects 18/24 horizontal, 21/24 vertical, and 24/24 diagonal answers (17/24 all three correct; matched random plane 0/72; rank-1 truncation 12/24; full target query swap 72/72).
+
+\subsection{Single-Site Residual Steering with Radial Separation}
+Placing all four corners simultaneously with distinct colors eliminates single-corner shortcuts and forces four distinct answers from the same center prompt. For each key group, we fit horizontal and vertical covectors by ridge regression on central key secants $J_i \in \R^{128\times 2}$, undo the final prompt mRoPE rotation, repeat each covector across its seven grouped query heads, and pull them back through block 22's input RMSNorm and query projection ($\operatorname{diag}(\gamma_{22}) W_{Q,22}^\top u$, neglecting the scalar RMS denominator) into unit residual axes $V \in \R^{d_{\mathrm{model}}\times 2}$ after block 21. A third unit vector $b \in \R^{d_{\mathrm{model}}}$ fits the derivative of squared radius $\norm{p}^2/36$ using donor query Jacobians across \texttt{L22--L27}. For $z \in \{-1, 1\}^2$, one residual addition runs with all downstream blocks live:
+\begin{equation}
+h'_{21} = h_{21} + 80\,\operatorname{unit}\!\big(\operatorname{unit}(V z) + 0.75\, b\big), \qquad \operatorname{unit}(v) = v / \norm{v}_2.
+\label{eq:write}
+\end{equation}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.92\linewidth]{figures/corners.png}
+\caption{Four-corner confusion matrices under a single residual addition after block 21 across 48 held-out gridded scenes (192 commands). Left: two axes alone leave 88/192 commands on the center object (104/192 hits). Right: adding the radial component lifts accuracy to 184/192 (183 strict wins plus 1 ordered-argmax tie) with zero wrong-corner or absent-color errors.}
+\label{fig:corners}
+\end{figure}
+
+Figure~\ref{fig:corners} and Table~\ref{tab:control} summarize confirmatory results across 48 scenes (192 commands). Adding the radial vector lifts gridded accuracy by $+41.7$ pp (95\% scene bootstrap $[34.9, 48.4]$), from 104/192 to \textbf{184/192} (183 strict wins; plain \textbf{189/192}, 188 strict wins). Every remaining error selects the center, and the requested corner ranks first among the four corner colors on 192/192 commands. Reversing only the radial sign drops accuracy to 5/192. On an equal-radius layout with three targets at $25^\circ, 45^\circ, 65^\circ$ in one quadrant, aggregate accuracy changes by only $-1.4$ pp ($[-6.9, 4.2]$; 72/144 $\to$ 70/144), though individual rankings still fluctuate (9 commands gained, 11 lost, 36/144 strict pairwise target-color reversals), showing the data are consistent with the aggregate radial-symmetry prediction without preserving every trial's exact order.
+
+\begin{table}[t]
+\centering
+\caption{Single \texttt{L21} residual additions (48 scenes) and multi-layer query transfer / replication pilots. Blender 3D and household scenes freeze the 2D \texttt{Qwen2-VL} axes (zero refitting); \texttt{Qwen2.5-VL} refits axes on its own 24 train + 8 validation groups.}
+\label{tab:control}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}lrrr|lrrr@{}}
+\toprule
+\multicolumn{4}{c|}{\textbf{Single-site L21 residual edit (Qwen2-VL)}} & \multicolumn{4}{c}{\textbf{Multi-layer Q transfer \& checkpoint replication}} \\
+Command & Grid & Plain & Equal-$r$ & Setting & Horiz. & Vert. & Diag. (Attn mass) \\
+\midrule
+Two axes & 104/192 & 131/192 & 72/144 & Grid 2D (matched 12) & 8/12 & 10/12 & 11/12 (0.43\%$\to$20.81\%) \\
+Two axes + radial & \textbf{184/192} & \textbf{189/192} & 70/144 & Flat 2D (matched 12) & 9/12 & 10/12 & 11/12 (0.42\%$\to$20.93\%) \\
+Orthogonalized radial & 185/192 & 188/192 & 70/144 & Blender 3D geometric (frozen) & 9/12 & 6/12 & \textbf{12/12} (0.58\%$\to$19.65\%) \\
+Reversed radial & 5/192 & 4/192 & 8/144 & Blender 3D household (frozen) & 5/12 & 8/12 & \textbf{12/12} (0.53\%$\to$16.95\%) \\
+Random Jacobian (3 seeds) & 36--47/192 & -- & -- & \texttt{Qwen2.5-VL} (refit, 24 grp) & 14/24 & 17/24 & \textbf{24/24} (0.73\%$\to$20.13\%) \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\subsection{Zero-Refit 3D Blender Transfer and \texttt{Qwen2.5-VL} Replication}
+To test whether multi-layer spatial axes overfit to flat 2D sprites, we freeze the original 2D \texttt{Qwen2-VL} query axes (scale 2) without refitting on two 12-scene 3D benchmarks rendered in Blender 5.3 Cycles (39$^\circ$ orthographic tilt, two area lights, matte desktop, shadows): matched geometric primitives and four unseen household objects (mug, toy car, watering can, camera). Ordinary accuracy is 48/48 and full-query transplants succeed on 36/36 moves in every rendering. As shown in Figure~\ref{fig:blender} and Table~\ref{tab:control}, frozen diagonal steering achieves \textbf{12/12} in both 3D geometric and 3D household scenes (lifting destination attention from 0.58\% to 19.65\% in geometric 3D, within $-1.28$ pp $[-4.20, +1.85]$ of flat 2D, and from 0.53\% to 16.95\% in household 3D), with 24/24 native mover steps showing both expected axis signs (vs.\ 1/24 stationary controls; plane captures 31.7--34.8\% of squared query increment). Vertical accuracy drops in geometric 3D (6/12 vs.\ 10/12 flat 2D) and horizontal drops in household 3D (5/12), exposing sensitivity to shading and silhouettes. Subtracting the frozen plane during ordinary household inference lowers margin from $+14.84$ to $+5.95$ logits and redirects 6/36 answers to center (vs.\ 0/36 for norm-matched complement controls).
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.64\linewidth]{figures/blender.png}
+\caption{Zero-refit transfer of frozen 2D query axes to Cycles-rendered 3D Blender tabletop scenes (Scene 0). Diagonal steering shifts visual attention onto the distant target from 0.4\% to 31.1\% (12-scene mean 0.58\%$\to$19.65\%) and selects the target color on 12/12 3D scenes.}
+\label{fig:blender}
+\end{figure}
+
+In \texttt{Qwen2.5-VL-7B-Instruct}, both core phenomena replicate cleanly after refitting axes within that checkpoint: visual swaps flip selection at \texttt{L3} (12/12 new location) vs.\ \texttt{L15} (11/12 old location); crossed \texttt{L15} referring-word and \texttt{L21} last-token patches rescue 12/12; visual value swaps on the queried half succeed 12/12 (other half and full-grid K swaps 0/12); refit 2D axes achieve 24/24 diagonal (14/24 horizontal, 17/24 vertical; random 0/24; margin $-11.86\to +11.30$); native moving queries match both axis signs on 189/192 steps (vs.\ 43/192 stationary; 38.65\% energy); and plane subtraction reduces ordinary margin from $+11.69$ to $+3.51$ ($+4.43$ $[3.10, 5.88]$ larger drop than the measured complement).
+
+\section{The Geometry of Visual Addressing}
+\subsection{Local Directional Matching}
+When does a fixed reader matrix $U \in \R^{d\times 2}$ guarantee positive score gain along every commanded direction?
+
+\paragraph{Proposition 1 (local directional matching).}
+\emph{Let $\kappa_c : \R^2 \to \R^d$ be differentiable at $p$ with Jacobian $J_c(p) \in \R^{d\times 2}$, and hold $U \in \R^{d\times 2}$ fixed. Every nonzero command $v \in \R^2$ produces a positive first-order score response to object motion along $v$ if and only if the symmetric part of $G_c(p) = U^\top J_c(p) \in \R^{2\times 2}$ is positive definite.}
+
+\paragraph{Proof.}
+Differentiating the score shift along $v$ gives
+\begin{equation}
+\left.\frac{d}{dt}(U v)^\top \kappa_c(p + t v)\right|_{t=0}
+= v^\top G_c(p) v
+= v^\top \frac{G_c(p) + G_c(p)^\top}{2} v.
+\label{eq:direction}
+\end{equation}
+The skew-symmetric part vanishes in every quadratic form, so positivity for all $v \ne 0$ is equivalent to positive definiteness of $(G_c(p) + G_c(p)^\top)/2$. \hfill $\square$
+
+The criterion permits shear and anisotropic scaling. Estimating $J_c(p)$ from axial one-patch displacements across 45 anchors in 4 held-out assignments under isolated and cluttered contexts (360 dependent anchor--context pairs, 720 diagonal tests), the head-averaged key-derived dual predicts independently rendered diagonal responses with correlation $r=.976$ and \textbf{701/720} correct signs. Among 277 pairs passing positive definiteness, 276 yield two positive diagonal responses; among the 83 failing pairs, 63 fail at least one diagonal.
+
+\subsection{Trained Query--Key Alignment Versus Random Initializations}
+On a $9\times 9$ motion lattice (24 contexts, 1,944 forwards; trained model scores 1,944/1,944 vs.\ 243--324/1,944 for three fresh initializations), we project centered trajectories onto orthonormalized separable features $\phi(p) = \operatorname{standardize}((x, y, x^2, y^2)^\top) \in \R^4$, yielding $B_{Z,c} = \E_p[Z_c(p)\phi(p)^\top]$ for $Z \in \{q, \kappa\}$. Random keys exhibit even higher four-feature variance explained (.976--.979 vs.\ .939 trained; Table~\ref{tab:geometry}), yet are nearly one-dimensional: removing row means leaves only 1.38--1.49\% of random key energy versus 49.48\% in the trained checkpoint. Natural queries show the sharp divide: four features explain .909 of trained query variance versus .151--.164 at initialization.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.78\linewidth]{figures/layers.png}
+\caption{Block-by-block $X$ and $Y$ coordinate correlation of effective addresses across \texttt{L16--L27} on 16 held-out assignments. Trained natural query differences maintain near-unit correlation across all 12 blocks and invert to $(-0.955, -0.646)$ when prompting a stationary distractor, whereas three random initializations collapse around zero on $X$ and fluctuate erratically on $Y$.}
+\label{fig:layers}
+\end{figure}
+
+Forming $U \in \R^{d\times 2}$ purely from donor natural query differences at $\pm 3$ patches along each axis and evaluating on 48 off-axis sites across 16 unseen assignments (Figure~\ref{fig:layers}), the trained model recovers 2D physical coordinates with relative $R^2 = .951$ after receiver-wise centering (donor origin $.902$), median angular error $6.15^\circ$, and linear-map singular-value ratio $.909$. The three random initializations drop to $R^2 \in \{.000, .168, .157\}$ with singular-value ratio $\le .066$. Crossing queries and keys into $C_c(a,p) = q_c(a)^\top \kappa_c(p)$, the double-centered interaction concentrates on the diagonal of $M_c = B_{q,c}^\top B_{\kappa,c}$ (88.8\% diagonal energy, 95.4\% full matrix; matching cosines $.515, .494, .479, .411$ vs.\ $<.003$ random) and predicts held-out checkerboard parities with score $.886$ $[.865, .904]$ (vs.\ $.749$ linear only and $.857$ signed offset).
+
+Solving the generalized smooth-field eigenproblem $R u = \lambda G u$ on visual keys and patch adjacency alone ($R = \E_I[F_I^\top D^\top D F_I]$, $G = \E_I[F_I^\top F_I]$, using zero queries, masks, or labels) identifies four modes whose supervised donor linear calibration predicts held-out $(x, y, x^2, y^2)$ at $.984, .995, .915, .915$ (vs.\ $.460, .904, .628, .566$ for top energy directions of $G$). At initialization, smooth key modes recover $y$ ($.982\text{--}.989$) while failing on $x$ ($.000\text{--}.007$).
+
+\section{Native Computation, Circuit Relay, and Identifiability Boundaries}
+\subsection{The \texttt{L21} Referring-Word Relay (\texttt{H18--20})}
+How does the \texttt{L15} referring-word state enter the late \texttt{L22--L27} spatial query? Writer screening nominates three heads in block 21 (\texttt{H18, H19, H20}) sharing key--value group 2 whose output projections produce positive late-key score gaps ($+1.201$ $[1.169, 1.232]$ units above sibling heads \texttt{H14--17}). Across 72 center-versus-peripheral contrasts (baseline margin $9.79$ logits, score gap $2.599$; Figure~\ref{fig:transport}), \texttt{H18} reads the referring shape token directly (66.0\% attention, $.818$ weighted V contribution), whereas \texttt{H19--20} read later question tokens including the question mark (retaining $.531$ score and $.707$ logit cost when \emph{``shown here''} is inserted).
+
+Causally subtracting pre-output head slices at the final token reveals a sharp value-versus-weight split: removing the three heads' entire difference costs $3.73$ logits ($1.787$ score gap, $5.01$ pp visual attention), removing only their shape-word \emph{value} change costs \textbf{1.62 logits} ($1.042$ score gap, $2.50$ pp), whereas removing the shape-word \emph{attention-weight} term costs $-0.06$ logits (matched random orthogonal slices cost $0.00$). Conversely, during an \texttt{L15} referring-word replacement dropping margin to $-5.72$ (0/72 hits), restoring just these three native heads lifts margin by $+4.98$ $[4.68, 5.28]$ to $-0.74$ and rescues 22/72 answers.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.82\linewidth]{figures/transport.png}
+\caption{Upstream relay through \texttt{L21 H18--20} (72 peripheral contrasts). Three heads sharing value group 2 turn the referring-word value difference into positive late-key score gains; causal subtraction shows value writes ($1.62$ logits) dominate attention-weight shifts ($-0.06$ logits), and restoring all three heads recovers $+4.98$ logits during \texttt{L15} word replacement.}
+\label{fig:transport}
+\end{figure}
+
+\subsection{Object Motion Versus Fixed-Image Referent Switching}
+Moving the queried object ($\Delta q_{\mathrm{mov}}$) changes both queries and keys; changing the referring noun on a fixed image ($\Delta q_{\mathrm{ref}}$) holds all post-rotary visual keys bitwise identical. Even on the $9\times 9$ grid, single-image score fields $S_c(a,p) = q_c(a)^\top K_{I_c(a)}^\top w_{c,p}/\sqrt{d}$ drop four-feature prediction from $.886$ ($C_c$) to $.396$, whereas replacing every query along a trajectory by its mean reconstructs $.978$ of $S_c$.
+
+On a 24-layout fixed-image switching benchmark (four cyclic assignments per layout, 384/384 correct, 1,152 ordered switches; Table~\ref{tab:geometry}), predicting target conditional attention $\widehat{\pi}_j = \operatorname{softmax}(F_I[q_i + \bar{B}_{\mathrm{mov}}(\phi(p_j)-\phi(p_i))])$ from motion donors recovers only \textbf{23.3\%} ($[.214, .253]$) of conditional attention change (19.0\% linear; $-0.7\%$ axes swapped). Fitting one scalar gain (mean $1.705$) reaches 40.8\%, and refitting all four directions on other layouts (excluding the evaluated layout) reaches 58.2\% (48.1\% full visual weights). Stacked switch queries have participation ratio $8.23$ (10 PCs for 90\% energy). Projecting $\Delta q_{\mathrm{ref}} = u + e$ orthogonally onto the four refit spatial directions, $u$ holds 47.75\% of raw query energy with $2.08\times$ higher key amplification ($1.96\times$ Fisher), while score energy splits 49.99\% ($\norm{Fu}^2$), 26.25\% ($\norm{Fe}^2$), and 23.76\% ($2\langle Fu, Fe\rangle$). Smooth key modes cover 95.4--99.2\% of pooled moving-object responses yet only 16.8--25.2\% of head-resolved score fields and 0.8--3.0\% of raw queries.
+
+\begin{table}[t]
+\centering
+\caption{Trained-versus-random geometry ($9\times 9$ motion), fixed-image referent switching (1,152 switches), and paired local-dual removal across both intervention sites (144 peripheral decisions; baseline margin $9.585$, full removal $-4.865$ visual-score / $-7.710$ residual).}
+\label{tab:geometry}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}lrrr|lrr|lrrr@{}}
+\toprule
+\multicolumn{4}{c|}{\textbf{Variance explained ($9\times 9$ grid)}} & \multicolumn{3}{c|}{\textbf{Fixed-image switch}} & \multicolumn{4}{c}{\textbf{Natural removal (144 decisions)}} \\
+Rep.\ (weights) & $x,y$ & 4-feat & Add. & Predictor & Logits & Cond.\ $\pi$ & Site \& Frame & Loss & Recov. & Acc (Rest.) \\
+\midrule
+Key (Trained) & .713 & .939 & .977 & Motion linear & .325 & .190 & Visual: Global & 1.74 & 1.15 & 144/144 (0) \\
+Key (Random) & .903--.912 & .976--.979 & .987--.988 & Motion 4-feat & .368 & \textbf{.233} & Visual: $\sigma=1$ / Rem. & 2.30 / 6.52 & 1.94 & 144/144 (3) \\
+Query (Trained) & .633 & .909 & .948 & Axes swapped & $-.058$ & $-.007$ & \textbf{L21 Res.: $\sigma=1$} & \textbf{3.81} & \textbf{4.27} & \textbf{139/144} (13) \\
+Query (Random) & .115--.127 & .151--.164 & .292--.304 & 1 fitted gain & .523 & .408 & L21 Res.: Eq.-norm rem. & 3.60 & -- & 144/144 \\
+-- & -- & -- & -- & Refit 4-feat & .656 & .582 & Steer ($\sigma=1$, 108 test) & \multicolumn{3}{r}{\textbf{95/108} (norm-match 3/108)} \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\subsection{Site-Dependent Sufficiency Versus Necessity in Local Dual Frames}
+To test whether strong steering implies necessity \citep{makelov}, we fit Gaussian-weighted local dual frames $U(p)$ across bandwidths $\sigma \in \{0,1,2,3,4,6,\infty\}$ and integrate $B_p = \int_0^1 U(tp)\,dt$ along each center-to-destination path. Using reference score Gram $M$, we project the natural target-minus-center contrast $d_q$ via $P = B_p (B_p^\top M B_p)^{-1} B_p^\top M$ and evaluate removal across all 144 peripheral decisions (48 images) alongside steering on 108 held-out test decisions (gain selected on 12 images; Figure~\ref{fig:gap}, Table~\ref{tab:geometry}).
+
+At visual scores, width-1 steering hits \textbf{95/108} at high gain (yet only 3/108 at natural contrast score norm, and adding $P d_q$ to center wins 0/108), while removing $P d_q$ leaves all \textbf{144/144} peripheral answers intact with a modest $2.30$-logit margin drop (far below $6.52$ logits for an equal-norm remainder). By contrast, removing the matched width-1 projection at the \textbf{\texttt{L21} residual} (green curves in Figure~\ref{fig:gap}) produces a materially stronger and qualitatively different effect: accuracy drops to \textbf{139/144}, margin loss rises to \textbf{3.81 logits} (recovery $4.27$, 13/144 restored), comparable to and slightly above its equal-norm remainder ($3.60$ logits, 144/144 intact). Thus necessity depends sharply on intervention site: the high-gain visual-score controller is weakly necessary under score clamping, whereas upstream residual-space projection captures a larger share of the live pathway. Direct query--key secant pairing still passes positive definiteness at 567/600 sites after projecting out two global axes and radius, confirming location-specific spatial alignment beyond any fixed low-dimensional frame.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.90\linewidth]{figures/gap.png}
+\caption{Site-dependent sufficiency-versus-necessity gap across local dual bandwidths $\sigma$ (144 peripheral decisions). Visual-score removal (blue) trims margin by 1.74--2.45 logits with 144/144 kept (vs.\ 6.52 equal-norm remainder), whereas \texttt{L21} residual removal (green) cuts margin by 3.81 logits at $\sigma=1$ (139/144 kept, exceeding its 3.60 equal-norm remainder).}
+\label{fig:gap}
+\end{figure}
+
+\subsection{Algorithmic Non-Identifiability in Exact Two-Block Models}
+Perfect accuracy plus linear steering still cannot identify a unique internal coordinate algorithm. We construct four frozen two-block cross-attention models sharing an identical 96-dimensional key map on a $9\times 9$ lattice while differing only in block 1's output projection: \emph{Quadratic} ($2a^\top p - \norm{p}^2$), \emph{Fourier} (three-frequency cosines), \emph{Discrete ID} (81-site one-hot lookup), and an equal-weight \emph{Hybrid} (Figure~\ref{fig:zoo}). All four answer 2,304/2,304 questions correctly and admit exact XY corner steering (768/768 using the full 81-key grid, though Fourier and ID score 0/768 at natural query-difference norm); even Discrete ID passes positive symmetric secant pairing at 49/49 interior sites. In the Hybrid model, erasing the fitted XY contrast breaks corner accuracy because the coordinate block's negative radial penalty stays active ($24$ score units favoring center), whereas deleting the entire three-channel coordinate branch leaves all corner answers 100\% correct. Held-out functional template fits on centered scores separate the true model (relative Frobenius error $\le 1.4\times 10^{-5}$, exact quadratic $1.35\times 10^{-5}$) from mismatched pure families ($.560\text{--}.881$; Hybrid$\to$Quadratic $.0685$), confirming that high-gain steering cannot uniquely recover an internal spatial code.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.78\linewidth]{figures/fields.png}
+\caption{Four exact two-block algorithms (\emph{Quadratic}, \emph{Fourier}, \emph{Discrete ID}, \emph{Hybrid}) all achieve 100\% accuracy and support linear XY steering despite implementing distinct internal score fields and pairing structures.}
+\label{fig:zoo}
+\end{figure}
+
+\section{Discussion, Limitations, and Author Contributions}
+A fixed query edit redirects visual attention across scenes because trained query increments align with a two-axis spatial organization in visual keys that transfers to 3D Cycles renders and replicates after refitting in \texttt{Qwen2.5-VL}. Yet three converging boundaries prevent equating steering with an exclusive native circuit: motion predictors explain 23.3\% of fixed-image referent-switch attention, natural removal depends strongly on intervention site (144/144 visual-score vs.\ 139/144 \texttt{L21} residual), and distinct internal algorithms are indistinguishable under accuracy and linear steering alone.
+
+\paragraph{Limitations.}
+Full geometry, switching, and necessity assays center on \texttt{Qwen2-VL-7B-Instruct} on synthetic scenes and small vocabularies, with pilot transfer to 3D Blender scenes and refitted replication in \texttt{Qwen2.5-VL}. Replicating fixed-image switching and removal on natural photographs and non-Qwen checkpoints, separating referent identity from answer pre-computation via factorial attributes, and modeling per-head baseline competition under angular edits (where two heads with $.992$ map cosine still differ by $5.4$ log attention units in center preference) remain open.
+
+\paragraph{Author Contributions.}
+Contributor A designed and executed all experiments, derivations, 3D Blender and \texttt{Qwen2.5-VL} pilots, \texttt{L21} circuit analyses, site-compared local-dual removal assays, and algorithm-zoo constructions reported in this paper.
+
+\clearpage
+\bibliography{references}
+\bibliographystyle{iclr2027_conference}
+\end{document}

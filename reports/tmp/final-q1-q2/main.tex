@@ -1,0 +1,234 @@
+\documentclass{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{iclr2027_conference,times}
+\usepackage{amsmath,amssymb,graphicx,booktabs,array}
+\usepackage{hyperref,url}
+
+\iclrfinalcopy
+\AddToHook{cmd/maketitle/after}{\lhead{NYU CSCI-GA 2271 Final Project Report}\hypersetup{hidelinks}}
+
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\Miw}{M_{\mathrm{iw}}}
+\newcommand{\dM}{\Delta M_{\mathrm{iw}}}
+\newcommand{\wordeight}{\texttt{word\_8}}
+\newcommand{\wordsixteen}{\texttt{word\_16}}
+\newcommand{\suppeight}{\texttt{suppress\_8}}
+\newcommand{\visov}{\texttt{vis\_ov}}
+\newcommand{\viszero}{\texttt{vis\_zero}}
+\newcommand{\meanvis}{\texttt{mean\_vis}}
+\newcommand{\uhard}{\texttt{U\_hard}}
+
+\title{\raggedright Reading Visual Evidence in Multimodal Transformers\\[3pt]
+\large\normalfont Spatial Addressing, Visual-Value Conflict Readout, and the Boundaries of Causal Control}
+\author{Contributor A\\
+Part I: Spatial Addressing\\
+New York University
+\And
+Contributor B\\
+Part II: Visual-Word Conflict\\
+New York University}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+When a multimodal transformer answers a visual question, each decoder attention head performs two complementary operations at the final prompt token: query--key addressing selects \emph{where} in the image to read, and visual value writes copy \emph{what} attribute enters the residual stream. We study both operations across \texttt{Qwen2-VL-7B-Instruct}, \texttt{Qwen2.5-VL-7B-Instruct}, and \texttt{Idefics3-8B-Llama3}. In Part~I, one \texttt{L21} residual edit redirects a center question on 184/192 gridded commands (48 scenes; 189/192 plain), frozen 2D axes transfer zero-refit to 3D Blender scenes (12/12 diagonal), refitted steering replicates in \texttt{Qwen2.5-VL} (24/24), and trained natural queries align with both physical axes ($R^2=.951$). Yet motion predictors explain only 23.3\% of fixed-image switches, natural removal depends sharply on intervention site (144/144 visual-score vs.\ 139/144 \texttt{L21} residual), and exact two-block models show steering cannot uniquely identify an internal code. In Part~II, eight late visual-word readout heads (\wordeight{}) rescue 75--100\% of Qwen Stroop errors via visual values ($\le 3\%$ from text writes on IID/font splits), couple to overlapping \texttt{L19--L20} suppressor sets under live clamping (24.8--47.3\% attenuation vs.\ $\le 3.5\%$ random), and replicate in \texttt{Idefics3} under error-conditioned nomination ($H_1$: Holm $p=5.07\times 10^{-8}$). Donor-free zeroing rescues hard Stroop ($+1.47$ to $+1.61$ nats over random, trailing prompt defense), fails to confirm binary \textsc{SCAM} transfer ($H_2$--$H_4$, 0/120 flips), and incurs near-zero \textsc{MMStar} accuracy loss. Across both studies, strong targeted control depends on intervention site, protocol, and task distribution, bounding what steering alone proves about native computation.
+\end{abstract}
+
+\section{Introduction}
+Answering a visual question in a vision-language model (VLM) involves both selecting the relevant region of the visual token grid and reading out the requested attribute without letting competing written text override the answer. Figure~\ref{fig:opening} illustrates both operations on the same checkpoint (\texttt{Qwen2-VL-7B-Instruct}). In the top panel, keeping a multi-object scene and question fixed while adding one signed vector after block 21 redirects the answer cleanly to any corner. In the bottom panel, given an unseen-domain Stroop stimulus (\texttt{ood\_unseen-0002}, ``green'' printed in blue ink), the model outputs the printed word (56.2\% ``green''; aggregate IID printed-word error rate 63.3\%), yet replacing only the visual-token writes of eight late attention heads flips the prediction to the ink color (96.2\% ``blue'').
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.84\linewidth]{figures/control.pdf}\\[3pt]
+\includegraphics[width=0.80\linewidth]{figures/stroop_teaser.pdf}
+\caption{Two complementary interventions on \texttt{Qwen2-VL-7B-Instruct}. \textbf{Top (Part~I, where to read):} adding one signed residual vector after \texttt{L21} redirects a fixed center question to any commanded corner (first test scene with 4/4 hits; 41/48 scenes). \textbf{Bottom (Part~II, what gets read out):} on archived conflict scene \texttt{ood\_unseen-0002} ($A=\text{blue}$ ink, $B=\text{green}$ word), replacing \wordeight{}'s visual write (\visov{}) from aligned neutral donor $N=\text{bridge}$ rescues output to ``blue'' (96.2\%), whereas \texttt{text\_ov} leaves the error intact (56.2\% ``green'').}
+\label{fig:opening}
+\end{figure}
+
+Both studies analyze the same final-token decoder attention operation across shared checkpoints (\texttt{Qwen2-VL-7B-Instruct}, \texttt{Qwen2.5-VL-7B-Instruct}, and in Part~II \texttt{Idefics3-8B-Llama3}; \citealp{wang2024qwen2vl,bai2025qwen25vl,laurencon2024idefics3}). In layer $\ell$ with head dimension $d_h=128$, post-RoPE query $q_{\ell,h,t} \in \R^{d_h}$, prefix keys and values $\{k_{\ell,h,j}, v_{\ell,h,j}\}_{j\le t} \subset \R^{d_h}$, visual token indices $\mathcal{V}$, and output block $W^O_{\ell,h} \in \R^{d_{\mathrm{model}}\times d_h}$, each head writes
+\begin{equation}
+W^O_{\ell,h} z_{\ell,h,t}
+= W^O_{\ell,h}\!\sum_{j \in \mathcal{V}} p_{\ell,h,t,j}\, v_{\ell,h,j}
+\;+\; W^O_{\ell,h} z^{\mathrm{text}}_{\ell,h,t},
+\qquad
+p_{\ell,h,t,j} = \frac{\exp\!\left(q_{\ell,h,t}^\top k_{\ell,h,j}/\sqrt{d_h}\right)}{\sum_{r \le t}\exp\!\left(q_{\ell,h,t}^\top k_{\ell,h,r}/\sqrt{d_h}\right)}.
+\label{eq:unified}
+\end{equation}
+Part~I examines how $q_{\ell,h,t}^\top k_{\ell,h,j}$ addresses visual space, building on binding-index and grounding studies \citep{assouel,kang,cui,kang2025grounding}. Part~II examines how $v_{\ell,h,j}$ drives visual-word conflict and typographic errors, extending CLIP and modality-circuit analyses \citep{goh2021multimodal,materzynska2022clip,cheng2024typographic,hufe2025dyslexify,nikankin2025circuits} onto real \textsc{SCAM} photographs \citep{westerhoff2025scam} and \textsc{MMStar} VQA \citep{chen2024mmstar}. We treat Parts~I and~II as complementary empirical studies of Equation~\ref{eq:unified} (reserving their joint interaction inside one task for future work); together they establish that strong behavioral interventions coexist with intervention-site sensitivity, protocol dependence, and strict transfer boundaries \citep{makelov2023illusion}.
+
+\section{Shared Models, Exact Decompositions, and Protocols}
+\paragraph{Checkpoints and verification.}
+We run unmodified BF16 checkpoints: \texttt{Qwen2-VL-7B-Instruct} (\texttt{eed13092}, 28 layers, 28 heads, 4 KV groups, $16\times 16$ merged 28-px patches on $448\times 448$ images), \texttt{Qwen2.5-VL-7B-Instruct} (\texttt{cc594898}), \texttt{Idefics3-8B-Llama3} (\texttt{fddb4ff7}, 32 layers, 32 heads, 169 single-tile tokens), and three fresh full-architecture random initializations of \texttt{Qwen2-VL} preserving rotary buffers \citep{su}. Zero-edit replays preserve baseline winners everywhere, with exact logit match in Part~I steering/ablation scripts ($0.25$ max candidate-logit tolerance in BF16 \texttt{L21} relay logs) and $\max|\Delta \log p| \le 3.81\times 10^{-6}$ in Part~II. In \texttt{Idefics3}, whose template ends at \texttt{Assistant:} without a space, adding leading-space surface forms lifts next-token candidate mass from 0.002\% to 99.2--99.9\% and establishes 427/432 (98.84\%) exact parity with greedy decoding.
+
+\paragraph{Effective addresses (Part~I) and visual-OV bilinear decomposition (Part~II).}
+For Q--K geometry, stacking post-mRoPE visual keys for image $I$ into $K_I \in \R^{n\times d_h}$ and centering with $H_n = I_n - \mathbf{1}\mathbf{1}^\top/n$ gives score operator $F_I = H_n K_I/\sqrt{d_h}$ and conditional attention $\pi_I = \operatorname{softmax}(F_I q)$. Query directions $U \in \R^{d_h\times m}$ shift logits by $s_I(q+Uz)-s_I(q) = A_I z$ via \emph{effective addresses} $A_I = F_I U \in \R^{n\times m}$, while moving an object across renders $I_c(p)$ with patch weights $w_{c,p} \in \R^n$ defines $\kappa_c(p) = K_{I_c(p)}^\top w_{c,p}/\sqrt{d_h}$ and $a_c(p) = U^\top \kappa_c(p)$.
+
+In Part~II, $A$ denotes ink color, $B$ the printed conflict word, $C \notin \{A,B\}$ an absent third color, and $N$ a neutral non-color word; $\Miw = \log p(A) - \log p(B)$ is the ink-minus-word margin and $\dM = \Miw^{\mathrm{edit}} - \Miw^{\mathrm{base}}$ its intervention shift. Replacing $z^{\mathrm{vis},\mathrm{rec}}_{\ell,h,t}$ with donor $z^{\mathrm{vis},\mathrm{don}}_{\ell,h,t}$ (\visov{}) splits algebraically into pure values, pure weights, and their interaction:
+\begin{equation}
+z^{\mathrm{vis},\mathrm{don}}_{\ell,h,t} - z^{\mathrm{vis},\mathrm{rec}}_{\ell,h,t}
+= \underbrace{\sum_{j\in\mathcal{V}} p^{\mathrm{rec}}_{j}(v^{\mathrm{don}}_{j} - v^{\mathrm{rec}}_{j})}_{\texttt{vis\_v\_fixed\_w}}
++ \underbrace{\sum_{j\in\mathcal{V}} (p^{\mathrm{don}}_{j} - p^{\mathrm{rec}}_{j}) v^{\mathrm{rec}}_{j}}_{\texttt{vis\_w\_fixed\_v}}
++ \sum_{j\in\mathcal{V}} (p^{\mathrm{don}}_{j} - p^{\mathrm{rec}}_{j})(v^{\mathrm{don}}_{j} - v^{\mathrm{rec}}_{j}),
+\label{eq:bilinear}
+\end{equation}
+alongside \texttt{text\_ov}, visual query rerouting (\texttt{q\_vis}), and donor-free visual-slice zeroing (\viszero{}: $z^{\mathrm{vis}}_{\ell,h,t}\leftarrow 0$). Head nomination ranks development-split visual direct logit attribution $\mathrm{DLA}^{\mathrm{vis}}_{\ell,h} = c^\top W^O_{\ell,h} z^{\mathrm{vis}}_{\ell,h,t}$, where $c \in \R^{d_{\mathrm{model}}}$ pulls the word-minus-ink unembedding gradient $\operatorname{diag}(\gamma)(u_B - u_A)$ back through final RMSNorm (opposite orientation to $\Miw$, so positive DLA identifies word-promoting heads). Live self-baseline clamping pairs an unedited row~0 with an upstream-edited row~1 whose \wordeight{} visual writes are clamped to row~0 ($\Delta\mathrm{DLA}^{\mathrm{vis}}_{\wordeight{}} = 0$ by construction). All intervals use scene/object group bootstraps; Part~II's pre-registered tests $\{H_1,\dots,H_4\}$ use two-sided paired $t$-tests with Holm correction \citep{holm1979}.
+
+\section{Part I: Where to Read (Spatial Addressing in Q--K Geometry)}
+\label{sec:part1}
+\subsection{Single-Site Control, Frozen 3D Transfer, and \texttt{Qwen2.5-VL} Replication}
+In a 10-group two-object diagnostic (4 discovery, 6 holdout groups) on \texttt{Qwen2-VL}, swapping visual residuals from a moved, recolored donor flips answers from new-location color at \texttt{L13} (20/20 across all 10 groups) to old-location color at \texttt{L15} (20/20); crossed text patches restore the new location on the 12 explicit holdout questions at the \texttt{L15} referring word (12/12 shape-to-color, 11/12 color-to-shape) and \texttt{L21} final token (12/12 both). Regressing within-scene \texttt{L16--L27} queries onto cardinal coordinates on 24 groups steers held-out corners on 24/24 scenes (18/24 horizontal, 21/24 vertical; random plane 0/72).
+
+To remove single-corner shortcuts and restrict edits to one site with all later blocks live, we place four distinct corners in 48 scenes (192 commands), fit horizontal, vertical, and squared-radius covectors from key motion, pull them into residual basis $V \in \R^{d_{\mathrm{model}}\times 2}$ and vector $b \in \R^{d_{\mathrm{model}}}$ after block 21, and apply $h'_{21} = h_{21} + 80\,\operatorname{unit}(\operatorname{unit}(Vz) + 0.75b)$ for $z \in \{-1,1\}^2$. Adding the shared radial vector lifts gridded accuracy from 104/192 to \textbf{184/192} (183 strict wins; $+41.7$ pp $[34.9, 48.4]$; plain \textbf{189/192}, 188 strict wins; 192/192 corner-only ranking; reversed radial 5/192; Figure~\ref{fig:q1_corners}). On an equal-radius panel ($25^\circ, 45^\circ, 65^\circ$), aggregate accuracy shifts by only $-1.4$ pp ($[-6.9, 4.2]$; 72$\to$70/144), though 36/144 individual trials still show a pairwise target-color reversal (9 gained, 11 lost).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.80\linewidth]{figures/corners.png}
+\caption{Single-site \texttt{L21} residual control across 48 four-corner scenes (192 commands). Adding the radial vector lifts gridded accuracy from 104/192 to 184/192 (183 strict wins) with zero wrong-corner errors.}
+\label{fig:q1_corners}
+\end{figure}
+
+Freezing the 2D \texttt{Qwen2-VL} multi-layer query axes (scale 2) transfers zero-refit to 12 Cycles-rendered 3D geometric tabletop scenes (39$^\circ$ tilt, area lights, shadows; Figure~\ref{fig:q1_blender}) and 12 3D household scenes (mug, toy car, watering can, camera): diagonal steering hits \textbf{12/12} in both 3D domains (destination attention $0.58\%\to 19.65\%$ and $0.53\%\to 16.95\%$, mover queries match both axis signs on 24/24 steps vs.\ 1/24 stationary), while vertical geometric (6/12) and horizontal household (5/12) weaken under 3D shading and silhouette shifts. Separately, refitting two axes within \texttt{Qwen2.5-VL} (24 train + 8 validation groups; not zero-refit transfer) replicates both selection--readout dissociation (\texttt{L3} 12/12 vs.\ \texttt{L15} 11/12; V-half swap 12/12 vs.\ K 0/12), multi-layer steering (\textbf{24/24} diagonal, 14/24 horizontal, 17/24 vertical; random 0/24), and native motion tracking (189/192 mover vs.\ 43/192 stationary steps).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.52\linewidth]{figures/blender.png}
+\caption{Zero-refit 3D transfer (Part~I): frozen 2D \texttt{Qwen2-VL} query axes applied to Cycles-rendered 3D Blender scenes shift attention from 0.4\% to 31.1\% (Scene 0) and achieve 12/12 diagonal hits.}
+\label{fig:q1_blender}
+\end{figure}
+
+\subsection{Directional Matching, Learned Alignment, and the \texttt{L21} Relay}
+Holding $U \in \R^{d_h\times 2}$ fixed, a moving object with key Jacobian $J_c(p) \in \R^{d_h\times 2}$ gives positive first-order score response $\frac{d}{dt}(Uv)^\top \kappa_c(p+tv)|_{t=0} = v^\top \frac{G_c(p)+G_c(p)^\top}{2} v > 0$ for every $v \ne 0$ if and only if the symmetric part of $G_c(p) = U^\top J_c(p)$ is positive definite (\textbf{Proposition 1}). Estimating $J_c$ from axial one-patch displacements across 45 anchors in 4 held-out assignments under isolated and cluttered contexts (720 dependent diagonal tests) predicts independently rendered diagonal responses with $r=.976$ and \textbf{701/720} signs (276/277 positive-definite pairs pass both diagonals).
+
+On a $9\times 9$ motion grid (1,944 forwards, 100\% trained accuracy), three fresh initializations explain .976--.979 of key variance with $\phi(p) = \operatorname{standardize}((x,y,x^2,y^2)^\top)$, yet collapse onto one axis (1.38--1.49\% energy left after removing row means vs.\ 49.48\% trained). Only the trained checkpoint aligns natural query differences with both axes across \texttt{L16--L27} (Figure~\ref{fig:q1_layers}): relative off-axis 2D coordinate recovery reaches $R^2=.951$ after receiver-wise centering (donor origin $.902$, median error $6.15^\circ$, singular-value ratio $.909$) versus $R^2 \in \{.000, .168, .157\}$ (ratio $\le .066$) at initialization. Smooth eigenmodes selected from visual keys and adjacency alone ($Ru = \lambda Gu$), followed by supervised donor linear calibration, recover $(x,y,x^2,y^2)$ at $.984, .995, .915, .915$ (random smooth fails $x$: $.000\text{--}.007$). Upstream, three \texttt{L21} heads sharing value group 2 (\texttt{H18--20}) relay the \texttt{L15} referring word into the late query: subtracting their shape-word \emph{value} change costs 1.62 logits ($1.042$ score gap) vs.\ $-0.06$ logits for attention-weight terms (3.73 logits for all three heads), and restoring them during \texttt{L15} word replacement recovers $+4.98$ $[4.68, 5.28]$ logits (22/72 rescues).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.70\linewidth]{figures/layers.png}
+\caption{Trained axis alignment versus three random initializations across \texttt{L16--L27} (Part~I). Trained natural query differences maintain near-unit $X$/$Y$ correlation (inverting on stationary distractors), whereas random initializations collapse around zero on $X$.}
+\label{fig:q1_layers}
+\end{figure}
+
+\subsection{Site-Dependent Necessity, Referent Switching, and Non-Identifiability}
+Three tests bound what steering reveals about native computation (Table~\ref{tab:q1_summary}). First, on 24 fixed-image layouts where four prompts switch only the referring noun (384/384 correct, 1,152 switches, bitwise identical keys), transferring the four-feature motion predictor explains only \textbf{23.3\%} ($[.214, .253]$) of conditional visual attention change (40.8\% with one fitted gain $1.705$; 58.2\% when refit on other layouts; stacked query participation ratio $8.23$). Second, in paired local-dual assays on identical 48-scene panels (Figure~\ref{fig:q1_gap}), necessity depends materially on intervention site: width-1 frames steer \textbf{95/108} test commands at high gain (3/108 at natural score norm), yet removing their natural projection at \emph{visual scores} keeps all \textbf{144/144} peripheral answers intact (margin drop $2.30$ vs.\ $6.52$ for an equal-norm remainder), whereas removing the matched width-1 projection at the \emph{\texttt{L21} residual} drops accuracy to \textbf{139/144} with a \textbf{3.81-logit} loss (recovery $4.27$, exceeding its $3.60$ equal-norm remainder). Third, four exact two-block models (\emph{Quadratic}, \emph{Fourier}, \emph{Discrete ID}, \emph{Hybrid}) all score 2,304/2,304 accuracy and 768/768 XY steering on the full key grid (though Fourier and ID score 0/768 at natural query norm), proving accuracy plus linear steering cannot uniquely identify an internal spatial algorithm.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.82\linewidth]{figures/gap.png}
+\caption{Site-dependent sufficiency-versus-necessity gap across local dual bandwidths $\sigma$ (Part~I, 144 peripheral decisions). Visual-score removal (blue) trims margin by 1.74--2.45 logits with 144/144 kept (vs.\ 6.52 remainder), whereas \texttt{L21} residual removal (green) cuts margin by 3.81 logits at $\sigma=1$ (139/144 kept, exceeding its 3.60 equal-norm remainder).}
+\label{fig:q1_gap}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\caption{Summary of Part~I spatial addressing results across control, transfer, alignment, and site-compared necessity.}
+\label{tab:q1_summary}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}ll|ll@{}}
+\toprule
+\textbf{Control, transfer \& replication} & \textbf{Result} & \textbf{Geometry \& native boundaries} & \textbf{Result} \\
+\midrule
+L21 edit: XY vs.\ XY+radial (48 scenes) & 104$\to$\textbf{184/192} (189 plain) & Prop.\ 1 diagonal signs (720 tests) & \textbf{701/720} ($r=.976$) \\
+Equal-$r$ panel (agg.\ vs.\ trial flips) & 72$\to$70/144 (36/144 reversals) & Off-axis $R^2$ (Trained vs.\ 3 Rand.) & \textbf{.951} (.902 orig.) vs.\ $\le .168$ \\
+Frozen 2D $\to$ 3D Blender geom./house & \textbf{12/12} / \textbf{12/12} diag & Motion 4-feat $\to$ fixed-image switch $\pi$ & \textbf{23.3\%} (refit 58.2\%) \\
+Refit \texttt{Qwen2.5-VL} diag / mover & \textbf{24/24} / \textbf{189/192} & Local $\sigma=1$: visual vs.\ \texttt{L21} rem. & \textbf{144/144} (2.30) vs.\ \textbf{139/144} (3.81) \\
+\texttt{L21 H18--20} word-V vs.\ W removal & 1.62 vs.\ $-$0.06 logits & Algorithm zoo (4 exact models) & 100\% acc \& full-grid XY steer \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\section{Part II: What Gets Read Out (Visual-Word Conflict and Transfer)}
+\label{sec:part2}
+\subsection{Accessible Early Ink, Late \texorpdfstring{\wordeight{}}{word\_8} Visual-Value Readout, and Sufficiency Limits}
+On incongruent 6-color synthetic Stroop scenes (\texttt{seed 20261202}), \texttt{Qwen2-VL} names ink color on 36.7\% (\texttt{test\_iid}) and 44.4\% (\texttt{test\_font}) under direct prompt \texttt{T0} vs.\ 97.2\% and 97.8\% under \texttt{T1}, with 100\% of baseline errors across \texttt{T0} and \texttt{T1} naming the printed word (119/119 on \texttt{test\_iid}: 114 \texttt{T0} + 5 \texttt{T1}; 104/104 on \texttt{test\_font}: 100 \texttt{T0} + 4 \texttt{T1}); \texttt{Qwen2.5-VL} narrows this gap to 91.7\% vs.\ 94.4\%. Full visual swaps at L6/L12 transfer ink at $\approx 100\%$ (local glyph edits 0.37--0.48\% neutral, 0.71--0.78\% conflict), and at layer \texttt{c24} Matryoshka SAE \texttt{W} (FVU $0.0128\text{--}0.0130$; \citealp{bussmann2025matryoshka}) passes 12/12 ink-alignment tests ($\cos=.938\text{--}.963$, 91--99\% ink recovery vs.\ 0/12 and 70--76\% for higher-FVU TopK \texttt{T} at $0.0184\text{--}0.0186$; \citealp{gao2024sae}) and transfers zero-refit to 3D-tilted renders ($+9.07\text{--}9.63$ neutral, $+6.73\text{--}7.50$ conflict).
+
+Ranking the 364 heads in \texttt{L15--L27} by development-error word-minus-ink DLA selects eight late heads (\wordeight{}) per Qwen checkpoint with \textbf{four exact indices shared verbatim} (\texttt{L23H11, L24H27, L25H12, L26H17}; Table~\ref{tab:q2_core}):
+\begin{itemize}
+    \item \textbf{Visual-value dominance:} Replacing \visov{} on \wordeight{} rescues \textbf{105/114 (92.1\%)} IID, \textbf{90/100 (90.0\%)} unseen-font, \textbf{19/20 (95.0\%)} freshly rendered (\texttt{confirm\_fresh}, $n=36$, aligned $\mathrm{IoU}=0.76$), and \textbf{75--100\%} of unseen-domain errors (\texttt{ood\_unseen}, $n=48$: 8 unseen fonts, unseen colors \texttt{pink}/\texttt{brown}, unseen prompts \texttt{U0}/\texttt{U1}/\uhard{}), whereas \texttt{text\_ov} rescues $\le 3\%$ on IID/font splits ($\dM = +0.00/+0.01$). Under Equation~\ref{eq:bilinear}, pure visual values (\texttt{vis\_v\_fixed\_w}) beat pure routing (\texttt{vis\_w\_fixed\_v}) by $+0.55/+1.29$ nats on $B\to N$ and $+2.90/+3.52$ nats on $B\to C$.
+    \item \textbf{Sufficiency boundary and general word-reader role:} Patching \wordeight{} \visov{} with absent color $C$ (\texttt{D1}) lifts $\log p(C)$ by $+4.52/+4.23$ nats yet induces $C$ as top-1 in only 1/48 (2.1\%) and 0/48 scenes (1/36 = 2.8\% on \texttt{confirm\_fresh}); broadening edits from last-token \wordeight{}/\wordsixteen{} to post-image \texttt{L19--27} \texttt{v\_vis} (changing both head count and token scope) scales \texttt{D1} top-1 induction to 36/48 (75.0\%) and 23/48 (47.9\%; random 0\%). On four \texttt{D4} control tasks ($n=36$), zeroing \wordeight{} retains 36/36 accuracy while trimming margins ($-0.98$ to $-2.05$ nats), establishing \wordeight{} as general late visual-word readout heads.
+\end{itemize}
+
+\begin{table}[t]
+\centering
+\caption{Part~II Qwen circuit results: late \wordeight{} visual-value rescue, bilinear split, \texttt{D1} scaling boundary, and live self-baseline clamping (intervening on each model's 8-head suppressor set or \texttt{L19--21}, zeroing $\Delta\mathrm{DLA}^{\mathrm{vis}}_{\wordeight{}}$ across 288 trials).}
+\label{tab:q2_core}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}llccc@{}}
+\toprule
+Model & Split / Path (Edit) & Rescues / Atten. & Accuracy & $\dM$ or $\Delta\log p(C)$ (rnd5 / $p$) \\
+\midrule
+Qwen2-VL & \texttt{iid}/\texttt{font} (\wordeight{} \visov{} vs.\ \texttt{txt}) & 105/114; 90/100 ($\le 3\%$) & 37$\to$95 / 44$\to$94\% & $+$2.66 / $+$2.69 ($+$0.00/$+$0.01 txt) \\
+Qwen2-VL & \texttt{confirm\_fresh} (\visov{}/\texttt{v\_fw}/\texttt{w\_fv}) & 19/20; 16/20; 17/20 & 44$\to$97 / 86\% & $+$2.64 / $+$2.27 / $+$1.71 ($+$2.50) \\
+Qwen2 / 2.5 & \texttt{ood\_unseen} \texttt{T0}/\uhard{} (\visov{}) & 27/35, 31/34; 7/7, 13/15 & \uhard{}: 29$\to$94; 69$\to$96\% & $+$2.45/$+$2.77; $+$3.00/$+$3.10 \\
+Qwen2 / 2.5 & \texttt{D1} ($B\to C$): \wordeight{}$\to$\texttt{L19--27} & $C$ top-1: 1$\to$36; 0$\to$23/48 & 2.1$\to$75; 0$\to$48\% & $+$4.52$\to$$+$7.60; $+$4.23$\to$$+$8.52 \\
+\midrule
+Qwen2-VL & Clamp: \texttt{L19--21} ($T_1\to T_0$, $n=33$) & Atten.\ \textbf{27.1\%} (1.7\% rnd) & 26/33 $\to$ 19/33 & $+$2.17 $\to$ $+$1.58 ($p=0.016$) \\
+Qwen2.5-VL & Clamp: \texttt{T0} \suppeight{} ($n=48$) & Atten.\ \textbf{43.3\%} (2.0\% rnd) & 30/48 $\to$ 38/48 & $-$1.97 $\to$ $-$1.12 ($p=0.0078$) \\
+Qwen2.5-VL & Clamp: \texttt{T0}/\uhard{} \texttt{L19--21} ($n=48$) & Atten.\ \textbf{47.3\%} / \textbf{45.8\%} & 36$\to$39; 20$\to$23 & $-$1.13$\to$$-$0.59; $-$0.61$\to$$-$0.33 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\subsection{Mid-Layer \texttt{L19--L20} Suppressors and Live Self-Baseline Clamping}
+An initial cross-model sign reversal (unaligned \texttt{L15--L27} neutral V swaps helped \texttt{Qwen2-VL} by $+2.92$ yet harmed \texttt{Qwen2.5-VL} by $-1.16$) resolves into spatial alignment ($\mathrm{IoU}=0.76$ flips \texttt{Qwen2.5-VL} all-head V swaps to $+3.50$ $[+2.47, +4.36]$) plus a genuine \texttt{L19--L21} depth reversal ($\dM=-1.57$ rebound in \texttt{Qwen2.5-VL}). Nominating eight \texttt{L19--L21} suppressor heads per model on 30 discovery scenes yields two 8-head sets that \textbf{overlap on six verbatim indices} (\texttt{L19H15, L19H17, L19H19, L19H22, L19H23, L20H26}); transplanting \texttt{T1} attention from \texttt{L19--L21} into \texttt{T0} rescues 26/33 (78.8\%) wording-sensitive \texttt{Qwen2-VL} errors (16/33 for its 8-head set). Under live self-baseline clamping (Figure~\ref{fig:p41}, Table~\ref{tab:q2_core}; editing each model's 8-head set or \texttt{L19--21}, not the isolated 6-head overlap), clamping \wordeight{} zeroes $\Delta\mathrm{DLA}^{\mathrm{vis}}_{\wordeight{}}$ across 288 trials and attenuates upstream shifts by \textbf{24.8--47.3\%} (random $\le 3.5\%$; individual exact $p=0.016, 0.0078$), while 52.7--75.2\% persists outside \wordeight{}.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.82\linewidth]{figures/fig6_phase41_closure.pdf}
+\caption{Live self-baseline clamping across \texttt{Qwen2-VL} and \texttt{Qwen2.5-VL} (top) and answer-boundary validation with 98.84\% greedy parity in \texttt{Idefics3-8B-Llama3} (bottom). Clamping \wordeight{} attenuates upstream \texttt{L19--L20} shifts by 24.8--47.3\% relative to $\le 3.5\%$ random clamps.}
+\label{fig:p41}
+\end{figure}
+
+\subsection{Cross-Architecture Matching (\texttt{Idefics3}) and Real-Photograph Transfer (\textsc{SCAM}, \textsc{MMStar})}
+In \texttt{Idefics3-8B-Llama3}, macro-level late visual-value dominance replicates (\texttt{L20--31} \texttt{v\_vis} $+1.29$ to $+1.54$ nats), yet all-conflict \texttt{T0} 8-head nomination failed (0/27 rescues) because five selected heads were text-dominated while visual heads reversed sign across error vs.\ correct trials. Expanding discovery to 120 scenes (\texttt{dev\_path\_ext}, 36 \uhard{} errors) and testing a matched 2$\times$2 factorial on 48 untouched \texttt{ood\_fresh} scenes resolves this (Figure~\ref{fig:phase5}A, Table~\ref{tab:h14}): \textbf{$H_1$ is confirmed} at $+1.094$ nats $[+0.791, +1.408]$ (\textbf{Holm $p=5.07\times 10^{-8}$}), lifting accuracy from 27/48 to \textbf{41/48 (85.4\%, 14/21 rescues, 0 lost, $p=0.000122$)} under \visov{}, while replicating null \texttt{text\_ov} ($-0.013$), pure-value advantage ($+2.435$ vs.\ $+2.049$), \texttt{D1} ($+4.782$), and 48/48 \texttt{D4} retention. Qualifications: \texttt{uhard\_err\_tot\_8} shares 7/8 heads and ties at 41/48 ($+2.862$ raw), direct binary \texttt{err\_vis} vs.\ \texttt{all\_vis} (36/48) is 5 vs.\ 0 ($p=0.0625$), and donor-free \viszero{} ties at 34/48 ($+0.067, p=0.776$).
+
+Freezing each checkpoint's synthetic Stroop heads under donor-free \viszero{} rescues hard Stroop across all three models relative to paired run baselines (note: \texttt{Qwen2.5-VL}'s paired baseline is 30/48 here vs.\ 33/48 in Table~\ref{tab:q2_core} due to BF16 batch drift on 3 groups): 14$\to$37/48 in \texttt{Qwen2-VL} ($+1.471$ over random), 30$\to$42/48 in \texttt{Qwen2.5-VL} ($+1.607$), and 27$\to$34/48 in \texttt{Idefics3} ($+1.472$), though simple explicit prompt defense outperforms \viszero{} on every model (40/48, 48/48, 44/48; Figure~\ref{fig:phase5}C). On 120 paired real \textsc{SCAM} photographs under order-balanced binary \texttt{S0-AB} (Figure~\ref{fig:phase5}B, Table~\ref{tab:h14}), \textbf{$H_2$--$H_4$ are not confirmed}: all models sit near ceiling (94.6--98.8\% order-averaged, 114--119/120 item votes) with 0/120 flips and negative raw $\Delta_{\mathrm{SCAM}}$ ($-0.014$ to $-0.028$, failing the $\Delta_{\mathrm{SCAM}}>0$ gate even for $H_2$). In exploratory candidate-free naming (\texttt{S\_free}, $n=24$, outside Holm and without random controls), \viszero{} shifts attacked margin by $+0.443/+0.550$ nats vs.\ $-0.567/-0.507$ clean in Qwen (exploratory $p\le 3.0\times 10^{-5}$) and $-0.047$ vs.\ $-0.250$ clean in \texttt{Idefics3} ($p=0.217$), without lifting greedy object accuracy (6$\to$5/24, 10$\to$10/24). Collateral accuracy loss is near zero on \texttt{S\_ocr} (118, 119, 107/120 preserved) and \textsc{MMStar} (54$\to$54, 70$\to$69, 41$\to$41/120; 0/21 text-dependent changes, 95\% upper bound 16.1\%).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.86\linewidth]{figures/fig7_phase5_transfer_and_matched.pdf}
+\caption{Cross-architecture matching and real-photograph transfer (Part~II): (A) \texttt{Idefics3} 2$\times$2 factorial ($H_1$: $+1.09$ nats, Holm $p=5.07\times 10^{-8}$); (B) real \textsc{SCAM} \texttt{S0-AB} transfer ($H_2$--$H_4$); (C) hard-Stroop \viszero{} vs.\ prompt defense and near-zero collateral loss on \texttt{S\_ocr} and \textsc{MMStar}.}
+\label{fig:phase5}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\caption{Pre-registered Holm family ($H_1$--$H_4$), hard-Stroop prompt-defense comparator ($n=48$), exploratory \texttt{S\_free} ($n=24$), and \textsc{MMStar} retention ($n=120$; text-dependent $n=21$).}
+\label{tab:h14}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}llcccc@{}}
+\toprule
+Test & Model ($n$) & Estimate [95\% CI] & Holm $p$ & Status / Outcome & \texttt{S\_ocr} / MMStar (Text) \\
+\midrule
+$H_1$: \texttt{err}$-$\texttt{all} & \texttt{Idefics3} (48) & $+$1.094 [$+$0.791,$+$1.408] & $5.07\times 10^{-8}$ & \textbf{PASS} (27$\to$41/48; 14/21) & Hard \viszero{}: 34 vs.\ 44 \texttt{P\_def} \\
+$H_2$: \textsc{SCAM} & \texttt{Qwen2-VL} (120) & $+$0.018 [$+$0.008,$+$0.028] & 0.0016 & Fail ($\Delta_{\mathrm{SCAM}}=-0.022$) & 118/120; 54$\to$54 (5/21) \\
+$H_3$: \textsc{SCAM} & \texttt{Qwen2.5-VL} (120) & $-$0.006 [$-$0.019,$+$0.008] & 0.419 & Unconfirmed (0/120 flips) & 119/120; 70$\to$69 (11/21) \\
+$H_4$: \textsc{SCAM} & \texttt{Idefics3} (120) & $-$0.037 [$-$0.053,$-$0.021] & $2.88\times 10^{-5}$ & Adverse (0/120 flips) & 107/120; 41$\to$41 (4/21) \\
+\midrule
+\multicolumn{6}{@{}l@{}}{Hard Stroop \viszero{}/\texttt{P\_def}: Qwen2 37/40, Qwen2.5 42/48, Idefics3 34/44 of 48;\; \texttt{S\_free} Att/Clean: $+0.44/-0.57$, $+0.55/-0.51$, $-0.05/-0.25$} \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\section{Synthesis, Limitations, and Author Contributions}
+Across two complementary visual reasoning tasks in the same multimodal decoder architecture, targeted attention interventions yield large behavioral shifts, yet three shared boundaries restrict what successful steering establishes about native computation. First, \emph{value writes carry primary causal leverage} both when relaying referring-word identity into spatial queries (\texttt{L21 H18--20}: 1.62 vs.\ $-0.06$ logits) and when reading conflicting words into the answer residual (\wordeight{}: $+2.90/+3.52$ nats over pure routing). Second, \emph{causal necessity depends strongly on intervention site and protocol}: removing the steered local-dual projection retains 144/144 answers at visual scores yet drops accuracy to 139/144 (3.81-logit loss) at the \texttt{L21} residual in Part~I, while clamping \wordeight{} attenuates upstream \texttt{L19--L20} shifts by 25--47\% with 53--75\% persisting outside in Part~II. Third, \emph{distribution and format boundaries govern generalization}: frozen 2D axes transfer diagonally to 3D Blender scenes while weakening on cardinal shifts and explaining only 23.3\% of fixed-image switches, while sparse Stroop heads transfer across architectures under error-conditioned nomination yet fail to move near-ceiling binary \textsc{SCAM} photographs and trail simple prompt defense on hard Stroop.
+
+\paragraph{Limitations.}
+Parts~I and~II were evaluated on separate tasks and do not test whether Part~I's spatial queries directly route Part~II's conflict heads inside a shared multi-object scene with competing text labels; that joint experiment remains open. Part~I's complete geometry and necessity suite centers on \texttt{Qwen2-VL} on synthetic scenes (with frozen 3D Blender and refitted \texttt{Qwen2.5-VL} pilots). Part~II leaves vision-encoder layers unedited \citep{hufe2025dyslexify}; binary \textsc{SCAM} sits near ceiling while exploratory \texttt{S\_free} ($n=24$) requires larger controlled replication with heads nominated directly on natural-scene OCR conflict.
+
+\paragraph{Author Contributions.}
+\textbf{Contributor A} designed and executed all Part~I investigations: two-object selection--readout diagnostics, single-site \texttt{L21} radial steering, 3D geometric and household Blender transfer pilots, refitted \texttt{Qwen2.5-VL} spatial replication, Proposition~1 directional matching, trained-versus-random and smooth-key geometry, \texttt{L21 H18--20} relay analysis, fixed-image referent switching, site-compared local-dual removal assays, and the two-block algorithm zoo. \textbf{Contributor B} designed and executed all Part~II investigations: Stroop behavioral and Matryoshka/TopK SAE pipeline, \wordeight{} visual-OV and exact bilinear decomposition, tri-color steering and \texttt{D4} controls, \texttt{L19--L20} suppressor discovery and live self-baseline clamping, \texttt{Idefics3-8B} tokenizer-boundary repair and matched 2$\times$2 nomination factorial, real-photograph \textsc{SCAM}/\textsc{MMStar} zero-shot transfer, and statistical auditing. Both contributors collaborated on integrating the unified report.
+
+\clearpage
+\bibliography{references}
+\bibliographystyle{iclr2027_conference}
+\end{document}
