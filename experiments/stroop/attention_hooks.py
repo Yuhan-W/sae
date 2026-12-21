@@ -551,7 +551,7 @@ def merge_batch(backend, candidates, surfaces, seqs, first, scores=None):
 
 
 @torch.inference_mode()
-def score_stroop_candidates(backend, inputs, candidates, *, hook_cm=None):
+def score_stroop_candidates(backend, inputs, candidates, *, hook_cm=None, return_first_mass=False):
     """Sum answer-token log probabilities without EOS. Return one dict or a list for B > 1."""
     surfaces, seqs = surface_sequences(backend, candidates)
     ids = inputs["input_ids"]
@@ -580,6 +580,11 @@ def score_stroop_candidates(backend, inputs, candidates, *, hook_cm=None):
     finally:
         _prompt_width.reset(token)
     result = merge_batch(backend, candidates, surfaces, seqs, first, scores)
+    if return_first_mass:
+        first_ids = sorted({seq[0] for seq in seqs})
+        masses = first[:, first_ids].double().exp().sum(-1).clamp(max=1).tolist()
+        for score, mass in zip(result, masses, strict=True):
+            score["first_token_candidate_mass"] = mass
     return result[0] if len(result) == 1 else result
 
 

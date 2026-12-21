@@ -114,6 +114,10 @@ def inputs_for(backend, data, variant, template=0, question="ink"):
 
 def _single_token_forms(backend, candidates):
     surfaces, sequences = surface_sequences(backend, candidates)
+    if tuple(c.lower() for c in candidates) in (("a", "b"), ("a", "b", "c", "d")):
+        if (any(c != c.lower() for c in candidates)
+                or len(set(map(tuple, sequences))) != len(surfaces)):
+            raise ValueError("Letter scoring requires lowercase candidates and distinct single tokens.")
     if any(len(seq) != 1 for seq in sequences):
         raise ValueError("Head DLA and batched decoder replay require single-token ink forms.")
     return surfaces, sequences
@@ -330,6 +334,8 @@ def replay(backend, record, plans, batch_size=16, *, observer=None, paired=False
 
     lm = decoder(backend)
     candidates = record.get("candidates", COLOR_WORDS)
+    if paired and any(layer < record["first"] for plan in plans.values() for layer in plan):
+        raise ValueError("Capture the prompt at or before the earliest edited layer.")
     surfaces, seqs = _single_token_forms(backend, candidates)
     ids = list(dict.fromkeys(seq[0] for seq in seqs))
 
