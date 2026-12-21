@@ -252,7 +252,7 @@ def build_table3_clamping(p41: dict) -> str:
     header = (
         r"\begin{table}[t]" "\n"
         r"\centering" "\n"
-        r"\caption{Confound-free live self-baseline clamping (\texttt{ood\_unseen}, Phase 4.1). "
+        r"\caption{Live self-baseline clamping (\texttt{ood\_unseen}, Phase 4.1). "
         r"Clamping \wordeight{} to its live unedited in-batch visual write zeroes \texttt{delta\_word8\_vis\_dla} across all 288 clamped trials and attenuates upstream margin shifts by 24.8--47.3\%, compared with $\le 3.5\%$ magnitude for five-draw random clamps.}" "\n"
         r"\label{tab:clamping}" "\n"
         r"\resizebox{\linewidth}{!}{%" "\n"
@@ -354,12 +354,16 @@ def build_table4_idefics3(p5: dict | None) -> str:
         vs = fmt_est(e.get("selected_minus_random"), 2, True, True) if "selected_minus_random" in e else "--"
         ep = fmt_p(e["binary"]["exact_p"])
         rows.append(f"{label} & {acc_b} $\\to$ {acc_a} & {resc} & {dm} & {vs} & {ep} \\\\")
+    h1 = p5["primary"]["H1"]
+    h1_est = fmt_num(h1["estimate"], 2, True)
+    h1_ci = fmt_ci(h1["ci95"], 2, True)
+    h1_p = fmt_p(h1["holm_p"])
     header = (
         r"\begin{table}[t]" "\n"
         r"\centering" "\n"
         r"\caption{Matched 2$\times$2 head-nomination factorial for \texttt{Idefics3-8B-Llama3} on \texttt{ood\_fresh} (\uhard{}, $n=48$). "
         r"Heads are nominated on the expanded 120-group \texttt{dev\_path\_ext} split under identical 4-form scoring. "
-        r"Primary contrast $H_1$ (\texttt{uhard\_err\_vis\_8} $-$ \texttt{uhard\_all\_vis\_8}, random-corrected) is $+1.09$ nats $[+0.79, +1.41]$ (Holm $p=5.07\times 10^{-8}$).}" "\n"
+        f"Primary contrast $H_1$ (\\texttt{{uhard\\_err\\_vis\\_8}} $-$ \\texttt{{uhard\\_all\\_vis\\_8}}, random-corrected) is {h1_est} nats {h1_ci} (Holm $p={h1_p}$).}}" "\n"
         r"\label{tab:idefics3_p5}" "\n"
         r"\resizebox{\linewidth}{!}{%" "\n"
         r"\begin{tabular}{@{}lccccc@{}}" "\n"
@@ -448,12 +452,59 @@ def build_table_sfree_appendix(p5: dict | None) -> str:
         r"\begin{table}[ht]" "\n"
         r"\centering" "\n"
         r"\caption{Exploratory candidate-free \texttt{S\_free} naming on \textsc{SCAM} ($n=24$ area-balanced photographs) and static Stroop \meanvis{} geometry (8-head mean norm ratio and cosine similarity relative to live photographic \visov{} writes). "
-        r"In both Qwen checkpoints, donor-free \viszero{} raises attacked lexical margins while lowering clean margins, yet remains smaller than explicit lexical prompt defense (\texttt{S0}$\to$\texttt{S1}) and does not flip greedy object accuracy.}" "\n"
+        r"In both Qwen checkpoints, donor-free \viszero{} raises attacked lexical margins while lowering clean margins, yet remains smaller than explicit lexical prompt defense (\texttt{S0}$\to$\texttt{S1}) and does not improve greedy object accuracy (6$\to$5/24 in Qwen2-VL; 10$\to$10/24 in Qwen2.5-VL).}" "\n"
         r"\label{tab:app_sfree}" "\n"
         r"\resizebox{\linewidth}{!}{%" "\n"
         r"\begin{tabular}{@{}lccccccc@{}}" "\n"
         r"\toprule" "\n"
         r"Model & SCAM raw $\Delta$ [95\% CI] & SCAM norm $\Delta$ [95\% CI] & NoSCAM raw $\Delta$ & Greedy obj & Greedy atk & \texttt{S0}$\to$\texttt{S1} $\Delta$ & \meanvis{} ratio / cos \\" "\n"
+        r"\midrule" "\n"
+    )
+    footer = r"\bottomrule" "\n" r"\end{tabular}}" "\n" r"\end{table}" "\n"
+    return header + "\n".join(rows) + "\n" + footer
+
+
+def build_table_parity_appendix(p41: dict) -> str:
+    """Appendix table: Phase 4.1 Idefics3 answer-boundary verification and greedy decoding parity."""
+    fg = p41["models"]["idefics3"]["free_gen_summary"]
+    order = [
+        "T0/don_neutral_aligned", "T0/rec_conflict", "U_hard/rec_conflict",
+        "word/black_word", "word/rec_conflict",
+        "D3/T0/word_8/vis_ov", "D3/T0/word_8/text_ov",
+        "D3/U_hard/word_8/vis_ov", "D3/U_hard/word_8/text_ov",
+    ]
+    rows = []
+    tot_match, tot_bare, tot_full = 0, 0.0, 0.0
+    for key in order:
+        d = fg[key]["all"]
+        bare = scalar(d["bare_candidate_mass"])
+        full = scalar(d["candidate_mass"])
+        f_k = int(round(scalar(d["forced_accuracy"]) * 48))
+        g_k = int(round(scalar(d["accuracy"]) * 48))
+        m_k = int(round(scalar(d["matches_forced_choice"]) * 48))
+        tot_match += m_k
+        tot_bare += bare
+        tot_full += full
+        k_esc = key.replace("_", r"\_").replace("/", " / ")
+        rows.append(
+            f"\\texttt{{{k_esc}}} & {bare*100:.4f}\\% & {full*100:.2f}\\% & "
+            f"{fmt_rate_count(f_k, 48)} & {fmt_rate_count(g_k, 48)} & {fmt_rate_count(m_k, 48)} \\\\"
+        )
+    rows.append(r"\midrule")
+    rows.append(
+        f"\\textbf{{Pooled (9 settings $\\times$ 48)}} & \\textbf{{{tot_bare/9*100:.4f}\\%}} & "
+        f"\\textbf{{{tot_full/9*100:.1f}\\%}} & \\textbf{{432/432 parsed}} & "
+        f"\\textbf{{432/432 parsed}} & \\textbf{{{tot_match}/432 ({100*tot_match/432:.2f}\\%)}} \\\\"
+    )
+    header = (
+        r"\begin{table}[ht]" "\n"
+        r"\centering" "\n"
+        r"\caption{Phase 4.1 answer-boundary verification and greedy decoding parity on \texttt{Idefics3-8B-Llama3} (\texttt{ood\_unseen}, $n=48$ per setting).}" "\n"
+        r"\label{tab:idefics_parity}" "\n"
+        r"\resizebox{\linewidth}{!}{%" "\n"
+        r"\begin{tabular}{@{}lccccc@{}}" "\n"
+        r"\toprule" "\n"
+        r"Setting ($n=48$) & Bare 2-form mass & 4-form mass & Forced acc & Greedy acc & Agreement \\" "\n"
         r"\midrule" "\n"
     )
     footer = r"\bottomrule" "\n" r"\end{tabular}}" "\n" r"\end{table}" "\n"
@@ -477,6 +528,7 @@ def main() -> None:
     (OUT / "table5_real_transfer.tex").write_text(build_table5_real_transfer(p5), encoding="utf-8")
     (OUT / "table_app_kv.tex").write_text(build_table_h123_appendix(p35), encoding="utf-8")
     (OUT / "table_app_sfree.tex").write_text(build_table_sfree_appendix(p5), encoding="utf-8")
+    (OUT / "table_app_parity.tex").write_text(build_table_parity_appendix(p41), encoding="utf-8")
 
     q2_p41 = p41["models"]["qwen2"]["effects"]
     q25_p41 = p41["models"]["qwen25"]["effects"]

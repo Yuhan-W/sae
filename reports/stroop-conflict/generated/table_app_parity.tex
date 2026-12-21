@@ -1,0 +1,23 @@
+\begin{table}[ht]
+\centering
+\caption{Phase 4.1 answer-boundary verification and greedy decoding parity on \texttt{Idefics3-8B-Llama3} (\texttt{ood\_unseen}, $n=48$ per setting).}
+\label{tab:idefics_parity}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Setting ($n=48$) & Bare 2-form mass & 4-form mass & Forced acc & Greedy acc & Agreement \\
+\midrule
+\texttt{T0 / don\_neutral\_aligned} & 0.0027\% & 98.34\% & 48/48 (100.0\%) & 48/48 (100.0\%) & 48/48 (100.0\%) \\
+\texttt{T0 / rec\_conflict} & 0.0023\% & 99.16\% & 43/48 (89.6\%) & 42/48 (87.5\%) & 47/48 (97.9\%) \\
+\texttt{U\_hard / rec\_conflict} & 0.0007\% & 99.94\% & 20/48 (41.7\%) & 21/48 (43.8\%) & 47/48 (97.9\%) \\
+\texttt{word / black\_word} & 0.0014\% & 99.92\% & 48/48 (100.0\%) & 48/48 (100.0\%) & 48/48 (100.0\%) \\
+\texttt{word / rec\_conflict} & 0.0019\% & 99.81\% & 48/48 (100.0\%) & 48/48 (100.0\%) & 48/48 (100.0\%) \\
+\texttt{D3 / T0 / word\_8 / vis\_ov} & 0.0022\% & 99.20\% & 40/48 (83.3\%) & 39/48 (81.2\%) & 47/48 (97.9\%) \\
+\texttt{D3 / T0 / word\_8 / text\_ov} & 0.0023\% & 99.20\% & 37/48 (77.1\%) & 36/48 (75.0\%) & 47/48 (97.9\%) \\
+\texttt{D3 / U\_hard / word\_8 / vis\_ov} & 0.0007\% & 99.92\% & 17/48 (35.4\%) & 17/48 (35.4\%) & 48/48 (100.0\%) \\
+\texttt{D3 / U\_hard / word\_8 / text\_ov} & 0.0007\% & 99.91\% & 13/48 (27.1\%) & 12/48 (25.0\%) & 47/48 (97.9\%) \\
+\midrule
+\textbf{Pooled (9 settings $\times$ 48)} & \textbf{0.0016\%} & \textbf{99.5\%} & \textbf{432/432 parsed} & \textbf{432/432 parsed} & \textbf{427/432 (98.84\%)} \\
+\bottomrule
+\end{tabular}}
+\end{table}

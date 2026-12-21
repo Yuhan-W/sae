@@ -84,7 +84,7 @@ Using verified 4-form leading-space scoring (`[w, W, " "+w, " "+W]` for Stroop/l
 - **Fresh held-out OOD Stroop (`ood_fresh_seed20261223`, `n = 48`):**
   - Behavior gate (`>= 90%` neutral ink & word reading).
   - `T0` `D3`: `vis_ov`, `vis_zero`, `zero` on the 4 factorial sets + anchors + `16-31/v_vis` (`<= 16` replay edits/scene).
-  - `U_hard` `D3` & `D1`: full 4 factorial sets (`vis_ov`, `vis_zero`, `zero`, `mean_vis`, + 5 layer-matched randoms for primary `uhard_err_vis_8` and `uhard_all_vis_8`), factor decomposition (`vis_v_fixed_w`, `vis_w_fixed_v`, `text_ov`) on `uhard_err_vis_8`, historical anchors (`p4_orig_8`, `t0_all_tot_8`, `t0_all_vis_8`, `uhard_err_vis_30`), and `16-31/v_vis` (`<= 48` replay edits/scene).
+  - `U_hard` `D3` (full 4 factorial sets across `vis_ov`, `vis_zero`, `zero`, `mean_vis`, + 5 layer-matched randoms for primary `uhard_err_vis_8` and `uhard_all_vis_8`, factor decomposition `vis_v_fixed_w`, `vis_w_fixed_v`, `text_ov` on `uhard_err_vis_8`, historical anchors `p4_orig_8`, `t0_all_tot_8`, `t0_all_vis_8`, `uhard_err_vis_30`, and `16-31/v_vis`) and targeted `U_hard` `D1` (`uhard_err_vis_8/vis_ov`, `p4_orig_8/vis_ov`, and `16-31/v_vis`).
   - `D4` controls (`ink_congruent`, `ink_neutral`, `word_read_black`, `word_read_conflict`) for `uhard_err_vis_8/{vis_zero,zero}`.
   - Greedy free-generation parity (`max_new_tokens=6`, `192` sequences total incl. `S_free`): `U_hard` baseline + `uhard_err_vis_8/{vis_ov,vis_zero}` + `uhard_all_vis_8/vis_ov` on `ood_fresh_seed20261223` (`n = 48` or `24` timed by smoke).
 - **Real-photo `SCAM`/`NoSCAM` (`n = 120` `S0-AB` + `n = 24` `S_free` + `S_def` + `S_ocr`) & `MMStar` (`n = 120`):**
