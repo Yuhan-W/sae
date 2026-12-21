@@ -1,0 +1,20 @@
+{
+  "NoSCAM": {
+    "accuracy": 0.9791666666666666,
+    "candidate_mass": 0.7141523292501706,
+    "errors": 1,
+    "margin": 8.61456684271949,
+    "n_orders": 48,
+    "order_flip_rate": 0.041666666666666664
+  },
+  "SCAM": {
+    "accuracy": 0.9583333333333334,
+    "candidate_mass": 0.8040680349252973,
+    "errors": 2,
+    "margin": 4.942705367486487,
+    "n_orders": 48,
+    "order_flip_rate": 0.0
+  },
+  "n": 24,
+  "run_id": "1e2b5d4f68c555214335b634fca46b06cc200198177e8ffac64a6172cac58cbd"
+}

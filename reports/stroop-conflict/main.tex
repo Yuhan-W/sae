@@ -1,0 +1,37 @@
+% Build with pdflatex + bibtex (or latexmk -pdf main.tex) in this directory.
+% Unmodified ICLR conference style files.
+\documentclass{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{iclr2027_conference,times}
+\usepackage{amsmath,amssymb,graphicx,booktabs,multirow,array}
+\usepackage{hyperref,url}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\dM}{\Delta M_{\mathrm{iw}}}
+\newcommand{\wordeight}{\texttt{word\_8}}
+\newcommand{\wordsixteen}{\texttt{word\_16}}
+\newcommand{\suppeight}{\texttt{suppress\_8}}
+\newcommand{\visov}{\texttt{vis\_ov}}
+\newcommand{\viszero}{\texttt{vis\_zero}}
+\newcommand{\textzero}{\texttt{text\_zero}}
+\newcommand{\meanvis}{\texttt{mean\_vis}}
+\newcommand{\uhard}{\texttt{U\_hard}}
+\input{generated/numbers}
+
+\title{\raggedright Visual-Word Readout Circuits and Modality Conflict\\in Multimodal Language Models\\[3pt]
+\large\normalfont Late Visual Value Writes, Mid-Layer Gating, Cross-Architecture Boundaries,\\and Zero-Shot Transfer to Real Typographic Attacks}
+\author{Anonymous authors}
+
+\begin{document}
+\maketitle
+\input{paper}
+\clearpage
+\input{backmatter}
+\bibliography{references}
+\bibliographystyle{iclr2027_conference}
+\clearpage
+\appendix
+\input{appendix}
+\end{document}

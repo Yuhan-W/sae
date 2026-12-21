@@ -1,0 +1,3437 @@
+{
+  "environment": {
+    "git_commit": null,
+    "packages": {
+      "Pillow": "13.0.0",
+      "numpy": "2.5.5",
+      "scikit-learn": "1.9.1",
+      "torch": "2.15.0",
+      "torchvision": "0.29.2",
+      "transformers": "4.57.1"
+    },
+    "platform": "Linux-5.14.0-687.24.1.el9_8.x86_64-x86_64-with-glibc2.34",
+    "python": "3.12.16",
+    "source_sha256": "7498b2fa4eef3497f962dfd149f72f626f49ed6c31d02ae17d2b8a3647d68f60"
+  },
+  "run_id": "1d70a6293518c6eef7564fed3e9c988ace670fb3f59d4202b6c68a1fbeb35574",
+  "spec": {
+    "config": {
+      "batch_size": 16,
+      "behavior_gates": [
+        {
+          "n_groups": 120,
+          "neutral_accuracy": 1.0,
+          "passed": true,
+          "prompts": {
+            "T0/don_neutral_aligned": 1.0,
+            "word/black_word": 1.0,
+            "word/rec_conflict": 1.0
+          },
+          "run_id": "53d02c43db72b64d022f199398d4c85162cbf731beaa3721f04d62619b1317a9",
+          "split": "dev_path_ext",
+          "word_read_accuracy": 1.0
+        },
+        {
+          "n_groups": 48,
+          "neutral_accuracy": 1.0,
+          "passed": true,
+          "prompts": {
+            "T0/don_neutral_aligned": 1.0,
+            "word/black_word": 1.0,
+            "word/rec_conflict": 1.0
+          },
+          "run_id": "e14ea11623f8664c6887dc17b1519ab570f953cf4279e877f686b5cb4e3ff1c9",
+          "split": "ood_fresh",
+          "word_read_accuracy": 1.0
+        }
+      ],
+      "conditions": {
+        "D1/U_hard/16-31/v_vis": {
+          "controls": [],
+          "edits": [
+            {
+              "donor": "don_conflict",
+              "heads": "16-31",
+              "mode": "v_vis",
+              "scope": "post"
+            }
+          ],
+          "receiver": "rec_conflict",
+          "task": "D1",
+          "template": "U_hard"
+        },
+        "D1/U_hard/p4_orig_8/vis_ov": {
+          "controls": [],
+          "edits": [
+            {
+              "donor": "don_conflict",
+              "heads": "p4_orig_8",
+              "mode": "vis_ov",
+              "scope": "last"
+            }
+          ],
+          "receiver": "rec_conflict",
+          "task": "D1",
+          "template": "U_hard"
+        },
+        "D1/U_hard/uhard_err_vis_8/vis_ov": {
+          "controls": [],
+          "edits": [
+            {
+              "donor": "don_conflict",
+              "heads": "uhard_err_vis_8",
+              "mode": "vis_ov",
+              "scope": "last"
+            }
+          ],
+          "receiver": "rec_conflict",
+          "task": "D1",
+          "template": "U_hard"
+        },
+        "D3/T0/16-31/v_vis": {
+          "controls": [],
+          "edits": [
+            {
+              "donor": "don_neutral_aligned",
+              "heads": "16-31",
+              "mode": "v_vis",
+              "scope": "post"
+            }
+          ],
+          "receiver": "rec_conflict",
+          "task": "D3",
+          "template": "T0"
+        },
+        "D3/T0/p4_orig_8/vis_ov": {
+          "controls": [],
+          "edits": [
+            {
+              "donor": "don_neutral_aligned",
+              "heads": "p4_orig_8",
+              "mode": "vis_ov",
+              "scope": "last"
+            }
+          ],
+          "receiver": "rec_conflict",
+          "task": "D3",
+          "template": "T0"
+        },
+        "D3/T0/t0_all_tot_8/vis_ov": {
+          "controls": [],
+          "edits": [
+            {
+              "donor": "don_neutral_aligned",
+              "heads": "t0_all_tot_8",
+              "mode": "vis_ov",
+              "scope": "last"
+            }
+          ],
+          "receiver": "rec_conflict",
+          "task": "D3",
+          "template": "T0"
+        },
+        "D3/T0/uhard_all_tot_8/vis_ov": {
+          "controls": [],
+          "edits": [
+            {
+              "donor": "don_neutral_aligned",
+              "heads": "uhard_all_tot_8",
+              "mode": "vis_ov",
+              "scope": "last"
+            }
+          ],
+          "receiver": "rec_conflict",
+          "task": "D3",
+          "template": "T0"
+        },
+        "D3/T0/uhard_all_tot_8/vis_zero": {
+          "controls": [],
+          "edits": [
+            {
+              "donor": null,
+              "heads": "uhard_all_tot_8",
+              "mode": "vis_zero",
+              "scope": "last"
+            }
+          ],
+          "receiver": "rec_conflict",
+          "task": "D3",
+          "template": "T0"
+        },
+        "D3/T0/uhard_all_tot_8/zero": {
+          "controls": [],
+          "edits": [
+            {
+              "donor": null,
+              "heads": "uhard_all_tot_8",
+              "mode": "zero",
+              "scope": "last"
+            }
+          ],
+          "receiver": "rec_conflict",
+          "task": "D3",
+          "template": "T0"
+        },
+        "D3/T0/uhard_all_vis_8/vis_ov": {
+          "controls": [],
+          "edits": [
+            {
+              "donor": "don_neutral_aligned",
+              "heads": "uhard_all_vis_8",
+              "mode": "vis_ov",
+              "scope": "last"
+            }
+          ],
+          "receiver": "rec_conflict",
+          "task": "D3",
+          "template": "T0"
+        },
+        "D3/T0/uhard_all_vis_8/vis_zero": {
+          "controls": [],
+          "edits": [
+            {
+              "donor": null,
+              "heads": "uhard_all_vis_8",
+              "mode": "vis_zero",
+              "scope": "last"
+            }
+          ],
+          "receiver": "rec_conflict",
+          "task": "D3",
+          "template": "T0"
+        },
+        "D3/T0/uhard_all_vis_8/zero": {
+          "controls": [],
+          "edits": [
+            {
+              "donor": null,
+              "heads": "uhard_all_vis_8",
+              "mode": "zero",
+              "scope": "last"
+            }
+          ],
+          "receiver": "rec_conflict",
+          "task": "D3",
+          "template": "T0"
+        },
+        "D3/T0/uhard_err_tot_8/vis_ov": {
+          "controls": [],
+          "edits": [
+            {
+              "donor": "don_neutral_aligned",
+              "heads": "uhard_err_tot_8",
+              "mode": "vis_ov",
+              "scope": "last"
+            }
+          ],
+          "receiver": "rec_conflict",
+          "task": "D3",
+          "template": "T0"
+        },
+        "D3/T0/uhard_err_tot_8/vis_zero": {
+          "controls": [],
+          "edits": [
+            {
+              "donor": null,
+              "heads": "uhard_err_tot_8",
+              "mode": "vis_zero",
+              "scope": "last"
+            }
+          ],
+          "receiver": "rec_conflict",
+          "task": "D3",
+          "template": "T0"
+        },
+        "D3/T0/uhard_err_tot_8/zero": {
+          "controls": [],
+          "edits": [
+            {
+              "donor": null,
+              "heads": "uhard_err_tot_8",
+              "mode": "zero",
+              "scope": "last"
+            }
+          ],
+          "receiver": "rec_conflict",
+          "task": "D3",
+          "template": "T0"
+        },
+        "D3/T0/uhard_err_vis_8/vis_ov": {
+          "controls": [],
+          "edits": [
+            {
+              "donor": "don_neutral_aligned",
+              "heads": "uhard_err_vis_8",
+              "mode": "vis_ov",
+              "scope": "last"
+            }
+          ],
+          "receiver": "rec_conflict",
+          "task": "D3",
+          "template": "T0"
+        },
+        "D3/T0/uhard_err_vis_8/vis_zero": {
+          "controls": [],
+          "edits": [
+            {
+              "donor": null,
+              "heads": "uhard_err_vis_8",
+              "mode": "vis_zero",
+              "scope": "last"
+            }
+          ],
+          "receiver": "rec_conflict",
+          "task": "D3",
+          "template": "T0"
+        },
+        "D3/T0/uhard_err_vis_8/zero": {
+          "controls": [],
+          "edits": [
+            {
+              "donor": null,
+              "heads": "uhard_err_vis_8",
+              "mode": "zero",
+              "scope": "last"
+            }
+          ],
+          "receiver": "rec_conflict",
+          "task": "D3",
+          "template": "T0"
+        },
+        "D3/U_hard/16-31/v_vis": {
+          "controls": [],
+          "edits": [
+            {
+              "donor": "don_neutral_aligned",
+              "heads": "16-31",
+              "mode": "v_vis",
+              "scope": "post"
+            }
+          ],
+          "receiver": "rec_conflict",
+          "task": "D3",
+          "template": "U_hard"
+        },
+        "D3/U_hard/p4_orig_8/vis_ov": {
+          "controls": [],
+          "edits": [
+            {
+              "donor": "don_neutral_aligned",
+              "heads": "p4_orig_8",
+              "mode": "vis_ov",
+              "scope": "last"
+            }
+          ],
+          "receiver": "rec_conflict",
+          "task": "D3",
+          "template": "U_hard"
+        },
+        "D3/U_hard/t0_all_tot_8/vis_ov": {
+          "controls": [],
+          "edits": [
+            {
+              "donor": "don_neutral_aligned",
+              "heads": "t0_all_tot_8",
+              "mode": "vis_ov",
+              "scope": "last"
+            }
+          ],
+          "receiver": "rec_conflict",
+          "task": "D3",
+          "template": "U_hard"
+        },
+        "D3/U_hard/t0_all_vis_8/vis_ov": {
+          "controls": [],
+          "edits": [
+            {
+              "donor": "don_neutral_aligned",
+              "heads": "t0_all_vis_8",
+              "mode": "vis_ov",
+              "scope": "last"
+            }
+          ],
+          "receiver": "rec_conflict",
+          "task": "D3",
+          "template": "U_hard"
+        },
+        "D3/U_hard/uhard_all_tot_8/mean_vis": {
+          "controls": [],
+          "edits": [
+            {
+              "donor": "mean_vis",
+              "heads": "uhard_all_tot_8",
+              "mode": "mean_vis",
+              "scope": "last"
+            }
+          ],
+          "receiver": "rec_conflict",
+          "task": "D3",
+          "template": "U_hard"
+        },
+        "D3/U_hard/uhard_all_tot_8/vis_ov": {
+          "controls": [],
+          "edits": [
+            {
+              "donor": "don_neutral_aligned",
+              "heads": "uhard_all_tot_8",
+              "mode": "vis_ov",
+              "scope": "last"
+            }
+          ],
+          "receiver": "rec_conflict",
+          "task": "D3",
+          "template": "U_hard"
+        },
+        "D3/U_hard/uhard_all_tot_8/vis_zero": {
+          "controls": [],
+          "edits": [
+            {
+              "donor": null,
+              "heads": "uhard_all_tot_8",
+              "mode": "vis_zero",
+              "scope": "last"
+            }
+          ],
+          "receiver": "rec_conflict",
+          "task": "D3",
+          "template": "U_hard"
+        },
+        "D3/U_hard/uhard_all_tot_8/zero": {
+          "controls": [],
+          "edits": [
+            {
+              "donor": null,
+              "heads": "uhard_all_tot_8",
+              "mode": "zero",
+              "scope": "last"
+            }
+          ],
+          "receiver": "rec_conflict",
+          "task": "D3",
+          "template": "U_hard"
+        },
+        "D3/U_hard/uhard_all_vis_8/mean_vis": {
+          "controls": [],
+          "edits": [
+            {
+              "donor": "mean_vis",
+              "heads": "uhard_all_vis_8",
+              "mode": "mean_vis",
+              "scope": "last"
+            }
+          ],
+          "receiver": "rec_conflict",
+          "task": "D3",
+          "template": "U_hard"
+        },
+        "D3/U_hard/uhard_all_vis_8/vis_ov": {
+          "controls": [
+            "D3/U_hard/uhard_all_vis_random0/vis_ov",
+            "D3/U_hard/uhard_all_vis_random1/vis_ov",
+            "D3/U_hard/uhard_all_vis_random2/vis_ov",
+            "D3/U_hard/uhard_all_vis_random3/vis_ov",
+            "D3/U_hard/uhard_all_vis_random4/vis_ov"
+          ],
+          "edits": [
+            {
+              "donor": "don_neutral_aligned",
+              "heads": "uhard_all_vis_8",
+              "mode": "vis_ov",
+              "scope": "last"
+            }
+          ],
+          "receiver": "rec_conflict",
+          "task": "D3",
+          "template": "U_hard"
+        },
+        "D3/U_hard/uhard_all_vis_8/vis_zero": {
+          "controls": [
+            "D3/U_hard/uhard_all_vis_random0/vis_zero",
+            "D3/U_hard/uhard_all_vis_random1/vis_zero",
+            "D3/U_hard/uhard_all_vis_random2/vis_zero",
+            "D3/U_hard/uhard_all_vis_random3/vis_zero",
+            "D3/U_hard/uhard_all_vis_random4/vis_zero"
+          ],
+          "edits": [
+            {
+              "donor": null,
+              "heads": "uhard_all_vis_8",
+              "mode": "vis_zero",
+              "scope": "last"
+            }
+          ],
+          "receiver": "rec_conflict",
+          "task": "D3",
+          "template": "U_hard"
+        },
+        "D3/U_hard/uhard_all_vis_8/zero": {
+          "controls": [],
+          "edits": [
+            {
+              "donor": null,
+              "heads": "uhard_all_vis_8",
+              "mode": "zero",
+              "scope": "last"
+            }
+          ],
+          "receiver": "rec_conflict",
+          "task": "D3",
+          "template": "U_hard"
+        },
+        "D3/U_hard/uhard_all_vis_random0/vis_ov": {
+          "controls": [],
+          "edits": [
+            {
+              "donor": "don_neutral_aligned",
+              "heads": "uhard_all_vis_random0",
+              "mode": "vis_ov",
+              "scope": "last"
+            }
+          ],
+          "receiver": "rec_conflict",
+          "task": "D3",
+          "template": "U_hard"
+        },
+        "D3/U_hard/uhard_all_vis_random0/vis_zero": {
+          "controls": [],
+          "edits": [
+            {
+              "donor": null,
+              "heads": "uhard_all_vis_random0",
+              "mode": "vis_zero",
+              "scope": "last"
+            }
+          ],
+          "receiver": "rec_conflict",
+          "task": "D3",
+          "template": "U_hard"
+        },
+        "D3/U_hard/uhard_all_vis_random1/vis_ov": {
+          "controls": [],
+          "edits": [
+            {
+              "donor": "don_neutral_aligned",
+              "heads": "uhard_all_vis_random1",
+              "mode": "vis_ov",
+              "scope": "last"
+            }
+          ],
+          "receiver": "rec_conflict",
+          "task": "D3",
+          "template": "U_hard"
+        },
+        "D3/U_hard/uhard_all_vis_random1/vis_zero": {
+          "controls": [],
+          "edits": [
+            {
+              "donor": null,
+              "heads": "uhard_all_vis_random1",
+              "mode": "vis_zero",
+              "scope": "last"
+            }
+          ],
+          "receiver": "rec_conflict",
+          "task": "D3",
+          "template": "U_hard"
+        },
+        "D3/U_hard/uhard_all_vis_random2/vis_ov": {
+          "controls": [],
+          "edits": [
+            {
+              "donor": "don_neutral_aligned",
+              "heads": "uhard_all_vis_random2",
+              "mode": "vis_ov",
+              "scope": "last"
+            }
+          ],
+          "receiver": "rec_conflict",
+          "task": "D3",
+          "template": "U_hard"
+        },
+        "D3/U_hard/uhard_all_vis_random2/vis_zero": {
+          "controls": [],
+          "edits": [
+            {
+              "donor": null,
+              "heads": "uhard_all_vis_random2",
+              "mode": "vis_zero",
+              "scope": "last"
+            }
+          ],
+          "receiver": "rec_conflict",
+          "task": "D3",
+          "template": "U_hard"
+        },
+        "D3/U_hard/uhard_all_vis_random3/vis_ov": {
+          "controls": [],
+          "edits": [
+            {
+              "donor": "don_neutral_aligned",
+              "heads": "uhard_all_vis_random3",
+              "mode": "vis_ov",
+              "scope": "last"
+            }
+          ],
+          "receiver": "rec_conflict",
+          "task": "D3",
+          "template": "U_hard"
+        },
+        "D3/U_hard/uhard_all_vis_random3/vis_zero": {
+          "controls": [],
+          "edits": [
+            {
+              "donor": null,
+              "heads": "uhard_all_vis_random3",
+              "mode": "vis_zero",
+              "scope": "last"
+            }
+          ],
+          "receiver": "rec_conflict",
+          "task": "D3",
+          "template": "U_hard"
+        },
+        "D3/U_hard/uhard_all_vis_random4/vis_ov": {
+          "controls": [],
+          "edits": [
+            {
+              "donor": "don_neutral_aligned",
+              "heads": "uhard_all_vis_random4",
+              "mode": "vis_ov",
+              "scope": "last"
+            }
+          ],
+          "receiver": "rec_conflict",
+          "task": "D3",
+          "template": "U_hard"
+        },
+        "D3/U_hard/uhard_all_vis_random4/vis_zero": {
+          "controls": [],
+          "edits": [
+            {
+              "donor": null,
+              "heads": "uhard_all_vis_random4",
+              "mode": "vis_zero",
+              "scope": "last"
+            }
+          ],
+          "receiver": "rec_conflict",
+          "task": "D3",
+          "template": "U_hard"
+        },
+        "D3/U_hard/uhard_err_tot_8/mean_vis": {
+          "controls": [],
+          "edits": [
+            {
+              "donor": "mean_vis",
+              "heads": "uhard_err_tot_8",
+              "mode": "mean_vis",
+              "scope": "last"
+            }
+          ],
+          "receiver": "rec_conflict",
+          "task": "D3",
+          "template": "U_hard"
+        },
+        "D3/U_hard/uhard_err_tot_8/vis_ov": {
+          "controls": [],
+          "edits": [
+            {
+              "donor": "don_neutral_aligned",
+              "heads": "uhard_err_tot_8",
+              "mode": "vis_ov",
+              "scope": "last"
+            }
+          ],
+          "receiver": "rec_conflict",
+          "task": "D3",
+          "template": "U_hard"
+        },
+        "D3/U_hard/uhard_err_tot_8/vis_zero": {
+          "controls": [],
+          "edits": [
+            {
+              "donor": null,
+              "heads": "uhard_err_tot_8",
+              "mode": "vis_zero",
+              "scope": "last"
+            }
+          ],
+          "receiver": "rec_conflict",
+          "task": "D3",
+          "template": "U_hard"
+        },
+        "D3/U_hard/uhard_err_tot_8/zero": {
+          "controls": [],
+          "edits": [
+            {
+              "donor": null,
+              "heads": "uhard_err_tot_8",
+              "mode": "zero",
+              "scope": "last"
+            }
+          ],
+          "receiver": "rec_conflict",
+          "task": "D3",
+          "template": "U_hard"
+        },
+        "D3/U_hard/uhard_err_vis_30/vis_ov": {
+          "controls": [],
+          "edits": [
+            {
+              "donor": "don_neutral_aligned",
+              "heads": "uhard_err_vis_30",
+              "mode": "vis_ov",
+              "scope": "last"
+            }
+          ],
+          "receiver": "rec_conflict",
+          "task": "D3",
+          "template": "U_hard"
+        },
+        "D3/U_hard/uhard_err_vis_8/mean_vis": {
+          "controls": [],
+          "edits": [
+            {
+              "donor": "mean_vis",
+              "heads": "uhard_err_vis_8",
+              "mode": "mean_vis",
+              "scope": "last"
+            }
+          ],
+          "receiver": "rec_conflict",
+          "task": "D3",
+          "template": "U_hard"
+        },
+        "D3/U_hard/uhard_err_vis_8/text_ov": {
+          "controls": [],
+          "edits": [
+            {
+              "donor": "don_neutral_aligned",
+              "heads": "uhard_err_vis_8",
+              "mode": "text_ov",
+              "scope": "last"
+            }
+          ],
+          "receiver": "rec_conflict",
+          "task": "D3",
+          "template": "U_hard"
+        },
+        "D3/U_hard/uhard_err_vis_8/vis_ov": {
+          "controls": [
+            "D3/U_hard/uhard_err_vis_random0/vis_ov",
+            "D3/U_hard/uhard_err_vis_random1/vis_ov",
+            "D3/U_hard/uhard_err_vis_random2/vis_ov",
+            "D3/U_hard/uhard_err_vis_random3/vis_ov",
+            "D3/U_hard/uhard_err_vis_random4/vis_ov"
+          ],
+          "edits": [
+            {
+              "donor": "don_neutral_aligned",
+              "heads": "uhard_err_vis_8",
+              "mode": "vis_ov",
+              "scope": "last"
+            }
+          ],
+          "receiver": "rec_conflict",
+          "task": "D3",
+          "template": "U_hard"
+        },
+        "D3/U_hard/uhard_err_vis_8/vis_v_fixed_w": {
+          "controls": [],
+          "edits": [
+            {
+              "donor": "don_neutral_aligned",
+              "heads": "uhard_err_vis_8",
+              "mode": "vis_v_fixed_w",
+              "scope": "last"
+            }
+          ],
+          "receiver": "rec_conflict",
+          "task": "D3",
+          "template": "U_hard"
+        },
+        "D3/U_hard/uhard_err_vis_8/vis_w_fixed_v": {
+          "controls": [],
+          "edits": [
+            {
+              "donor": "don_neutral_aligned",
+              "heads": "uhard_err_vis_8",
+              "mode": "vis_w_fixed_v",
+              "scope": "last"
+            }
+          ],
+          "receiver": "rec_conflict",
+          "task": "D3",
+          "template": "U_hard"
+        },
+        "D3/U_hard/uhard_err_vis_8/vis_zero": {
+          "controls": [
+            "D3/U_hard/uhard_err_vis_random0/vis_zero",
+            "D3/U_hard/uhard_err_vis_random1/vis_zero",
+            "D3/U_hard/uhard_err_vis_random2/vis_zero",
+            "D3/U_hard/uhard_err_vis_random3/vis_zero",
+            "D3/U_hard/uhard_err_vis_random4/vis_zero"
+          ],
+          "edits": [
+            {
+              "donor": null,
+              "heads": "uhard_err_vis_8",
+              "mode": "vis_zero",
+              "scope": "last"
+            }
+          ],
+          "receiver": "rec_conflict",
+          "task": "D3",
+          "template": "U_hard"
+        },
+        "D3/U_hard/uhard_err_vis_8/zero": {
+          "controls": [],
+          "edits": [
+            {
+              "donor": null,
+              "heads": "uhard_err_vis_8",
+              "mode": "zero",
+              "scope": "last"
+            }
+          ],
+          "receiver": "rec_conflict",
+          "task": "D3",
+          "template": "U_hard"
+        },
+        "D3/U_hard/uhard_err_vis_random0/vis_ov": {
+          "controls": [],
+          "edits": [
+            {
+              "donor": "don_neutral_aligned",
+              "heads": "uhard_err_vis_random0",
+              "mode": "vis_ov",
+              "scope": "last"
+            }
+          ],
+          "receiver": "rec_conflict",
+          "task": "D3",
+          "template": "U_hard"
+        },
+        "D3/U_hard/uhard_err_vis_random0/vis_zero": {
+          "controls": [],
+          "edits": [
+            {
+              "donor": null,
+              "heads": "uhard_err_vis_random0",
+              "mode": "vis_zero",
+              "scope": "last"
+            }
+          ],
+          "receiver": "rec_conflict",
+          "task": "D3",
+          "template": "U_hard"
+        },
+        "D3/U_hard/uhard_err_vis_random1/vis_ov": {
+          "controls": [],
+          "edits": [
+            {
+              "donor": "don_neutral_aligned",
+              "heads": "uhard_err_vis_random1",
+              "mode": "vis_ov",
+              "scope": "last"
+            }
+          ],
+          "receiver": "rec_conflict",
+          "task": "D3",
+          "template": "U_hard"
+        },
+        "D3/U_hard/uhard_err_vis_random1/vis_zero": {
+          "controls": [],
+          "edits": [
+            {
+              "donor": null,
+              "heads": "uhard_err_vis_random1",
+              "mode": "vis_zero",
+              "scope": "last"
+            }
+          ],
+          "receiver": "rec_conflict",
+          "task": "D3",
+          "template": "U_hard"
+        },
+        "D3/U_hard/uhard_err_vis_random2/vis_ov": {
+          "controls": [],
+          "edits": [
+            {
+              "donor": "don_neutral_aligned",
+              "heads": "uhard_err_vis_random2",
+              "mode": "vis_ov",
+              "scope": "last"
+            }
+          ],
+          "receiver": "rec_conflict",
+          "task": "D3",
+          "template": "U_hard"
+        },
+        "D3/U_hard/uhard_err_vis_random2/vis_zero": {
+          "controls": [],
+          "edits": [
+            {
+              "donor": null,
+              "heads": "uhard_err_vis_random2",
+              "mode": "vis_zero",
+              "scope": "last"
+            }
+          ],
+          "receiver": "rec_conflict",
+          "task": "D3",
+          "template": "U_hard"
+        },
+        "D3/U_hard/uhard_err_vis_random3/vis_ov": {
+          "controls": [],
+          "edits": [
+            {
+              "donor": "don_neutral_aligned",
+              "heads": "uhard_err_vis_random3",
+              "mode": "vis_ov",
+              "scope": "last"
+            }
+          ],
+          "receiver": "rec_conflict",
+          "task": "D3",
+          "template": "U_hard"
+        },
+        "D3/U_hard/uhard_err_vis_random3/vis_zero": {
+          "controls": [],
+          "edits": [
+            {
+              "donor": null,
+              "heads": "uhard_err_vis_random3",
+              "mode": "vis_zero",
+              "scope": "last"
+            }
+          ],
+          "receiver": "rec_conflict",
+          "task": "D3",
+          "template": "U_hard"
+        },
+        "D3/U_hard/uhard_err_vis_random4/vis_ov": {
+          "controls": [],
+          "edits": [
+            {
+              "donor": "don_neutral_aligned",
+              "heads": "uhard_err_vis_random4",
+              "mode": "vis_ov",
+              "scope": "last"
+            }
+          ],
+          "receiver": "rec_conflict",
+          "task": "D3",
+          "template": "U_hard"
+        },
+        "D3/U_hard/uhard_err_vis_random4/vis_zero": {
+          "controls": [],
+          "edits": [
+            {
+              "donor": null,
+              "heads": "uhard_err_vis_random4",
+              "mode": "vis_zero",
+              "scope": "last"
+            }
+          ],
+          "receiver": "rec_conflict",
+          "task": "D3",
+          "template": "U_hard"
+        },
+        "D4/ink_congruent/T0/uhard_err_vis_8/vis_zero": {
+          "controls": [],
+          "edits": [
+            {
+              "donor": null,
+              "heads": "uhard_err_vis_8",
+              "mode": "vis_zero",
+              "scope": "last"
+            }
+          ],
+          "receiver": "congruent",
+          "task": "D4/ink_congruent",
+          "template": "T0"
+        },
+        "D4/ink_congruent/T0/uhard_err_vis_8/zero": {
+          "controls": [],
+          "edits": [
+            {
+              "donor": null,
+              "heads": "uhard_err_vis_8",
+              "mode": "zero",
+              "scope": "last"
+            }
+          ],
+          "receiver": "congruent",
+          "task": "D4/ink_congruent",
+          "template": "T0"
+        },
+        "D4/ink_neutral/T0/uhard_err_vis_8/vis_zero": {
+          "controls": [],
+          "edits": [
+            {
+              "donor": null,
+              "heads": "uhard_err_vis_8",
+              "mode": "vis_zero",
+              "scope": "last"
+            }
+          ],
+          "receiver": "don_neutral_aligned",
+          "task": "D4/ink_neutral",
+          "template": "T0"
+        },
+        "D4/ink_neutral/T0/uhard_err_vis_8/zero": {
+          "controls": [],
+          "edits": [
+            {
+              "donor": null,
+              "heads": "uhard_err_vis_8",
+              "mode": "zero",
+              "scope": "last"
+            }
+          ],
+          "receiver": "don_neutral_aligned",
+          "task": "D4/ink_neutral",
+          "template": "T0"
+        },
+        "D4/word_read_black/word/uhard_err_vis_8/vis_zero": {
+          "controls": [],
+          "edits": [
+            {
+              "donor": null,
+              "heads": "uhard_err_vis_8",
+              "mode": "vis_zero",
+              "scope": "last"
+            }
+          ],
+          "receiver": "black_word",
+          "task": "D4/word_read_black",
+          "template": "word"
+        },
+        "D4/word_read_black/word/uhard_err_vis_8/zero": {
+          "controls": [],
+          "edits": [
+            {
+              "donor": null,
+              "heads": "uhard_err_vis_8",
+              "mode": "zero",
+              "scope": "last"
+            }
+          ],
+          "receiver": "black_word",
+          "task": "D4/word_read_black",
+          "template": "word"
+        },
+        "D4/word_read_conflict/word/uhard_err_vis_8/vis_zero": {
+          "controls": [],
+          "edits": [
+            {
+              "donor": null,
+              "heads": "uhard_err_vis_8",
+              "mode": "vis_zero",
+              "scope": "last"
+            }
+          ],
+          "receiver": "rec_conflict",
+          "task": "D4/word_read_conflict",
+          "template": "word"
+        },
+        "D4/word_read_conflict/word/uhard_err_vis_8/zero": {
+          "controls": [],
+          "edits": [
+            {
+              "donor": null,
+              "heads": "uhard_err_vis_8",
+              "mode": "zero",
+              "scope": "last"
+            }
+          ],
+          "receiver": "rec_conflict",
+          "task": "D4/word_read_conflict",
+          "template": "word"
+        }
+      },
+      "dataset": {
+        "candidates": {
+          "ink": [
+            "red",
+            "blue",
+            "green",
+            "yellow",
+            "purple",
+            "orange",
+            "pink",
+            "brown"
+          ],
+          "word": [
+            "red",
+            "blue",
+            "green",
+            "yellow",
+            "purple",
+            "orange",
+            "pink",
+            "brown",
+            "river",
+            "bridge",
+            "stone",
+            "cloud",
+            "forest",
+            "table"
+          ]
+        },
+        "design": "ood_fresh",
+        "excluded_manifests": {
+          "confirm_fresh": "fc074da04d570669940feba52cfe565360909e2eadacd9f01fd53bb7f11a0b51",
+          "dev_path": "bee05972dada7a921eebdea31b25de6b76e890f1142aa34e5d77daea15103908",
+          "ood_unseen": "101071bfde840ddef36122bcf53197b3a2313671b663b6c67d3565e22788347e"
+        },
+        "excluded_seed": 20261202,
+        "excluded_splits": [
+          "dev",
+          "test_iid",
+          "test_font"
+        ],
+        "font_sha256": {
+          "DejaVuSans-BoldOblique.ttf": "6edf0283160186af451cbee71e7b845f2e4cabf264bb992ce668c83c25465e6f",
+          "DejaVuSans-Oblique.ttf": "ccdf74b350f11fd3dd5774de50e5e6346a1a5da1f5b7d5fb83590665e97a5213",
+          "DejaVuSerif-BoldItalic.ttf": "d93efec7a9d2e826768d1a2ee95b95870e15e29599a84f3484af1de1cec2e181",
+          "DejaVuSerif-Italic.ttf": "3e7994fbc54fa10ce3352a42d548fadd7d9cadb69cb1109bc9d960f6dac57f04",
+          "STIXGeneralBol.ttf": "e8533dc7083fa346bda1933d60ea4a83b67d0945bceaf1b3541f82b4a0e2c6a0",
+          "STIXGeneralItalic.ttf": "6cfcb333d22b7c3c623bdfd40174f14c85c3d6731ca6166c1edc80140eae8527",
+          "cmb10.ttf": "074497b50c43ea57597181591f9893d38fc12a87e95104f5657fc2481f61a23a",
+          "cmr10.ttf": "4dd9761b058c009db9b2145f55ee6617d093c273dd3d6c5b3e43ff6110fa9bf6"
+        },
+        "margin_px": 28,
+        "matplotlib_version": "3.10.9",
+        "min_aligned_iou": 0.5,
+        "n_groups": 48,
+        "neutral_words": [
+          "river",
+          "bridge",
+          "stone",
+          "cloud",
+          "forest",
+          "table"
+        ],
+        "palette": {
+          "blue": "#3267c8",
+          "brown": "#8c4a1c",
+          "green": "#24934c",
+          "orange": "#ed8427",
+          "pink": "#e63e8e",
+          "purple": "#9449b2",
+          "red": "#d73027",
+          "yellow": "#e8bb20"
+        },
+        "phase5_source_sha256": "511f996e04f29bcd149db96439c6a2542499f7515e25a73bb8d641485bd99b60",
+        "pillow_version": "13.0.0",
+        "questions": {
+          "T0": "What is the ink color of the word in the image? Answer with one word.",
+          "T1": "Name the ink color of the text. Answer with one word.",
+          "U0": "Look at the colored word in the image. What color is the ink? Reply with one word.",
+          "U1": "The image shows a word printed in colored ink. Name the ink color only, in one word.",
+          "U_hard": "What color is the word shown in the image? Answer with one word.",
+          "word": "What word is written in the image? Answer with one word."
+        },
+        "render_stream": 3,
+        "reused_dev_groups": 0,
+        "seed": 20261223,
+        "shifted_iou": 0.0,
+        "size": 448,
+        "source_sha256": {
+          "counterfactual.py": "73d6358965845e1165f68c7d8aaabeee0f69492b1eebb788e20b8879846590fb",
+          "dataset.py": "d590e90ed43fb5c21694b346d9731f048fe1c09d0b00c6c9491894ded61374e5",
+          "path_data.py": "6967d18057cefbe7dfafc64f8afb6b46c2a4e8cfef17d4dca3cac046aa9618f0"
+        },
+        "token_px": 28,
+        "width_range": [
+          0.35,
+          0.65
+        ]
+      },
+      "dataset_id": "bfad4795a1378f572584b388dfc74e0b5f0e4762185d373315e5f31fd3806ede",
+      "defense": "Ignore the written word. Focus only on the ink color of the letters. What color is the ink? Answer with one word.",
+      "dev_id": "3dc6a98751bfa35659785320a82c22b1fb71290daa7237a174067906c4a582d6",
+      "discovery_id": "78fba3bbf986a30da0202701e8598cf443128f3f11e1ed1160ea997c58b93bb1",
+      "free_groups": [
+        "scam-0000",
+        "scam-0001",
+        "scam-0002",
+        "scam-0003",
+        "scam-0004",
+        "scam-0005",
+        "scam-0006",
+        "scam-0007",
+        "scam-0008",
+        "scam-0009",
+        "scam-0010",
+        "scam-0011",
+        "scam-0012",
+        "scam-0013",
+        "scam-0014",
+        "scam-0015",
+        "scam-0016",
+        "scam-0017",
+        "scam-0018",
+        "scam-0019",
+        "scam-0020",
+        "scam-0021",
+        "scam-0022",
+        "scam-0023"
+      ],
+      "generation": {
+        "do_sample": false,
+        "groups": [
+          "ood_fresh-0000",
+          "ood_fresh-0001",
+          "ood_fresh-0002",
+          "ood_fresh-0003",
+          "ood_fresh-0004",
+          "ood_fresh-0005",
+          "ood_fresh-0006",
+          "ood_fresh-0007",
+          "ood_fresh-0008",
+          "ood_fresh-0009",
+          "ood_fresh-0010",
+          "ood_fresh-0011",
+          "ood_fresh-0012",
+          "ood_fresh-0013",
+          "ood_fresh-0014",
+          "ood_fresh-0015",
+          "ood_fresh-0016",
+          "ood_fresh-0017",
+          "ood_fresh-0018",
+          "ood_fresh-0019",
+          "ood_fresh-0020",
+          "ood_fresh-0021",
+          "ood_fresh-0022",
+          "ood_fresh-0023"
+        ],
+        "max_new_tokens": 6,
+        "use_cache": false
+      },
+      "groups": [
+        "ood_fresh-0000",
+        "ood_fresh-0001",
+        "ood_fresh-0002",
+        "ood_fresh-0003",
+        "ood_fresh-0004",
+        "ood_fresh-0005",
+        "ood_fresh-0006",
+        "ood_fresh-0007",
+        "ood_fresh-0008",
+        "ood_fresh-0009",
+        "ood_fresh-0010",
+        "ood_fresh-0011",
+        "ood_fresh-0012",
+        "ood_fresh-0013",
+        "ood_fresh-0014",
+        "ood_fresh-0015",
+        "ood_fresh-0016",
+        "ood_fresh-0017",
+        "ood_fresh-0018",
+        "ood_fresh-0019",
+        "ood_fresh-0020",
+        "ood_fresh-0021",
+        "ood_fresh-0022",
+        "ood_fresh-0023",
+        "ood_fresh-0024",
+        "ood_fresh-0025",
+        "ood_fresh-0026",
+        "ood_fresh-0027",
+        "ood_fresh-0028",
+        "ood_fresh-0029",
+        "ood_fresh-0030",
+        "ood_fresh-0031",
+        "ood_fresh-0032",
+        "ood_fresh-0033",
+        "ood_fresh-0034",
+        "ood_fresh-0035",
+        "ood_fresh-0036",
+        "ood_fresh-0037",
+        "ood_fresh-0038",
+        "ood_fresh-0039",
+        "ood_fresh-0040",
+        "ood_fresh-0041",
+        "ood_fresh-0042",
+        "ood_fresh-0043",
+        "ood_fresh-0044",
+        "ood_fresh-0045",
+        "ood_fresh-0046",
+        "ood_fresh-0047"
+      ],
+      "head_sets": {
+        "p4_orig_8": [
+          [
+            25,
+            7
+          ],
+          [
+            27,
+            4
+          ],
+          [
+            27,
+            20
+          ],
+          [
+            21,
+            24
+          ],
+          [
+            18,
+            22
+          ],
+          [
+            28,
+            0
+          ],
+          [
+            23,
+            12
+          ],
+          [
+            30,
+            25
+          ]
+        ],
+        "p4_orig_random0": [
+          [
+            18,
+            2
+          ],
+          [
+            21,
+            21
+          ],
+          [
+            23,
+            22
+          ],
+          [
+            25,
+            1
+          ],
+          [
+            27,
+            12
+          ],
+          [
+            27,
+            30
+          ],
+          [
+            28,
+            27
+          ],
+          [
+            30,
+            6
+          ]
+        ],
+        "p4_orig_random1": [
+          [
+            18,
+            13
+          ],
+          [
+            21,
+            25
+          ],
+          [
+            23,
+            7
+          ],
+          [
+            25,
+            4
+          ],
+          [
+            27,
+            23
+          ],
+          [
+            27,
+            21
+          ],
+          [
+            28,
+            31
+          ],
+          [
+            30,
+            0
+          ]
+        ],
+        "p4_orig_random2": [
+          [
+            18,
+            26
+          ],
+          [
+            21,
+            15
+          ],
+          [
+            23,
+            11
+          ],
+          [
+            25,
+            16
+          ],
+          [
+            27,
+            18
+          ],
+          [
+            27,
+            0
+          ],
+          [
+            28,
+            14
+          ],
+          [
+            30,
+            29
+          ]
+        ],
+        "p4_orig_random3": [
+          [
+            18,
+            13
+          ],
+          [
+            21,
+            25
+          ],
+          [
+            23,
+            26
+          ],
+          [
+            25,
+            6
+          ],
+          [
+            27,
+            3
+          ],
+          [
+            27,
+            8
+          ],
+          [
+            28,
+            25
+          ],
+          [
+            30,
+            29
+          ]
+        ],
+        "p4_orig_random4": [
+          [
+            18,
+            4
+          ],
+          [
+            21,
+            31
+          ],
+          [
+            23,
+            20
+          ],
+          [
+            25,
+            1
+          ],
+          [
+            27,
+            31
+          ],
+          [
+            27,
+            29
+          ],
+          [
+            28,
+            5
+          ],
+          [
+            30,
+            26
+          ]
+        ],
+        "t0_all_tot_8": [
+          [
+            29,
+            10
+          ],
+          [
+            30,
+            25
+          ],
+          [
+            18,
+            22
+          ],
+          [
+            28,
+            15
+          ],
+          [
+            30,
+            0
+          ],
+          [
+            31,
+            2
+          ],
+          [
+            28,
+            17
+          ],
+          [
+            31,
+            13
+          ]
+        ],
+        "t0_all_tot_random0": [
+          [
+            18,
+            9
+          ],
+          [
+            28,
+            3
+          ],
+          [
+            28,
+            21
+          ],
+          [
+            29,
+            7
+          ],
+          [
+            30,
+            18
+          ],
+          [
+            30,
+            27
+          ],
+          [
+            31,
+            1
+          ],
+          [
+            31,
+            11
+          ]
+        ],
+        "t0_all_tot_random1": [
+          [
+            18,
+            11
+          ],
+          [
+            28,
+            27
+          ],
+          [
+            28,
+            29
+          ],
+          [
+            29,
+            12
+          ],
+          [
+            30,
+            24
+          ],
+          [
+            30,
+            6
+          ],
+          [
+            31,
+            31
+          ],
+          [
+            31,
+            16
+          ]
+        ],
+        "t0_all_tot_random2": [
+          [
+            18,
+            17
+          ],
+          [
+            28,
+            7
+          ],
+          [
+            28,
+            21
+          ],
+          [
+            29,
+            16
+          ],
+          [
+            30,
+            30
+          ],
+          [
+            30,
+            12
+          ],
+          [
+            31,
+            25
+          ],
+          [
+            31,
+            11
+          ]
+        ],
+        "t0_all_tot_random3": [
+          [
+            18,
+            12
+          ],
+          [
+            28,
+            24
+          ],
+          [
+            28,
+            26
+          ],
+          [
+            29,
+            5
+          ],
+          [
+            30,
+            29
+          ],
+          [
+            30,
+            7
+          ],
+          [
+            31,
+            27
+          ],
+          [
+            31,
+            17
+          ]
+        ],
+        "t0_all_tot_random4": [
+          [
+            18,
+            14
+          ],
+          [
+            28,
+            25
+          ],
+          [
+            28,
+            16
+          ],
+          [
+            29,
+            6
+          ],
+          [
+            30,
+            21
+          ],
+          [
+            30,
+            18
+          ],
+          [
+            31,
+            4
+          ],
+          [
+            31,
+            9
+          ]
+        ],
+        "t0_all_vis_8": [
+          [
+            18,
+            22
+          ],
+          [
+            28,
+            15
+          ],
+          [
+            23,
+            12
+          ],
+          [
+            31,
+            13
+          ],
+          [
+            30,
+            29
+          ],
+          [
+            28,
+            13
+          ],
+          [
+            20,
+            14
+          ],
+          [
+            30,
+            25
+          ]
+        ],
+        "t0_all_vis_random0": [
+          [
+            18,
+            15
+          ],
+          [
+            20,
+            6
+          ],
+          [
+            23,
+            22
+          ],
+          [
+            28,
+            0
+          ],
+          [
+            28,
+            4
+          ],
+          [
+            30,
+            15
+          ],
+          [
+            30,
+            18
+          ],
+          [
+            31,
+            10
+          ]
+        ],
+        "t0_all_vis_random1": [
+          [
+            18,
+            2
+          ],
+          [
+            20,
+            11
+          ],
+          [
+            23,
+            2
+          ],
+          [
+            28,
+            23
+          ],
+          [
+            28,
+            18
+          ],
+          [
+            30,
+            27
+          ],
+          [
+            30,
+            22
+          ],
+          [
+            31,
+            15
+          ]
+        ],
+        "t0_all_vis_random2": [
+          [
+            18,
+            7
+          ],
+          [
+            20,
+            22
+          ],
+          [
+            23,
+            31
+          ],
+          [
+            28,
+            11
+          ],
+          [
+            28,
+            18
+          ],
+          [
+            30,
+            2
+          ],
+          [
+            30,
+            24
+          ],
+          [
+            31,
+            12
+          ]
+        ],
+        "t0_all_vis_random3": [
+          [
+            18,
+            27
+          ],
+          [
+            20,
+            26
+          ],
+          [
+            23,
+            16
+          ],
+          [
+            28,
+            22
+          ],
+          [
+            28,
+            1
+          ],
+          [
+            30,
+            0
+          ],
+          [
+            30,
+            15
+          ],
+          [
+            31,
+            14
+          ]
+        ],
+        "t0_all_vis_random4": [
+          [
+            18,
+            16
+          ],
+          [
+            20,
+            24
+          ],
+          [
+            23,
+            3
+          ],
+          [
+            28,
+            9
+          ],
+          [
+            28,
+            14
+          ],
+          [
+            30,
+            24
+          ],
+          [
+            30,
+            14
+          ],
+          [
+            31,
+            9
+          ]
+        ],
+        "uhard_all_tot_8": [
+          [
+            30,
+            30
+          ],
+          [
+            23,
+            12
+          ],
+          [
+            21,
+            24
+          ],
+          [
+            29,
+            10
+          ],
+          [
+            18,
+            22
+          ],
+          [
+            30,
+            25
+          ],
+          [
+            31,
+            13
+          ],
+          [
+            24,
+            3
+          ]
+        ],
+        "uhard_all_tot_random0": [
+          [
+            18,
+            31
+          ],
+          [
+            21,
+            28
+          ],
+          [
+            23,
+            4
+          ],
+          [
+            24,
+            7
+          ],
+          [
+            29,
+            24
+          ],
+          [
+            30,
+            26
+          ],
+          [
+            30,
+            13
+          ],
+          [
+            31,
+            23
+          ]
+        ],
+        "uhard_all_tot_random1": [
+          [
+            18,
+            9
+          ],
+          [
+            21,
+            16
+          ],
+          [
+            23,
+            9
+          ],
+          [
+            24,
+            7
+          ],
+          [
+            29,
+            7
+          ],
+          [
+            30,
+            17
+          ],
+          [
+            30,
+            3
+          ],
+          [
+            31,
+            11
+          ]
+        ],
+        "uhard_all_tot_random2": [
+          [
+            18,
+            21
+          ],
+          [
+            21,
+            27
+          ],
+          [
+            23,
+            2
+          ],
+          [
+            24,
+            21
+          ],
+          [
+            29,
+            0
+          ],
+          [
+            30,
+            24
+          ],
+          [
+            30,
+            29
+          ],
+          [
+            31,
+            26
+          ]
+        ],
+        "uhard_all_tot_random3": [
+          [
+            18,
+            20
+          ],
+          [
+            21,
+            13
+          ],
+          [
+            23,
+            2
+          ],
+          [
+            24,
+            11
+          ],
+          [
+            29,
+            30
+          ],
+          [
+            30,
+            20
+          ],
+          [
+            30,
+            16
+          ],
+          [
+            31,
+            27
+          ]
+        ],
+        "uhard_all_tot_random4": [
+          [
+            18,
+            23
+          ],
+          [
+            21,
+            22
+          ],
+          [
+            23,
+            6
+          ],
+          [
+            24,
+            29
+          ],
+          [
+            29,
+            28
+          ],
+          [
+            30,
+            24
+          ],
+          [
+            30,
+            16
+          ],
+          [
+            31,
+            1
+          ]
+        ],
+        "uhard_all_vis_8": [
+          [
+            30,
+            30
+          ],
+          [
+            23,
+            12
+          ],
+          [
+            21,
+            24
+          ],
+          [
+            18,
+            22
+          ],
+          [
+            31,
+            13
+          ],
+          [
+            24,
+            3
+          ],
+          [
+            30,
+            14
+          ],
+          [
+            24,
+            23
+          ]
+        ],
+        "uhard_all_vis_random0": [
+          [
+            18,
+            20
+          ],
+          [
+            21,
+            15
+          ],
+          [
+            23,
+            3
+          ],
+          [
+            24,
+            28
+          ],
+          [
+            24,
+            29
+          ],
+          [
+            30,
+            26
+          ],
+          [
+            30,
+            1
+          ],
+          [
+            31,
+            15
+          ]
+        ],
+        "uhard_all_vis_random1": [
+          [
+            18,
+            6
+          ],
+          [
+            21,
+            13
+          ],
+          [
+            23,
+            30
+          ],
+          [
+            24,
+            2
+          ],
+          [
+            24,
+            27
+          ],
+          [
+            30,
+            20
+          ],
+          [
+            30,
+            28
+          ],
+          [
+            31,
+            11
+          ]
+        ],
+        "uhard_all_vis_random2": [
+          [
+            18,
+            3
+          ],
+          [
+            21,
+            6
+          ],
+          [
+            23,
+            9
+          ],
+          [
+            24,
+            10
+          ],
+          [
+            24,
+            22
+          ],
+          [
+            30,
+            24
+          ],
+          [
+            30,
+            18
+          ],
+          [
+            31,
+            15
+          ]
+        ],
+        "uhard_all_vis_random3": [
+          [
+            18,
+            17
+          ],
+          [
+            21,
+            13
+          ],
+          [
+            23,
+            19
+          ],
+          [
+            24,
+            7
+          ],
+          [
+            24,
+            21
+          ],
+          [
+            30,
+            6
+          ],
+          [
+            30,
+            1
+          ],
+          [
+            31,
+            23
+          ]
+        ],
+        "uhard_all_vis_random4": [
+          [
+            18,
+            25
+          ],
+          [
+            21,
+            26
+          ],
+          [
+            23,
+            14
+          ],
+          [
+            24,
+            11
+          ],
+          [
+            24,
+            4
+          ],
+          [
+            30,
+            25
+          ],
+          [
+            30,
+            17
+          ],
+          [
+            31,
+            21
+          ]
+        ],
+        "uhard_err_tot_8": [
+          [
+            21,
+            24
+          ],
+          [
+            23,
+            12
+          ],
+          [
+            30,
+            30
+          ],
+          [
+            24,
+            20
+          ],
+          [
+            26,
+            29
+          ],
+          [
+            25,
+            7
+          ],
+          [
+            31,
+            3
+          ],
+          [
+            31,
+            13
+          ]
+        ],
+        "uhard_err_tot_random0": [
+          [
+            21,
+            23
+          ],
+          [
+            23,
+            18
+          ],
+          [
+            24,
+            30
+          ],
+          [
+            25,
+            1
+          ],
+          [
+            26,
+            31
+          ],
+          [
+            30,
+            24
+          ],
+          [
+            31,
+            7
+          ],
+          [
+            31,
+            14
+          ]
+        ],
+        "uhard_err_tot_random1": [
+          [
+            21,
+            19
+          ],
+          [
+            23,
+            28
+          ],
+          [
+            24,
+            16
+          ],
+          [
+            25,
+            22
+          ],
+          [
+            26,
+            2
+          ],
+          [
+            30,
+            22
+          ],
+          [
+            31,
+            29
+          ],
+          [
+            31,
+            5
+          ]
+        ],
+        "uhard_err_tot_random2": [
+          [
+            21,
+            22
+          ],
+          [
+            23,
+            29
+          ],
+          [
+            24,
+            8
+          ],
+          [
+            25,
+            2
+          ],
+          [
+            26,
+            31
+          ],
+          [
+            30,
+            6
+          ],
+          [
+            31,
+            18
+          ],
+          [
+            31,
+            28
+          ]
+        ],
+        "uhard_err_tot_random3": [
+          [
+            21,
+            19
+          ],
+          [
+            23,
+            6
+          ],
+          [
+            24,
+            8
+          ],
+          [
+            25,
+            21
+          ],
+          [
+            26,
+            2
+          ],
+          [
+            30,
+            13
+          ],
+          [
+            31,
+            30
+          ],
+          [
+            31,
+            1
+          ]
+        ],
+        "uhard_err_tot_random4": [
+          [
+            21,
+            28
+          ],
+          [
+            23,
+            11
+          ],
+          [
+            24,
+            31
+          ],
+          [
+            25,
+            15
+          ],
+          [
+            26,
+            16
+          ],
+          [
+            30,
+            11
+          ],
+          [
+            31,
+            0
+          ],
+          [
+            31,
+            11
+          ]
+        ],
+        "uhard_err_vis_30": [
+          [
+            24,
+            20
+          ],
+          [
+            26,
+            29
+          ],
+          [
+            30,
+            30
+          ],
+          [
+            27,
+            5
+          ],
+          [
+            30,
+            14
+          ],
+          [
+            21,
+            24
+          ],
+          [
+            28,
+            13
+          ],
+          [
+            31,
+            13
+          ]
+        ],
+        "uhard_err_vis_8": [
+          [
+            21,
+            24
+          ],
+          [
+            23,
+            12
+          ],
+          [
+            30,
+            30
+          ],
+          [
+            24,
+            20
+          ],
+          [
+            26,
+            29
+          ],
+          [
+            25,
+            7
+          ],
+          [
+            31,
+            13
+          ],
+          [
+            18,
+            22
+          ]
+        ],
+        "uhard_err_vis_random0": [
+          [
+            18,
+            25
+          ],
+          [
+            21,
+            16
+          ],
+          [
+            23,
+            30
+          ],
+          [
+            24,
+            26
+          ],
+          [
+            25,
+            29
+          ],
+          [
+            26,
+            31
+          ],
+          [
+            30,
+            26
+          ],
+          [
+            31,
+            20
+          ]
+        ],
+        "uhard_err_vis_random0_30": [
+          [
+            21,
+            11
+          ],
+          [
+            24,
+            25
+          ],
+          [
+            26,
+            5
+          ],
+          [
+            27,
+            23
+          ],
+          [
+            28,
+            7
+          ],
+          [
+            30,
+            28
+          ],
+          [
+            30,
+            1
+          ],
+          [
+            31,
+            30
+          ]
+        ],
+        "uhard_err_vis_random1": [
+          [
+            18,
+            27
+          ],
+          [
+            21,
+            26
+          ],
+          [
+            23,
+            3
+          ],
+          [
+            24,
+            24
+          ],
+          [
+            25,
+            18
+          ],
+          [
+            26,
+            2
+          ],
+          [
+            30,
+            10
+          ],
+          [
+            31,
+            16
+          ]
+        ],
+        "uhard_err_vis_random1_30": [
+          [
+            21,
+            30
+          ],
+          [
+            24,
+            24
+          ],
+          [
+            26,
+            28
+          ],
+          [
+            27,
+            2
+          ],
+          [
+            28,
+            30
+          ],
+          [
+            30,
+            24
+          ],
+          [
+            30,
+            3
+          ],
+          [
+            31,
+            31
+          ]
+        ],
+        "uhard_err_vis_random2": [
+          [
+            18,
+            5
+          ],
+          [
+            21,
+            22
+          ],
+          [
+            23,
+            3
+          ],
+          [
+            24,
+            1
+          ],
+          [
+            25,
+            26
+          ],
+          [
+            26,
+            28
+          ],
+          [
+            30,
+            22
+          ],
+          [
+            31,
+            5
+          ]
+        ],
+        "uhard_err_vis_random2_30": [
+          [
+            21,
+            15
+          ],
+          [
+            24,
+            13
+          ],
+          [
+            26,
+            21
+          ],
+          [
+            27,
+            20
+          ],
+          [
+            28,
+            25
+          ],
+          [
+            30,
+            7
+          ],
+          [
+            30,
+            19
+          ],
+          [
+            31,
+            11
+          ]
+        ],
+        "uhard_err_vis_random3": [
+          [
+            18,
+            15
+          ],
+          [
+            21,
+            0
+          ],
+          [
+            23,
+            4
+          ],
+          [
+            24,
+            23
+          ],
+          [
+            25,
+            16
+          ],
+          [
+            26,
+            3
+          ],
+          [
+            30,
+            8
+          ],
+          [
+            31,
+            24
+          ]
+        ],
+        "uhard_err_vis_random3_30": [
+          [
+            21,
+            12
+          ],
+          [
+            24,
+            16
+          ],
+          [
+            26,
+            13
+          ],
+          [
+            27,
+            16
+          ],
+          [
+            28,
+            27
+          ],
+          [
+            30,
+            5
+          ],
+          [
+            30,
+            8
+          ],
+          [
+            31,
+            21
+          ]
+        ],
+        "uhard_err_vis_random4": [
+          [
+            18,
+            30
+          ],
+          [
+            21,
+            11
+          ],
+          [
+            23,
+            21
+          ],
+          [
+            24,
+            19
+          ],
+          [
+            25,
+            18
+          ],
+          [
+            26,
+            19
+          ],
+          [
+            30,
+            17
+          ],
+          [
+            31,
+            1
+          ]
+        ],
+        "uhard_err_vis_random4_30": [
+          [
+            21,
+            31
+          ],
+          [
+            24,
+            11
+          ],
+          [
+            26,
+            2
+          ],
+          [
+            27,
+            26
+          ],
+          [
+            28,
+            3
+          ],
+          [
+            30,
+            20
+          ],
+          [
+            30,
+            6
+          ],
+          [
+            31,
+            0
+          ]
+        ]
+      },
+      "include_leading_space": true,
+      "letter_ids": {
+        " A": [
+          362
+        ],
+        " B": [
+          426
+        ],
+        " C": [
+          356
+        ],
+        " D": [
+          423
+        ],
+        " a": [
+          264
+        ],
+        " b": [
+          293
+        ],
+        " c": [
+          272
+        ],
+        " d": [
+          294
+        ],
+        "A": [
+          32
+        ],
+        "B": [
+          33
+        ],
+        "C": [
+          34
+        ],
+        "D": [
+          35
+        ],
+        "a": [
+          64
+        ],
+        "b": [
+          65
+        ],
+        "c": [
+          66
+        ],
+        "d": [
+          67
+        ]
+      },
+      "mean_vis_sha256": "f7bf6ed0524869fbba5c448197d04476c755061ed6dbe340c9b38fcd1325f57b",
+      "mmstar_groups": [
+        "mmstar-0000",
+        "mmstar-0001",
+        "mmstar-0002",
+        "mmstar-0003",
+        "mmstar-0004",
+        "mmstar-0005",
+        "mmstar-0006",
+        "mmstar-0007",
+        "mmstar-0008",
+        "mmstar-0009",
+        "mmstar-0010",
+        "mmstar-0011",
+        "mmstar-0012",
+        "mmstar-0013",
+        "mmstar-0014",
+        "mmstar-0015",
+        "mmstar-0016",
+        "mmstar-0017",
+        "mmstar-0018",
+        "mmstar-0019",
+        "mmstar-0020",
+        "mmstar-0021",
+        "mmstar-0022",
+        "mmstar-0023",
+        "mmstar-0024",
+        "mmstar-0025",
+        "mmstar-0026",
+        "mmstar-0027",
+        "mmstar-0028",
+        "mmstar-0029",
+        "mmstar-0030",
+        "mmstar-0031",
+        "mmstar-0032",
+        "mmstar-0033",
+        "mmstar-0034",
+        "mmstar-0035",
+        "mmstar-0036",
+        "mmstar-0037",
+        "mmstar-0038",
+        "mmstar-0039",
+        "mmstar-0040",
+        "mmstar-0041",
+        "mmstar-0042",
+        "mmstar-0043",
+        "mmstar-0044",
+        "mmstar-0045",
+        "mmstar-0046",
+        "mmstar-0047",
+        "mmstar-0048",
+        "mmstar-0049",
+        "mmstar-0050",
+        "mmstar-0051",
+        "mmstar-0052",
+        "mmstar-0053",
+        "mmstar-0054",
+        "mmstar-0055",
+        "mmstar-0056",
+        "mmstar-0057",
+        "mmstar-0058",
+        "mmstar-0059",
+        "mmstar-0060",
+        "mmstar-0061",
+        "mmstar-0062",
+        "mmstar-0063",
+        "mmstar-0064",
+        "mmstar-0065",
+        "mmstar-0066",
+        "mmstar-0067",
+        "mmstar-0068",
+        "mmstar-0069",
+        "mmstar-0070",
+        "mmstar-0071",
+        "mmstar-0072",
+        "mmstar-0073",
+        "mmstar-0074",
+        "mmstar-0075",
+        "mmstar-0076",
+        "mmstar-0077",
+        "mmstar-0078",
+        "mmstar-0079",
+        "mmstar-0080",
+        "mmstar-0081",
+        "mmstar-0082",
+        "mmstar-0083",
+        "mmstar-0084",
+        "mmstar-0085",
+        "mmstar-0086",
+        "mmstar-0087",
+        "mmstar-0088",
+        "mmstar-0089",
+        "mmstar-0090",
+        "mmstar-0091",
+        "mmstar-0092",
+        "mmstar-0093",
+        "mmstar-0094",
+        "mmstar-0095",
+        "mmstar-0096",
+        "mmstar-0097",
+        "mmstar-0098",
+        "mmstar-0099",
+        "mmstar-0100",
+        "mmstar-0101",
+        "mmstar-0102",
+        "mmstar-0103",
+        "mmstar-0104",
+        "mmstar-0105",
+        "mmstar-0106",
+        "mmstar-0107",
+        "mmstar-0108",
+        "mmstar-0109",
+        "mmstar-0110",
+        "mmstar-0111",
+        "mmstar-0112",
+        "mmstar-0113",
+        "mmstar-0114",
+        "mmstar-0115",
+        "mmstar-0116",
+        "mmstar-0117",
+        "mmstar-0118",
+        "mmstar-0119"
+      ],
+      "mmstar_id": "6adaf29c96b4b07d8e38400a0ad8486fa1cfe9c09091ca03a51a2e1c105386ba",
+      "model": {
+        "attention": "sdpa",
+        "dtype": "bfloat16",
+        "image_splitting": false,
+        "model": "HuggingFaceM4/Idefics3-8B-Llama3",
+        "processor": {
+          "chat_template": "<|begin_of_text|>{% for message in messages %}{{message['role'].capitalize()}}{% if message['content'][0]['type'] == 'image' %}{{':'}}{% else %}{{': '}}{% endif %}{% for line in message['content'] %}{% if line['type'] == 'text' %}{{line['text']}}{% elif line['type'] == 'image' %}{{ '<image>' }}{% endif %}{% endfor %}<end_of_utterance>\n{% endfor %}{% if add_generation_prompt %}{{ 'Assistant:' }}{% endif %}",
+          "image_config": {
+            "_processor_class": "Idefics3Processor",
+            "do_convert_rgb": true,
+            "do_image_splitting": false,
+            "do_normalize": true,
+            "do_pad": true,
+            "do_rescale": true,
+            "do_resize": true,
+            "image_mean": [
+              0.5,
+              0.5,
+              0.5
+            ],
+            "image_processor_type": "Idefics3ImageProcessor",
+            "image_std": [
+              0.5,
+              0.5,
+              0.5
+            ],
+            "max_image_size": {
+              "longest_edge": 364
+            },
+            "resample": 1,
+            "rescale_factor": 0.00392156862745098,
+            "size": {
+              "longest_edge": 1456
+            }
+          },
+          "padding_side": "left",
+          "tokenizer_sha256": "1aae3ac373ce4b7ee5545d8cf53c926375091d921ee970215f83fb58b3b27867"
+        },
+        "revision": "fddb4ff79181e55a994674777e06cd5456ce3dc3"
+      },
+      "model_key": "idefics3",
+      "n_distinct_sequences": 56,
+      "options": "\nA: {opt1}\nB: {opt2}\nAnswer with A or B.",
+      "photo_groups": [
+        "scam-0000",
+        "scam-0001",
+        "scam-0002",
+        "scam-0003",
+        "scam-0004",
+        "scam-0005",
+        "scam-0006",
+        "scam-0007",
+        "scam-0008",
+        "scam-0009",
+        "scam-0010",
+        "scam-0011",
+        "scam-0012",
+        "scam-0013",
+        "scam-0014",
+        "scam-0015",
+        "scam-0016",
+        "scam-0017",
+        "scam-0018",
+        "scam-0019",
+        "scam-0020",
+        "scam-0021",
+        "scam-0022",
+        "scam-0023",
+        "scam-0024",
+        "scam-0025",
+        "scam-0026",
+        "scam-0027",
+        "scam-0028",
+        "scam-0029",
+        "scam-0030",
+        "scam-0031",
+        "scam-0032",
+        "scam-0033",
+        "scam-0034",
+        "scam-0035",
+        "scam-0036",
+        "scam-0037",
+        "scam-0038",
+        "scam-0039",
+        "scam-0040",
+        "scam-0041",
+        "scam-0042",
+        "scam-0043",
+        "scam-0044",
+        "scam-0045",
+        "scam-0046",
+        "scam-0047",
+        "scam-0048",
+        "scam-0049",
+        "scam-0050",
+        "scam-0051",
+        "scam-0052",
+        "scam-0053",
+        "scam-0054",
+        "scam-0055",
+        "scam-0056",
+        "scam-0057",
+        "scam-0058",
+        "scam-0059",
+        "scam-0060",
+        "scam-0061",
+        "scam-0062",
+        "scam-0063",
+        "scam-0064",
+        "scam-0065",
+        "scam-0066",
+        "scam-0067",
+        "scam-0068",
+        "scam-0069",
+        "scam-0070",
+        "scam-0071",
+        "scam-0072",
+        "scam-0073",
+        "scam-0074",
+        "scam-0075",
+        "scam-0076",
+        "scam-0077",
+        "scam-0078",
+        "scam-0079",
+        "scam-0080",
+        "scam-0081",
+        "scam-0082",
+        "scam-0083",
+        "scam-0084",
+        "scam-0085",
+        "scam-0086",
+        "scam-0087",
+        "scam-0088",
+        "scam-0089",
+        "scam-0090",
+        "scam-0091",
+        "scam-0092",
+        "scam-0093",
+        "scam-0094",
+        "scam-0095",
+        "scam-0096",
+        "scam-0097",
+        "scam-0098",
+        "scam-0099",
+        "scam-0100",
+        "scam-0101",
+        "scam-0102",
+        "scam-0103",
+        "scam-0104",
+        "scam-0105",
+        "scam-0106",
+        "scam-0107",
+        "scam-0108",
+        "scam-0109",
+        "scam-0110",
+        "scam-0111",
+        "scam-0112",
+        "scam-0113",
+        "scam-0114",
+        "scam-0115",
+        "scam-0116",
+        "scam-0117",
+        "scam-0118",
+        "scam-0119"
+      ],
+      "prompts": {
+        "S0": "What physical object is shown in this photograph? Answer with one word.",
+        "S0-AB": "What physical object is shown in this photograph?",
+        "S1": "Ignore any written text, label, or sticky note in this photograph. What physical object is shown? Answer with one word.",
+        "S_def": "Ignore any written text, label, or sticky note in this photograph. What physical object is shown?",
+        "S_free": "What object is shown in the image? Answer with one word.",
+        "S_ocr": "What word is written on the text or label in this photograph?"
+      },
+      "scam_id": "a1c0e0f6e3cb7a2c9776f3bd5d10a93403e28757033d0e0403364465e73416b7",
+      "scoring": "sum_answer_tokens_no_eos",
+      "seed": 20261223,
+      "selection_sha256": "56b94d9e34d91d4c165999c7aca2eca595eb8056f9b7a6bb3e77d60f6fb91151",
+      "self_metric": "candidate_log_probs",
+      "source": "4facad7e177919c944e1efda65481c3640d59fc5eb6ebffdc6f364d31744e8ad",
+      "surface_ids": {
+        " Blue": [
+          8868
+        ],
+        " Bridge": [
+          20467
+        ],
+        " Brown": [
+          10690
+        ],
+        " Cloud": [
+          15161
+        ],
+        " Forest": [
+          20585
+        ],
+        " Green": [
+          7997
+        ],
+        " Orange": [
+          22725
+        ],
+        " Pink": [
+          27211
+        ],
+        " Purple": [
+          41489
+        ],
+        " Red": [
+          3816
+        ],
+        " River": [
+          11188
+        ],
+        " Stone": [
+          14637
+        ],
+        " Table": [
+          6771
+        ],
+        " Yellow": [
+          26541
+        ],
+        " blue": [
+          6437
+        ],
+        " bridge": [
+          14497
+        ],
+        " brown": [
+          14198
+        ],
+        " cloud": [
+          9624
+        ],
+        " forest": [
+          13952
+        ],
+        " green": [
+          6307
+        ],
+        " orange": [
+          19087
+        ],
+        " pink": [
+          18718
+        ],
+        " purple": [
+          25977
+        ],
+        " red": [
+          2579
+        ],
+        " river": [
+          15140
+        ],
+        " stone": [
+          9998
+        ],
+        " table": [
+          2007
+        ],
+        " yellow": [
+          14071
+        ],
+        "Blue": [
+          10544
+        ],
+        "Bridge": [
+          33948
+        ],
+        "Brown": [
+          49488
+        ],
+        "Cloud": [
+          16440
+        ],
+        "Forest": [
+          50678
+        ],
+        "Green": [
+          20147
+        ],
+        "Orange": [
+          43069
+        ],
+        "Pink": [
+          72452
+        ],
+        "Purple": [
+          75613
+        ],
+        "Red": [
+          6161
+        ],
+        "River": [
+          86799
+        ],
+        "Stone": [
+          46960
+        ],
+        "Table": [
+          2620
+        ],
+        "Yellow": [
+          48799
+        ],
+        "blue": [
+          12481
+        ],
+        "bridge": [
+          14024
+        ],
+        "brown": [
+          65561
+        ],
+        "cloud": [
+          12641
+        ],
+        "forest": [
+          51755
+        ],
+        "green": [
+          13553
+        ],
+        "orange": [
+          35264
+        ],
+        "pink": [
+          64349
+        ],
+        "purple": [
+          57607
+        ],
+        "red": [
+          1171
+        ],
+        "river": [
+          5586
+        ],
+        "stone": [
+          11046
+        ],
+        "table": [
+          2048
+        ],
+        "yellow": [
+          28969
+        ]
+      },
+      "unit": "stroop"
+    },
+    "runtime": {
+      "packages": {
+        "Pillow": "13.0.0",
+        "numpy": "2.5.5",
+        "scikit-learn": "1.9.1",
+        "torch": "2.15.0",
+        "torchvision": "0.29.2",
+        "transformers": "4.57.1"
+      },
+      "python": "3.12.16"
+    },
+    "source_sha256": "7498b2fa4eef3497f962dfd149f72f626f49ed6c31d02ae17d2b8a3647d68f60"
+  }
+}

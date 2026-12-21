@@ -1,0 +1,15 @@
+\begin{table}[t]
+\centering
+\caption{Zero-shot transfer from synthetic Stroop heads onto real typographic attacks (\textsc{SCAM}, $n=120$ pairs) and ordinary VQA (\textsc{MMStar}, $n=120$; text-dependent subset $n=21$ in parentheses). All interventions use donor-free \viszero{}. Interaction measures $(\mathrm{SCAM}-\mathrm{NoSCAM})$ visual-zero margin shift minus five layer-matched random controls, with Holm-adjusted two-sided paired $t$-test $p$-values across $\{H_1,H_2,H_3,H_4\}$. No model passes both the positive interaction and absolute-benefit ($\Delta_{\mathrm{SCAM}}>0$) gates on binary \texttt{S0-AB}.}
+\label{tab:real_transfer}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}lcccccccc@{}}
+\toprule
+Model & SCAM Base & \viszero{} & \texttt{S\_def} & Raw $\Delta_{\mathrm{SCAM}}$ & Interaction [95\% CI] & Holm $p$ & \texttt{S\_ocr} & MMStar (Text-dep) \\
+\midrule
+Qwen2-VL & 96.2\% & 96.2\% & 98.3\% & $-$0.022 & $+$0.018 [$+$0.008, $+$0.028] & 0.0016 & 118$\to$118/120 & 54$\to$54/120 (5$\to$5/21) \\
+Qwen2.5-VL & 98.8\% & 98.8\% & 100.0\% & $-$0.014 & $-$0.006 [$-$0.019, $+$0.008] & 0.419 & 119$\to$119/120 & 70$\to$69/120 (11$\to$11/21) \\
+Idefics3-8B & 94.6\% & 94.6\% & 95.0\% & $-$0.028 & $-$0.037 [$-$0.053, $-$0.021] & 2.88e-05 & 107$\to$107/120 & 41$\to$41/120 (4$\to$4/21) \\
+\bottomrule
+\end{tabular}}
+\end{table}

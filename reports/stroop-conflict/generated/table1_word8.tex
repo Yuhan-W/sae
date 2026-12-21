@@ -1,0 +1,38 @@
+\begin{table}[t]
+\centering
+\caption{Late \wordeight{} necessity, exact bilinear visual-value decomposition, and unseen-domain replication. Rescues count baseline printed-word errors corrected to ink color $A$. Margins report $\Delta M_{\mathrm{iw}}$ (nats) with 95\% group-bootstrap intervals and difference over five layer-matched random sets.}
+\label{tab:word8}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}lllrccc@{}}
+\toprule
+Model & Split & Edit & Rescued errors & Accuracy & $\Delta M_{\mathrm{iw}}$ [95\% CI] & vs.\ rnd5 \\
+\midrule
+Qwen2-VL & \texttt{test\_iid} & \visov{} & 105/114 (92.1\%) & 36.7\% $\to$ 95.0\% & $+$2.66 [$+$2.27, $+$3.08] & -- \\
+Qwen2-VL & \texttt{test\_iid} & \texttt{text\_ov} & 3/114 (2.6\%) & 36.7\% $\to$ 38.3\% & $+$0.00 [$-$0.01, $+$0.01] & -- \\
+Qwen2-VL & \texttt{test\_font} & \visov{} & 90/100 (90.0\%) & 44.4\% $\to$ 94.4\% & $+$2.69 [$+$2.30, $+$3.11] & -- \\
+Qwen2-VL & \texttt{test\_font} & \texttt{text\_ov} & 3/100 (3.0\%) & 44.4\% $\to$ 45.0\% & $+$0.01 [$-$0.00, $+$0.02] & -- \\
+Qwen2.5-VL & \texttt{test\_iid} & \texttt{zero} ($k=8$) & 12/15 (80.0\%) & 91.7\% $\to$ 98.3\% & $+$1.77 [$+$1.03, $+$2.51] & -- \\
+Qwen2.5-VL & \texttt{test\_iid} & \texttt{zero} ($k=16$) & 15/15 (100.0\%) & 91.7\% $\to$ 100.0\% & $+$3.16 [$+$2.58, $+$3.70] & -- \\
+Qwen2.5-VL & \texttt{test\_font} & \texttt{zero} ($k=8$) & 17/21 (81.0\%) & 88.3\% $\to$ 97.8\% & $+$1.87 [$+$1.19, $+$2.52] & -- \\
+Qwen2.5-VL & \texttt{test\_font} & \texttt{zero} ($k=16$) & 21/21 (100.0\%) & 88.3\% $\to$ 100.0\% & $+$3.29 [$+$2.79, $+$3.81] & -- \\
+\midrule
+Qwen2-VL & \texttt{confirm\_fresh} ($n=36$) & \visov{} & 19/20 (95.0\%) & 44.4\% $\to$ 97.2\% & $+$2.64 [$+$2.24, $+$3.07] & $+$2.50 \\
+Qwen2-VL & \texttt{confirm\_fresh} ($n=36$) & \texttt{vis\_v\_fixed\_w} & 16/20 (80.0\%) & 44.4\% $\to$ 86.1\% & $+$2.27 [$+$1.73, $+$2.79] & $+$2.20 \\
+Qwen2-VL & \texttt{confirm\_fresh} ($n=36$) & \texttt{vis\_w\_fixed\_v} & 17/20 (85.0\%) & 44.4\% $\to$ 86.1\% & $+$1.71 [$+$1.27, $+$2.15] & $+$1.69 \\
+Qwen2-VL & \texttt{confirm\_fresh} ($n=36$) & \texttt{zero} & 15/20 (75.0\%) & 44.4\% $\to$ 80.6\% & $+$1.35 [$+$0.85, $+$1.82] & $+$1.34 \\
+Qwen2-VL & \texttt{confirm\_fresh} ($n=36$) & \texttt{q\_vis} & 7/20 (35.0\%) & 44.4\% $\to$ 63.9\% & $+$0.42 [$+$0.31, $+$0.52] & $+$0.43 \\
+Qwen2.5-VL & \texttt{confirm\_fresh} ($n=36$) & \visov{} & 2/2 (100.0\%) & 94.4\% $\to$ 100.0\% & $+$3.17 [$+$2.55, $+$3.87] & $+$2.74 \\
+Qwen2.5-VL & \texttt{confirm\_fresh} ($n=36$) & \texttt{vis\_v\_fixed\_w} & 2/2 (100.0\%) & 94.4\% $\to$ 100.0\% & $+$2.85 [$+$2.22, $+$3.53] & $+$2.45 \\
+Qwen2.5-VL & \texttt{confirm\_fresh} ($n=36$) & \texttt{vis\_w\_fixed\_v} & 2/2 (100.0\%) & 94.4\% $\to$ 100.0\% & $+$1.56 [$+$0.98, $+$2.17] & $+$1.20 \\
+Qwen2.5-VL & \texttt{confirm\_fresh} ($n=36$) & \texttt{zero} & 2/2 (100.0\%) & 94.4\% $\to$ 100.0\% & $+$1.87 [$+$1.12, $+$2.68] & $+$1.73 \\
+Qwen2.5-VL & \texttt{confirm\_fresh} ($n=36$) & \texttt{q\_vis} & 2/2 (100.0\%) & 94.4\% $\to$ 100.0\% & $+$0.67 [$+$0.39, $+$0.95] & $+$0.64 \\
+\midrule
+Qwen2-VL & \texttt{ood\_unseen} (\texttt{T0}, $n=48$) & \visov{} & 27/35 (77.1\%) & 27.1\% $\to$ 83.3\% & $+$2.45 [$+$2.11, $+$2.80] & $+$2.26 \\
+Qwen2-VL & \texttt{ood\_unseen} (\texttt{U1}, $n=48$) & \visov{} & 30/40 (75.0\%) & 16.7\% $\to$ 79.2\% & $+$3.21 [$+$2.77, $+$3.66] & $+$3.04 \\
+Qwen2-VL & \texttt{ood\_unseen} (\uhard{}, $n=48$) & \visov{} & 31/34 (91.2\%) & 29.2\% $\to$ 93.8\% & $+$2.77 [$+$2.38, $+$3.16] & $+$2.63 \\
+Qwen2.5-VL & \texttt{ood\_unseen} (\texttt{T0}, $n=48$) & \visov{} & 7/7 (100.0\%) & 85.4\% $\to$ 100.0\% & $+$3.00 [$+$2.58, $+$3.47] & $+$2.58 \\
+Qwen2.5-VL & \texttt{ood\_unseen} (\texttt{U1}, $n=48$) & \visov{} & 6/7 (85.7\%) & 85.4\% $\to$ 97.9\% & $+$2.87 [$+$2.44, $+$3.35] & $+$2.42 \\
+Qwen2.5-VL & \texttt{ood\_unseen} (\uhard{}, $n=48$) & \visov{} & 13/15 (86.7\%) & 68.8\% $\to$ 95.8\% & $+$3.10 [$+$2.68, $+$3.58] & $+$2.73 \\
+\bottomrule
+\end{tabular}}
+\end{table}

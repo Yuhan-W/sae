@@ -1,0 +1,28 @@
+[
+  {
+    "n_groups": 120,
+    "neutral_accuracy": 1.0,
+    "passed": true,
+    "prompts": {
+      "T0/don_neutral_aligned": 1.0,
+      "word/black_word": 1.0,
+      "word/rec_conflict": 1.0
+    },
+    "run_id": "53d02c43db72b64d022f199398d4c85162cbf731beaa3721f04d62619b1317a9",
+    "split": "dev_path_ext",
+    "word_read_accuracy": 1.0
+  },
+  {
+    "n_groups": 48,
+    "neutral_accuracy": 1.0,
+    "passed": true,
+    "prompts": {
+      "T0/don_neutral_aligned": 1.0,
+      "word/black_word": 1.0,
+      "word/rec_conflict": 1.0
+    },
+    "run_id": "e14ea11623f8664c6887dc17b1519ab570f953cf4279e877f686b5cb4e3ff1c9",
+    "split": "ood_fresh",
+    "word_read_accuracy": 1.0
+  }
+]

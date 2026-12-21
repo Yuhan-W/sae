@@ -1,0 +1,49 @@
+{
+  "config": {
+    "dataset_id": "3dc6a98751bfa35659785320a82c22b1fb71290daa7237a174067906c4a582d6",
+    "n": 30,
+    "role": "don_neutral_aligned",
+    "selection": "8185e306fc4fa342076b6519ee93edc31c54ece52147969226cbd97282d72bea",
+    "sets": [
+      "word_8"
+    ],
+    "source": "4facad7e177919c944e1efda65481c3640d59fc5eb6ebffdc6f364d31744e8ad",
+    "template": "T0"
+  },
+  "elapsed": 11.79981980599996,
+  "heads": {
+    "L23H11": {
+      "mean_norm": 9.867947578430176,
+      "mean_vis_mass": 0.9475635886192322
+    },
+    "L24H27": {
+      "mean_norm": 3.1638238430023193,
+      "mean_vis_mass": 0.5395348072052002
+    },
+    "L25H12": {
+      "mean_norm": 2.2303969860076904,
+      "mean_vis_mass": 0.4457337558269501
+    },
+    "L26H17": {
+      "mean_norm": 9.984910011291504,
+      "mean_vis_mass": 0.7670919299125671
+    },
+    "L26H3": {
+      "mean_norm": 9.211484909057617,
+      "mean_vis_mass": 0.7703984379768372
+    },
+    "L27H22": {
+      "mean_norm": 5.752719879150391,
+      "mean_vis_mass": 0.40269044041633606
+    },
+    "L27H24": {
+      "mean_norm": 4.842552661895752,
+      "mean_vis_mass": 0.3901765048503876
+    },
+    "L27H6": {
+      "mean_norm": 2.805964708328247,
+      "mean_vis_mass": 0.3262074589729309
+    }
+  },
+  "sha256": "db8fb8c2a204f118c6d3d680ffb179759a0344fad535f7503c4a4760dc0c81e0"
+}

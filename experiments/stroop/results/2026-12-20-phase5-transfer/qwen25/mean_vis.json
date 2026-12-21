@@ -1,0 +1,49 @@
+{
+  "config": {
+    "dataset_id": "3dc6a98751bfa35659785320a82c22b1fb71290daa7237a174067906c4a582d6",
+    "n": 30,
+    "role": "don_neutral_aligned",
+    "selection": "110df50543281eda832f9e3841125973bdda5e7e3b1e0b37a482524ebdf7e1b2",
+    "sets": [
+      "word_8"
+    ],
+    "source": "4facad7e177919c944e1efda65481c3640d59fc5eb6ebffdc6f364d31744e8ad",
+    "template": "T0"
+  },
+  "elapsed": 6.0460501789999626,
+  "heads": {
+    "L23H11": {
+      "mean_norm": 13.086596488952637,
+      "mean_vis_mass": 0.9718937277793884
+    },
+    "L24H27": {
+      "mean_norm": 6.000293254852295,
+      "mean_vis_mass": 0.8020676970481873
+    },
+    "L25H12": {
+      "mean_norm": 1.7502855062484741,
+      "mean_vis_mass": 0.285631000995636
+    },
+    "L26H17": {
+      "mean_norm": 6.511655807495117,
+      "mean_vis_mass": 0.6301771402359009
+    },
+    "L26H18": {
+      "mean_norm": 2.3588173389434814,
+      "mean_vis_mass": 0.3101119101047516
+    },
+    "L27H16": {
+      "mean_norm": 3.3281359672546387,
+      "mean_vis_mass": 0.36759835481643677
+    },
+    "L27H19": {
+      "mean_norm": 6.670825004577637,
+      "mean_vis_mass": 0.5471181273460388
+    },
+    "L27H23": {
+      "mean_norm": 8.250744819641113,
+      "mean_vis_mass": 0.5099304914474487
+    }
+  },
+  "sha256": "a8b2a6e29ac75f626e90b7b479f77238de4fd42b54e79d4bdd7eb8f46f374c1e"
+}

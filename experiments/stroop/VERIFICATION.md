@@ -292,3 +292,46 @@ On NYU Burst (both `.sbatch` scripts set `#SBATCH --export=NIL`; clear inherited
   - `86083` Phase 4.1B full (`48` groups $\times$ `324` Idefics3 conditions + `432` greedy generations): `COMPLETED 0:0`, `00:12:22`, `max_self_abs = 1.91e-6`.
 - **Independent post-download audit:** All `52/52` Burst payload files matched SHA-256 digests (`phase41_3335953_86082_86083.zip` SHA-256 `bb4e112d...`), and all `17,808` formal scene-condition records, `432` greedy generations, and `11,410` exported CSV rows were independently recomputed with zero discrepancies.
 - Committed auditable Phase 4.1 artifacts: [`results/2026-12-20-phase4.1-closure/`](results/2026-12-20-phase4.1-closure/) (`summary.json`, `per_trial.json.gz`, `headline_metrics.csv`, `idefics3/{idefics3_head_selection_v2,behavior_gate}.json`, `_verification/{accounting.psv,smoke_accounting.psv,full_timing.json,commit}`) and [`figures/fig6_phase41_closure.{png,pdf}`](figures/fig6_phase41_closure.png).
+
+---
+
+## Phase 5: Matched `Idefics3` nomination, real-photograph transfer (`SCAM`), and VQA retention (`MMStar`)
+
+Design specification: [`docs/experiments/2026-12-20-q2-phase5-transfer-and-matched-replication.md`](../../docs/experiments/2026-12-20-q2-phase5-transfer-and-matched-replication.md).  
+Results report: [`docs/results/2026-12-20-q2-phase5-transfer-and-matched-replication.md`](../../docs/results/2026-12-20-q2-phase5-transfer-and-matched-replication.md).
+
+### Reproducible command sequence (matches `phase5_common.sh`, `phase5a_real_transfer.sbatch`, `phase5b_idefics3_matched.sbatch`)
+
+```sh
+python -m experiments.stroop.phase5_transfer prepare-datasets --data-root data/stroop/phase5
+python -m experiments.stroop.phase5_transfer run-qwen-phase5 --model qwen2 \
+    --data-root data/stroop/phase5 --output runs/q2_stroop/phase5 --batch-size 16
+python -m experiments.stroop.phase5_transfer run-qwen-phase5 --model qwen25 \
+    --data-root data/stroop/phase5 --output runs/q2_stroop/phase5 --batch-size 16
+python -m experiments.stroop.phase5_transfer run-idefics3-phase5 --max-gen 24 \
+    --data-root data/stroop/phase5 --output runs/q2_stroop/phase5 --batch-size 16
+python -m experiments.stroop.phase5_transfer summarize --output runs/q2_stroop/phase5 \
+    --export experiments/stroop/results/2026-12-20-phase5-transfer
+python -m experiments.stroop.plot_phase5 --summary runs/q2_stroop/phase5/summary.json \
+    --output runs/q2_stroop/phase5/figures
+```
+
+On NYU Burst (both `.sbatch` scripts set `#SBATCH --export=NIL` and `#SBATCH --time=01:30:00`; clear inherited `SLURM_GET_USER_ENV` / `SLURM_EXPORT_ENV` if submitting inside OOD Jupyter):
+- Smokes (`smoke`, including 24-item disjoint calibration pilot): `sbatch experiments/stroop/phase5a_real_transfer.sbatch smoke` and `sbatch experiments/stroop/phase5b_idefics3_matched.sbatch smoke`
+- Full parallel runs: `sbatch experiments/stroop/phase5a_real_transfer.sbatch` and `sbatch experiments/stroop/phase5b_idefics3_matched.sbatch`
+
+### Built-in integrity checks
+1. **Disjoint splits and real-photo staging (`path_data.py`, `phase5_datasets.py`):** `dev_path_ext_seed20261223` (`n = 120`, preserving `dev_path-0000..0029` verbatim + `90` new scenes) and `ood_fresh_seed20261223` (`n = 48`) exclude glyph centers from all four prior splits. `BLISS-e-V/SCAM` (`rev 8c674f50...`, `scam_id = a1c0e0f6e3cb...`) stages `120` main + `24` disjoint calibration triplets across `144` distinct object labels; `Lin-Chen/MMStar` (`rev bc98d668...`, `mmstar_id = 6adaf29c96b4...`) stages `120` deduplicated image payloads balanced `20/category` and `30/option`.
+2. **Earliest-layer paired replay & numerical parity:** `capture_prompt(..., replay=True)` begins decoder replay at `min(layers)` (`L23` on Qwen `word_8`, `L18` on Idefics3), verifying singleton `max_self_abs` (`0.0` `Qwen2`, `0.0` `Qwen2.5`, `3.81e-6` `Idefics3`). Across `25,440` paired-batch edit comparisons, `77` BF16 singleton-vs-batch tie flips occurred across `8` Qwen Stroop (`5`) and `MMStar` (`3`) prompts (`0` in `H1`–`H4`; archived in `_verification/drift.csv`).
+3. **Complete-family Holm inference:** Primary tests `H1`–`H4` use two-sided paired $t$-tests with Holm step-down correction (`10,000` paired bootstrap draws, seed `20261223`) plus a strictly positive raw `delta_scam > 0` gate on `H2`–`H4`.
+
+### Local and NYU Burst verification log (2026-12-20, revision `dfdf2f6`)
+- Local `python -m pytest -q experiments/stroop/tests`: **221 passed, 0 failed, 3 skipped** (`15/15` new `test_phase5.py` tests passed).
+- All Phase 5 `.sh`/`.sbatch` scripts verified pure LF (`CR=0`) and `bash -n`.
+- **NYU Burst runs (`dfdf2f6`, `c12m85-a100-1`):**
+  - `86156` Phase 5A smoke: `COMPLETED 0:0`, `00:06:46` (`406 s`, projected `14.73 min`).
+  - `86157` Phase 5B smoke: `COMPLETED 0:0`, `00:05:10` (`310 s`, projected `11.76 min`).
+  - `86158` Phase 5A full (`Qwen2` + `Qwen2.5`): `COMPLETED 0:0`, `00:17:41` (`1,061 s`, `max_self_abs = 0.0`).
+  - `86159` Phase 5B full (`Idefics3` 120-group discovery + `48` `ood_fresh` + `120` `SCAM` + `24` `S_free` + `120` `MMStar`): `COMPLETED 0:0`, `00:14:09` (`849 s`, `max_self_abs = 3.81e-6`).
+- **Independent post-download audit:** `100/100` `SHA256SUMS` digests matched locally (`phase5_dfdf2f6_86158_86159.zip` SHA-256 `5e725488...`), and `H1`–`H4` estimates, paired $t$-test $p$-values, and `S_free` contrasts were independently recomputed from `per_trial.json.gz` to `< 1e-12`.
+- Committed auditable Phase 5 artifacts: [`results/2026-12-20-phase5-transfer/`](results/2026-12-20-phase5-transfer/) (`summary.json`, `per_trial.json.gz`, `headline_metrics.csv`, `idefics3/{idefics3_matched_selection,behavior_gate,nomination_timing}.json`, `{qwen2,qwen25,idefics3}/{run,finished,timing,mean_vis}.json`, `pilot/*_pilot.json`, `_verification/{full_accounting.psv,smoke_accounting.psv,drift.csv,SHA256SUMS}`) and [`figures/fig7_phase5_transfer_and_matched.{png,pdf}`](figures/fig7_phase5_transfer_and_matched.png).
