@@ -4,6 +4,7 @@ Date: 2026-12-20
 Status: Completed on NYU Burst (`85971`, `85974` smokes; `85977`, `85979` full runs) and independently audited
 Code snapshot: `698084e08b7fe702271b6cb3d4f4f0555e3339d7` (`experiments/stroop/`)
 Design specification: [2026-12-20-q2-phase4-path-and-generalization.md](../experiments/2026-12-20-q2-phase4-path-and-generalization.md)
+Follow-up closure: [2026-12-20-q2-phase4.1-targeted-closure.md](2026-12-20-q2-phase4.1-targeted-closure.md) (replaces the confounded `Qwen2.5` neutral-donor block contrast with clean live self-baseline clamping and replaces bare-form `Idefics3` scoring with leading-space 4-form scoring and greedy free-generation parity)
 Archived artifacts: [`experiments/stroop/results/2026-12-20-phase4-path-crossarch/`](../../experiments/stroop/results/2026-12-20-phase4-path-crossarch/)
 
 ## 1. Research Questions and Summary of Findings

@@ -1,0 +1,96 @@
+[
+  {
+    "directory": "dev_path_single",
+    "image_splitting": false,
+    "n_groups": 30,
+    "neutral_accuracy": 1.0,
+    "passed": true,
+    "prompts": {
+      "T0/don_neutral_aligned": {
+        "accuracy": 1.0,
+        "agreement": 1.0,
+        "bare_candidate_mass": 3.901716128165878e-05,
+        "candidate_mass": 0.9855923624497254,
+        "greedy_accuracy": 1.0
+      },
+      "T0/rec_conflict": {
+        "accuracy": 0.9666666666666667,
+        "agreement": 1.0,
+        "bare_candidate_mass": 3.2705881798552945e-05,
+        "candidate_mass": 0.9907456185833037,
+        "greedy_accuracy": 0.9666666666666667
+      },
+      "U_hard/rec_conflict": {
+        "accuracy": 0.6666666666666666,
+        "agreement": 1.0,
+        "bare_candidate_mass": 9.500439996421397e-06,
+        "candidate_mass": 0.99940489085051,
+        "greedy_accuracy": 0.6666666666666666
+      },
+      "word/black_word": {
+        "accuracy": 1.0,
+        "agreement": 1.0,
+        "bare_candidate_mass": 3.222957100945648e-05,
+        "candidate_mass": 0.9959033034250895,
+        "greedy_accuracy": 1.0
+      },
+      "word/rec_conflict": {
+        "accuracy": 1.0,
+        "agreement": 1.0,
+        "bare_candidate_mass": 4.472577061424662e-05,
+        "candidate_mass": 0.9878782881569994,
+        "greedy_accuracy": 1.0
+      }
+    },
+    "run_id": "ff41b43a7292d4a206fe3517b6a5a8f7c458dc0d1bdb57e4a43f9de6a8e2664c",
+    "split": "dev_path",
+    "word_read_accuracy": 1.0
+  },
+  {
+    "directory": "ood_unseen_single",
+    "image_splitting": false,
+    "n_groups": 48,
+    "neutral_accuracy": 1.0,
+    "passed": true,
+    "prompts": {
+      "T0/don_neutral_aligned": {
+        "accuracy": 1.0,
+        "agreement": 1.0,
+        "bare_candidate_mass": 2.686142645174094e-05,
+        "candidate_mass": 0.9834162441117096,
+        "greedy_accuracy": 1.0
+      },
+      "T0/rec_conflict": {
+        "accuracy": 0.8958333333333334,
+        "agreement": 0.9791666666666666,
+        "bare_candidate_mass": 2.27878130135145e-05,
+        "candidate_mass": 0.9916198648017481,
+        "greedy_accuracy": 0.875
+      },
+      "U_hard/rec_conflict": {
+        "accuracy": 0.4166666666666667,
+        "agreement": 0.9791666666666666,
+        "bare_candidate_mass": 6.934822495716452e-06,
+        "candidate_mass": 0.999386724646751,
+        "greedy_accuracy": 0.4375
+      },
+      "word/black_word": {
+        "accuracy": 1.0,
+        "agreement": 1.0,
+        "bare_candidate_mass": 1.3553546163895186e-05,
+        "candidate_mass": 0.9991994130598867,
+        "greedy_accuracy": 1.0
+      },
+      "word/rec_conflict": {
+        "accuracy": 1.0,
+        "agreement": 1.0,
+        "bare_candidate_mass": 1.937598320773967e-05,
+        "candidate_mass": 0.99813116189284,
+        "greedy_accuracy": 1.0
+      }
+    },
+    "run_id": "49044f4f4783e6e8c3ce819d0a56716f95bf5e4cd0c6c1eca421c2ef056fe141",
+    "split": "ood_unseen",
+    "word_read_accuracy": 1.0
+  }
+]

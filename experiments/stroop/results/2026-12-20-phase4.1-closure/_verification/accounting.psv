@@ -1,0 +1,5 @@
+JobID|JobName|State|Submit|Start|End|Elapsed|ElapsedRaw|ExitCode|NodeList|AllocTRES
+86075|q2-phase41a-qwen|COMPLETED|2026-12-20T23:33:01|2026-12-20T23:34:37|2026-12-20T23:41:19|00:06:42|402|0:0|b-19-122|billing=12,cpu=12,gres/gpu=1,mem=64G,node=1
+86076|q2-phase41b-idefics3|COMPLETED|2026-12-20T23:33:01|2026-12-20T23:34:37|2026-12-20T23:38:50|00:04:13|253|0:0|b-19-123|billing=12,cpu=12,gres/gpu=1,mem=64G,node=1
+86082|q2-phase41a-qwen|COMPLETED|2026-12-20T23:42:58|2026-12-20T23:44:37|2026-12-20T23:51:31|00:06:54|414|0:0|b-19-118|billing=12,cpu=12,gres/gpu=1,mem=64G,node=1
+86083|q2-phase41b-idefics3|COMPLETED|2026-12-20T23:42:58|2026-12-20T23:44:37|2026-12-20T23:56:59|00:12:22|742|0:0|b-19-119|billing=12,cpu=12,gres/gpu=1,mem=64G,node=1
