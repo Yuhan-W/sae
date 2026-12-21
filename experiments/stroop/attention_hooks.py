@@ -118,6 +118,7 @@ class Intervention:
     row: int | None = None  # Optional independent condition in a batched forward.
     scope: str = "last"
     reference_row: int | None = None  # Live in-batch baseline for a visual clamp.
+    suffix_width: int | None = None  # Optional exact shared-suffix cap for scope='post'.
 
     def __post_init__(self):
         if self.scope not in ("last", "post"):
@@ -125,6 +126,9 @@ class Intervention:
         if self.scope == "post" and self.mode not in (
                 "k_vis", "v_vis", "all_attn", "mlp_replace", "mlp_zero", "self"):
             raise ValueError(f"{self.mode} does not support post-image scope.")
+        if self.suffix_width is not None:
+            if self.scope != "post" or self.suffix_width < 1:
+                raise ValueError("suffix_width requires scope='post' and positive width.")
 
 
 def head_residual_write(attn_module, head_slice, head_idx=None):
@@ -229,6 +233,8 @@ def _write_post(tensor, prompt, edit, key):
     else:
         donor = edit.donor[key].expand(len(tensor), *edit.donor[key].shape[1:])
         width = min(indices.size(1), donor.size(1))
+        if edit.suffix_width is not None:
+            width = min(width, edit.suffix_width)
         if not width:
             return
         indices = indices[:, -width:]
@@ -253,12 +259,12 @@ def _decompose(attn, data, native, prompt, edits, glyph, verify):
     dim, nh = attn.head_dim, head_count(attn)
     rows = torch.arange(b, device=native.device)
     ref = native[rows, positions].reshape(b, nh, dim)
-    q0, k, v = (data[name].view(b, length, -1, dim).transpose(1, 2) for name in "qkv")
-    queries, k = _rotate(attn, impl, q0, k, tables)
-    k, v = (impl.repeat_kv(x, attn.num_key_value_groups) for x in (k, v))
+    q0, k0, v = (data[name].view(b, length, -1, dim).transpose(1, 2) for name in "qkv")
+    queries, k = _rotate(attn, impl, q0, k0, tables)
+    k0_rep, k, v = (impl.repeat_kv(x, attn.num_key_value_groups) for x in (k0, k, v))
     q, q0 = (x[rows, :, positions].unsqueeze(2) for x in (queries, q0))
     vi = visual[:, None, :, None].expand(-1, nh, -1, dim)
-    kv, vv = (x.gather(2, vi) for x in (k, v))
+    kv_raw, kv, vv = (x.gather(2, vi) for x in (k0_rep, k, v))
     image_q = q.clone()
     changed = torch.zeros((b, nh), device=native.device, dtype=torch.bool)
     # Earlier queries get only post-scope edits. The final query composes both scopes.
@@ -350,7 +356,18 @@ def _decompose(attn, data, native, prompt, edits, glyph, verify):
             total[r, h] = vis[r, h] + text[r, h]
     # Unselected heads (including every self write) retain native SDPA rounding.
     updated = torch.where(changed[..., None], total.to(ref.dtype), ref)
-    result = dict(q=q, q_raw=q0, k_vis=kv, v_vis=vv, vis_ov=vis, text_ov=text,
+    # Guard against post all_attn silently overwriting a live clamp on the same layer/head/row.
+    clamp_edits = [e for e in edits if e.reference_row is not None]
+    if clamp_edits:
+        for post_edit in edits:
+            if post_edit.mode == "all_attn" and post_edit.scope == "post":
+                p_heads = set(range(nh)) if post_edit.heads is None else set(post_edit.heads)
+                for ce in clamp_edits:
+                    c_heads = set(range(nh)) if ce.heads is None else set(ce.heads)
+                    row_overlap = post_edit.row is None or ce.row is None or post_edit.row == ce.row
+                    if row_overlap and (p_heads & c_heads):
+                        raise ValueError("Overlapping post all_attn and live clamp on the same layer/head.")
+    result = dict(q=q, q_raw=q0, k_vis_raw=kv_raw, k_vis=kv, v_vis=vv, vis_ov=vis, text_ov=text,
                   head_out=vis + text, native_head=updated.float(),
                   vis_weights=weights.squeeze(2), vis_mass=weights.sum(-1).squeeze(2))
     if glyph is not None:
