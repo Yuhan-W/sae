@@ -24,7 +24,11 @@ def matched_names(selected):
 
 def _edit(heads, mode, donor=ALIGNED):
     scope = "post" if mode in ("v_vis", "k_vis", "mlp_replace", "all_attn") else "last"
-    return dict(heads=heads, mode=mode, donor=None if mode == "zero" else donor, scope=scope)
+    if mode in ("zero", "vis_zero", "text_zero"):
+        donor = None
+    elif mode == "mean_vis":
+        donor = "mean_vis"
+    return dict(heads=heads, mode=mode, donor=donor, scope=scope)
 
 
 def conditions(model):
@@ -123,8 +127,13 @@ def plan(cell, sets, donors):
         else:
             lo, hi = map(int, heads.split("-"))
             targets = dict(layers=range(lo, hi + 1))
-        items = plan_edit("head_zero" if mode == "zero" else mode,
-                          donors[donor] if donor else None, **targets, scope=edit["scope"])
+        parts = {"zero": "total", "vis_zero": "vis_only", "text_zero": "text_only"}
+        if mode in parts:
+            items = plan_edit("head_zero", part=parts[mode], **targets, scope=edit["scope"])
+        else:
+            if mode == "mean_vis":
+                mode, donor = "vis_ov", "mean_vis"
+            items = plan_edit(mode, donors[donor] if donor else None, **targets, scope=edit["scope"])
         for layer, item in items.items():
             result[layer].append(replace(item, reference_row=0) if donor == "clamp" else item)
     return dict(result)

@@ -32,7 +32,7 @@ common=(--dev-data "$DEV" --data "$OOD" --output "$OUT" --batch-size "${BATCH_SI
 date
 hostname
 nvidia-smi || true
-mkdir -p "$OUT"
+[[ -d "$OUT" ]] || mkdir -p "$OUT"
 # Preserve existing Phase 4 inputs. The runner authenticates their manifests and files.
 prepare_split() {
     (

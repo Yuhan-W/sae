@@ -1,0 +1,19 @@
+\begin{table}[t]
+\centering
+\caption{Confound-free live self-baseline clamping (\texttt{ood\_unseen}, Phase 4.1). Clamping \wordeight{} to its live unedited in-batch visual write zeroes \texttt{delta\_word8\_vis\_dla} across all 288 clamped trials and attenuates upstream margin shifts by 24.8--47.3\%, compared with $\le 3.5\%$ magnitude for five-draw random clamps.}
+\label{tab:clamping}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}lrccccc@{}}
+\toprule
+Path (Model, Upstream Edit) & $n$ & Acc (unb $\to$ clamp) & $\Delta M_{\mathrm{iw}}$ (unb $\to$ clamp) & Atten.\ (rnd5) & \wordeight{} $-$ rnd5 [95\% CI] & Exact $p$ \\
+\midrule
+Qwen2-VL, \texttt{L19--21} ($T_1\to T_0$) & 33 & 26/33 $\to$ 19/33 & $+$2.17 $\to$ $+$1.58 & 27.1\% (1.7\%) & $-$0.55 [$-$0.68, $-$0.43] & 0.016 \\
+Qwen2-VL, \texttt{t1\_suppress\_8} & 33 & 16/33 $\to$ 12/33 & $+$1.12 $\to$ $+$0.84 & 24.8\% (1.1\%) & $-$0.26 [$-$0.33, $-$0.21] & 0.125 \\
+\midrule
+Qwen2.5-VL, \texttt{T0} \suppeight{} & 48 & 30/48 $\to$ 38/48 & $-$1.97 $\to$ $-$1.12 & 43.3\% (2.0\%) & $+$0.81 [$+$0.71, $+$0.93] & 0.0078 \\
+Qwen2.5-VL, \texttt{T0} \texttt{L19--21} & 48 & 36/48 $\to$ 39/48 & $-$1.13 $\to$ $-$0.59 & 47.3\% (2.2\%) & $+$0.51 [$+$0.41, $+$0.61] & 0.250 \\
+Qwen2.5-VL, \uhard{} \suppeight{} & 48 & 11/48 $\to$ 15/48 & $-$1.54 $\to$ $-$0.98 & 35.9\% ($-$0.7\%) & $+$0.56 [$+$0.48, $+$0.65] & 0.125 \\
+Qwen2.5-VL, \uhard{} \texttt{L19--21} & 48 & 20/48 $\to$ 23/48 & $-$0.61 $\to$ $-$0.33 & 45.8\% (0.7\%) & $+$0.27 [$+$0.21, $+$0.34] & 0.250 \\
+\bottomrule
+\end{tabular}}
+\end{table}

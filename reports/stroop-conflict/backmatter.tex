@@ -1,0 +1,8 @@
+\subsection*{AI use statement}
+AI coding and writing assistants supported experiment orchestration, test verification, programmatic table generation, and manuscript editing. All reported quantitative findings are computed directly from archived experimental logs and verified against raw trial-level JSON records.
+
+\subsection*{Ethics statement}
+This study evaluates visual--textual conflict mechanisms on synthetic Stroop scenes and public benchmarks (\textsc{SCAM} and \textsc{MMStar}). Real-photograph stimuli exclude explicit or offensive object labels prior to sampling. Although targeted visual-write suppression can reduce susceptibility to typographic attacks in controlled tests, our interventions are intended for mechanistic analysis and do not constitute a deployed safety defense.
+
+\subsection*{Reproducibility statement}
+All model checkpoints, exact Hugging Face commit revisions, dataset seeds, SHA-256 manifest digests, intervention definitions, and statistical estimators are documented in Appendices~\ref{app:setup}--\ref{app:compute}. Every table in this manuscript is programmatically generated from committed \texttt{summary.json} and \texttt{per\_trial.json.gz} artifacts via \texttt{generate\_tables.py}, and the full offline test suite verifies hook identities, replay parity, dataset disjointness, and statistical formulas.

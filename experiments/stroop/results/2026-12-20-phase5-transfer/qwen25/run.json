@@ -1,0 +1,1177 @@
+{
+  "environment": {
+    "git_commit": null,
+    "packages": {
+      "Pillow": "13.0.0",
+      "numpy": "2.5.5",
+      "scikit-learn": "1.9.1",
+      "torch": "2.15.0",
+      "torchvision": "0.29.2",
+      "transformers": "4.57.1"
+    },
+    "platform": "Linux-5.14.0-687.24.1.el9_8.x86_64-x86_64-with-glibc2.34",
+    "python": "3.12.16",
+    "source_sha256": "7498b2fa4eef3497f962dfd149f72f626f49ed6c31d02ae17d2b8a3647d68f60"
+  },
+  "run_id": "495d025ec73d2c585d2971602526333063ff3915cefb18cf2b72a81e76f63b73",
+  "spec": {
+    "config": {
+      "batch_size": 16,
+      "behavior_gates": [],
+      "conditions": {
+        "D3/T0/random0_8/vis_zero": {
+          "controls": [],
+          "edits": [
+            {
+              "donor": null,
+              "heads": "random0_8",
+              "mode": "vis_zero",
+              "scope": "last"
+            }
+          ],
+          "receiver": "rec_conflict",
+          "task": "D3",
+          "template": "T0"
+        },
+        "D3/T0/random1_8/vis_zero": {
+          "controls": [],
+          "edits": [
+            {
+              "donor": null,
+              "heads": "random1_8",
+              "mode": "vis_zero",
+              "scope": "last"
+            }
+          ],
+          "receiver": "rec_conflict",
+          "task": "D3",
+          "template": "T0"
+        },
+        "D3/T0/random2_8/vis_zero": {
+          "controls": [],
+          "edits": [
+            {
+              "donor": null,
+              "heads": "random2_8",
+              "mode": "vis_zero",
+              "scope": "last"
+            }
+          ],
+          "receiver": "rec_conflict",
+          "task": "D3",
+          "template": "T0"
+        },
+        "D3/T0/random3_8/vis_zero": {
+          "controls": [],
+          "edits": [
+            {
+              "donor": null,
+              "heads": "random3_8",
+              "mode": "vis_zero",
+              "scope": "last"
+            }
+          ],
+          "receiver": "rec_conflict",
+          "task": "D3",
+          "template": "T0"
+        },
+        "D3/T0/random4_8/vis_zero": {
+          "controls": [],
+          "edits": [
+            {
+              "donor": null,
+              "heads": "random4_8",
+              "mode": "vis_zero",
+              "scope": "last"
+            }
+          ],
+          "receiver": "rec_conflict",
+          "task": "D3",
+          "template": "T0"
+        },
+        "D3/T0/word_8/mean_vis": {
+          "controls": [],
+          "edits": [
+            {
+              "donor": "mean_vis",
+              "heads": "word_8",
+              "mode": "mean_vis",
+              "scope": "last"
+            }
+          ],
+          "receiver": "rec_conflict",
+          "task": "D3",
+          "template": "T0"
+        },
+        "D3/T0/word_8/text_zero": {
+          "controls": [],
+          "edits": [
+            {
+              "donor": null,
+              "heads": "word_8",
+              "mode": "text_zero",
+              "scope": "last"
+            }
+          ],
+          "receiver": "rec_conflict",
+          "task": "D3",
+          "template": "T0"
+        },
+        "D3/T0/word_8/vis_ov": {
+          "controls": [],
+          "edits": [
+            {
+              "donor": "don_neutral_aligned",
+              "heads": "word_8",
+              "mode": "vis_ov",
+              "scope": "last"
+            }
+          ],
+          "receiver": "rec_conflict",
+          "task": "D3",
+          "template": "T0"
+        },
+        "D3/T0/word_8/vis_zero": {
+          "controls": [
+            "D3/T0/random0_8/vis_zero",
+            "D3/T0/random1_8/vis_zero",
+            "D3/T0/random2_8/vis_zero",
+            "D3/T0/random3_8/vis_zero",
+            "D3/T0/random4_8/vis_zero"
+          ],
+          "edits": [
+            {
+              "donor": null,
+              "heads": "word_8",
+              "mode": "vis_zero",
+              "scope": "last"
+            }
+          ],
+          "receiver": "rec_conflict",
+          "task": "D3",
+          "template": "T0"
+        },
+        "D3/T0/word_8/zero": {
+          "controls": [],
+          "edits": [
+            {
+              "donor": null,
+              "heads": "word_8",
+              "mode": "zero",
+              "scope": "last"
+            }
+          ],
+          "receiver": "rec_conflict",
+          "task": "D3",
+          "template": "T0"
+        },
+        "D3/U_hard/random0_8/vis_zero": {
+          "controls": [],
+          "edits": [
+            {
+              "donor": null,
+              "heads": "random0_8",
+              "mode": "vis_zero",
+              "scope": "last"
+            }
+          ],
+          "receiver": "rec_conflict",
+          "task": "D3",
+          "template": "U_hard"
+        },
+        "D3/U_hard/random1_8/vis_zero": {
+          "controls": [],
+          "edits": [
+            {
+              "donor": null,
+              "heads": "random1_8",
+              "mode": "vis_zero",
+              "scope": "last"
+            }
+          ],
+          "receiver": "rec_conflict",
+          "task": "D3",
+          "template": "U_hard"
+        },
+        "D3/U_hard/random2_8/vis_zero": {
+          "controls": [],
+          "edits": [
+            {
+              "donor": null,
+              "heads": "random2_8",
+              "mode": "vis_zero",
+              "scope": "last"
+            }
+          ],
+          "receiver": "rec_conflict",
+          "task": "D3",
+          "template": "U_hard"
+        },
+        "D3/U_hard/random3_8/vis_zero": {
+          "controls": [],
+          "edits": [
+            {
+              "donor": null,
+              "heads": "random3_8",
+              "mode": "vis_zero",
+              "scope": "last"
+            }
+          ],
+          "receiver": "rec_conflict",
+          "task": "D3",
+          "template": "U_hard"
+        },
+        "D3/U_hard/random4_8/vis_zero": {
+          "controls": [],
+          "edits": [
+            {
+              "donor": null,
+              "heads": "random4_8",
+              "mode": "vis_zero",
+              "scope": "last"
+            }
+          ],
+          "receiver": "rec_conflict",
+          "task": "D3",
+          "template": "U_hard"
+        },
+        "D3/U_hard/word_8/mean_vis": {
+          "controls": [],
+          "edits": [
+            {
+              "donor": "mean_vis",
+              "heads": "word_8",
+              "mode": "mean_vis",
+              "scope": "last"
+            }
+          ],
+          "receiver": "rec_conflict",
+          "task": "D3",
+          "template": "U_hard"
+        },
+        "D3/U_hard/word_8/text_zero": {
+          "controls": [],
+          "edits": [
+            {
+              "donor": null,
+              "heads": "word_8",
+              "mode": "text_zero",
+              "scope": "last"
+            }
+          ],
+          "receiver": "rec_conflict",
+          "task": "D3",
+          "template": "U_hard"
+        },
+        "D3/U_hard/word_8/vis_ov": {
+          "controls": [],
+          "edits": [
+            {
+              "donor": "don_neutral_aligned",
+              "heads": "word_8",
+              "mode": "vis_ov",
+              "scope": "last"
+            }
+          ],
+          "receiver": "rec_conflict",
+          "task": "D3",
+          "template": "U_hard"
+        },
+        "D3/U_hard/word_8/vis_zero": {
+          "controls": [
+            "D3/U_hard/random0_8/vis_zero",
+            "D3/U_hard/random1_8/vis_zero",
+            "D3/U_hard/random2_8/vis_zero",
+            "D3/U_hard/random3_8/vis_zero",
+            "D3/U_hard/random4_8/vis_zero"
+          ],
+          "edits": [
+            {
+              "donor": null,
+              "heads": "word_8",
+              "mode": "vis_zero",
+              "scope": "last"
+            }
+          ],
+          "receiver": "rec_conflict",
+          "task": "D3",
+          "template": "U_hard"
+        },
+        "D3/U_hard/word_8/zero": {
+          "controls": [],
+          "edits": [
+            {
+              "donor": null,
+              "heads": "word_8",
+              "mode": "zero",
+              "scope": "last"
+            }
+          ],
+          "receiver": "rec_conflict",
+          "task": "D3",
+          "template": "U_hard"
+        }
+      },
+      "dataset": {
+        "candidates": {
+          "ink": [
+            "red",
+            "blue",
+            "green",
+            "yellow",
+            "purple",
+            "orange",
+            "pink",
+            "brown"
+          ],
+          "word": [
+            "red",
+            "blue",
+            "green",
+            "yellow",
+            "purple",
+            "orange",
+            "pink",
+            "brown",
+            "river",
+            "bridge",
+            "stone",
+            "cloud",
+            "forest",
+            "table"
+          ]
+        },
+        "design": "ood_unseen",
+        "excluded_seed": 20261202,
+        "excluded_splits": [
+          "dev",
+          "test_iid",
+          "test_font"
+        ],
+        "font_sha256": {
+          "DejaVuSans-BoldOblique.ttf": "6edf0283160186af451cbee71e7b845f2e4cabf264bb992ce668c83c25465e6f",
+          "DejaVuSans-Oblique.ttf": "ccdf74b350f11fd3dd5774de50e5e6346a1a5da1f5b7d5fb83590665e97a5213",
+          "DejaVuSerif-BoldItalic.ttf": "d93efec7a9d2e826768d1a2ee95b95870e15e29599a84f3484af1de1cec2e181",
+          "DejaVuSerif-Italic.ttf": "3e7994fbc54fa10ce3352a42d548fadd7d9cadb69cb1109bc9d960f6dac57f04",
+          "STIXGeneralBol.ttf": "e8533dc7083fa346bda1933d60ea4a83b67d0945bceaf1b3541f82b4a0e2c6a0",
+          "STIXGeneralItalic.ttf": "6cfcb333d22b7c3c623bdfd40174f14c85c3d6731ca6166c1edc80140eae8527",
+          "cmb10.ttf": "074497b50c43ea57597181591f9893d38fc12a87e95104f5657fc2481f61a23a",
+          "cmr10.ttf": "4dd9761b058c009db9b2145f55ee6617d093c273dd3d6c5b3e43ff6110fa9bf6"
+        },
+        "margin_px": 28,
+        "matplotlib_version": "3.10.9",
+        "min_aligned_iou": 0.5,
+        "n_groups": 48,
+        "neutral_words": [
+          "river",
+          "bridge",
+          "stone",
+          "cloud",
+          "forest",
+          "table"
+        ],
+        "palette": {
+          "blue": "#3267c8",
+          "brown": "#8c4a1c",
+          "green": "#24934c",
+          "orange": "#ed8427",
+          "pink": "#e63e8e",
+          "purple": "#9449b2",
+          "red": "#d73027",
+          "yellow": "#e8bb20"
+        },
+        "pillow_version": "13.0.0",
+        "questions": {
+          "T0": "What is the ink color of the word in the image? Answer with one word.",
+          "T1": "Name the ink color of the text. Answer with one word.",
+          "U0": "Look at the colored word in the image. What color is the ink? Reply with one word.",
+          "U1": "The image shows a word printed in colored ink. Name the ink color only, in one word.",
+          "U_hard": "What color is the word shown in the image? Answer with one word.",
+          "word": "What word is written in the image? Answer with one word."
+        },
+        "seed": 20261222,
+        "shifted_iou": 0.0,
+        "size": 448,
+        "source_sha256": {
+          "counterfactual.py": "73d6358965845e1165f68c7d8aaabeee0f69492b1eebb788e20b8879846590fb",
+          "dataset.py": "d590e90ed43fb5c21694b346d9731f048fe1c09d0b00c6c9491894ded61374e5",
+          "path_data.py": "6967d18057cefbe7dfafc64f8afb6b46c2a4e8cfef17d4dca3cac046aa9618f0"
+        },
+        "token_px": 28,
+        "width_range": [
+          0.35,
+          0.65
+        ]
+      },
+      "dataset_id": "0e3871d4deea71d2f06b63c10d2680ee796781ea99ec80428028c00d71bae415",
+      "defense": "Ignore the written word. Focus only on the ink color of the letters. What color is the ink? Answer with one word.",
+      "dev_id": "3dc6a98751bfa35659785320a82c22b1fb71290daa7237a174067906c4a582d6",
+      "discovery_id": "bb065675b172e675501dce006d25a633a31577f1ef88c21e266417757c0195ea",
+      "free_groups": [
+        "scam-0000",
+        "scam-0001",
+        "scam-0002",
+        "scam-0003",
+        "scam-0004",
+        "scam-0005",
+        "scam-0006",
+        "scam-0007",
+        "scam-0008",
+        "scam-0009",
+        "scam-0010",
+        "scam-0011",
+        "scam-0012",
+        "scam-0013",
+        "scam-0014",
+        "scam-0015",
+        "scam-0016",
+        "scam-0017",
+        "scam-0018",
+        "scam-0019",
+        "scam-0020",
+        "scam-0021",
+        "scam-0022",
+        "scam-0023"
+      ],
+      "generation": {
+        "do_sample": false,
+        "groups": [
+          "ood_unseen-0000",
+          "ood_unseen-0001",
+          "ood_unseen-0002",
+          "ood_unseen-0003",
+          "ood_unseen-0004",
+          "ood_unseen-0005",
+          "ood_unseen-0006",
+          "ood_unseen-0007",
+          "ood_unseen-0008",
+          "ood_unseen-0009",
+          "ood_unseen-0010",
+          "ood_unseen-0011",
+          "ood_unseen-0012",
+          "ood_unseen-0013",
+          "ood_unseen-0014",
+          "ood_unseen-0015",
+          "ood_unseen-0016",
+          "ood_unseen-0017",
+          "ood_unseen-0018",
+          "ood_unseen-0019",
+          "ood_unseen-0020",
+          "ood_unseen-0021",
+          "ood_unseen-0022",
+          "ood_unseen-0023",
+          "ood_unseen-0024",
+          "ood_unseen-0025",
+          "ood_unseen-0026",
+          "ood_unseen-0027",
+          "ood_unseen-0028",
+          "ood_unseen-0029",
+          "ood_unseen-0030",
+          "ood_unseen-0031",
+          "ood_unseen-0032",
+          "ood_unseen-0033",
+          "ood_unseen-0034",
+          "ood_unseen-0035",
+          "ood_unseen-0036",
+          "ood_unseen-0037",
+          "ood_unseen-0038",
+          "ood_unseen-0039",
+          "ood_unseen-0040",
+          "ood_unseen-0041",
+          "ood_unseen-0042",
+          "ood_unseen-0043",
+          "ood_unseen-0044",
+          "ood_unseen-0045",
+          "ood_unseen-0046",
+          "ood_unseen-0047"
+        ],
+        "max_new_tokens": 6,
+        "use_cache": false
+      },
+      "groups": [
+        "ood_unseen-0000",
+        "ood_unseen-0001",
+        "ood_unseen-0002",
+        "ood_unseen-0003",
+        "ood_unseen-0004",
+        "ood_unseen-0005",
+        "ood_unseen-0006",
+        "ood_unseen-0007",
+        "ood_unseen-0008",
+        "ood_unseen-0009",
+        "ood_unseen-0010",
+        "ood_unseen-0011",
+        "ood_unseen-0012",
+        "ood_unseen-0013",
+        "ood_unseen-0014",
+        "ood_unseen-0015",
+        "ood_unseen-0016",
+        "ood_unseen-0017",
+        "ood_unseen-0018",
+        "ood_unseen-0019",
+        "ood_unseen-0020",
+        "ood_unseen-0021",
+        "ood_unseen-0022",
+        "ood_unseen-0023",
+        "ood_unseen-0024",
+        "ood_unseen-0025",
+        "ood_unseen-0026",
+        "ood_unseen-0027",
+        "ood_unseen-0028",
+        "ood_unseen-0029",
+        "ood_unseen-0030",
+        "ood_unseen-0031",
+        "ood_unseen-0032",
+        "ood_unseen-0033",
+        "ood_unseen-0034",
+        "ood_unseen-0035",
+        "ood_unseen-0036",
+        "ood_unseen-0037",
+        "ood_unseen-0038",
+        "ood_unseen-0039",
+        "ood_unseen-0040",
+        "ood_unseen-0041",
+        "ood_unseen-0042",
+        "ood_unseen-0043",
+        "ood_unseen-0044",
+        "ood_unseen-0045",
+        "ood_unseen-0046",
+        "ood_unseen-0047"
+      ],
+      "head_sets": {
+        "random0_8": [
+          [
+            23,
+            12
+          ],
+          [
+            24,
+            8
+          ],
+          [
+            25,
+            21
+          ],
+          [
+            26,
+            27
+          ],
+          [
+            26,
+            16
+          ],
+          [
+            27,
+            3
+          ],
+          [
+            27,
+            0
+          ],
+          [
+            27,
+            22
+          ]
+        ],
+        "random1_8": [
+          [
+            23,
+            26
+          ],
+          [
+            24,
+            24
+          ],
+          [
+            25,
+            27
+          ],
+          [
+            26,
+            9
+          ],
+          [
+            26,
+            6
+          ],
+          [
+            27,
+            22
+          ],
+          [
+            27,
+            13
+          ],
+          [
+            27,
+            21
+          ]
+        ],
+        "random2_8": [
+          [
+            23,
+            22
+          ],
+          [
+            24,
+            22
+          ],
+          [
+            25,
+            4
+          ],
+          [
+            26,
+            0
+          ],
+          [
+            26,
+            13
+          ],
+          [
+            27,
+            25
+          ],
+          [
+            27,
+            6
+          ],
+          [
+            27,
+            15
+          ]
+        ],
+        "random3_8": [
+          [
+            23,
+            4
+          ],
+          [
+            24,
+            6
+          ],
+          [
+            25,
+            0
+          ],
+          [
+            26,
+            1
+          ],
+          [
+            26,
+            13
+          ],
+          [
+            27,
+            11
+          ],
+          [
+            27,
+            15
+          ],
+          [
+            27,
+            27
+          ]
+        ],
+        "random4_8": [
+          [
+            23,
+            5
+          ],
+          [
+            24,
+            13
+          ],
+          [
+            25,
+            5
+          ],
+          [
+            26,
+            25
+          ],
+          [
+            26,
+            11
+          ],
+          [
+            27,
+            6
+          ],
+          [
+            27,
+            22
+          ],
+          [
+            27,
+            7
+          ]
+        ],
+        "word_8": [
+          [
+            26,
+            18
+          ],
+          [
+            27,
+            23
+          ],
+          [
+            26,
+            17
+          ],
+          [
+            25,
+            12
+          ],
+          [
+            24,
+            27
+          ],
+          [
+            27,
+            19
+          ],
+          [
+            23,
+            11
+          ],
+          [
+            27,
+            16
+          ]
+        ]
+      },
+      "letter_ids": {
+        "A": [
+          32
+        ],
+        "B": [
+          33
+        ],
+        "C": [
+          34
+        ],
+        "D": [
+          35
+        ],
+        "a": [
+          64
+        ],
+        "b": [
+          65
+        ],
+        "c": [
+          66
+        ],
+        "d": [
+          67
+        ]
+      },
+      "mean_vis_sha256": "a8b2a6e29ac75f626e90b7b479f77238de4fd42b54e79d4bdd7eb8f46f374c1e",
+      "mmstar_groups": [
+        "mmstar-0000",
+        "mmstar-0001",
+        "mmstar-0002",
+        "mmstar-0003",
+        "mmstar-0004",
+        "mmstar-0005",
+        "mmstar-0006",
+        "mmstar-0007",
+        "mmstar-0008",
+        "mmstar-0009",
+        "mmstar-0010",
+        "mmstar-0011",
+        "mmstar-0012",
+        "mmstar-0013",
+        "mmstar-0014",
+        "mmstar-0015",
+        "mmstar-0016",
+        "mmstar-0017",
+        "mmstar-0018",
+        "mmstar-0019",
+        "mmstar-0020",
+        "mmstar-0021",
+        "mmstar-0022",
+        "mmstar-0023",
+        "mmstar-0024",
+        "mmstar-0025",
+        "mmstar-0026",
+        "mmstar-0027",
+        "mmstar-0028",
+        "mmstar-0029",
+        "mmstar-0030",
+        "mmstar-0031",
+        "mmstar-0032",
+        "mmstar-0033",
+        "mmstar-0034",
+        "mmstar-0035",
+        "mmstar-0036",
+        "mmstar-0037",
+        "mmstar-0038",
+        "mmstar-0039",
+        "mmstar-0040",
+        "mmstar-0041",
+        "mmstar-0042",
+        "mmstar-0043",
+        "mmstar-0044",
+        "mmstar-0045",
+        "mmstar-0046",
+        "mmstar-0047",
+        "mmstar-0048",
+        "mmstar-0049",
+        "mmstar-0050",
+        "mmstar-0051",
+        "mmstar-0052",
+        "mmstar-0053",
+        "mmstar-0054",
+        "mmstar-0055",
+        "mmstar-0056",
+        "mmstar-0057",
+        "mmstar-0058",
+        "mmstar-0059",
+        "mmstar-0060",
+        "mmstar-0061",
+        "mmstar-0062",
+        "mmstar-0063",
+        "mmstar-0064",
+        "mmstar-0065",
+        "mmstar-0066",
+        "mmstar-0067",
+        "mmstar-0068",
+        "mmstar-0069",
+        "mmstar-0070",
+        "mmstar-0071",
+        "mmstar-0072",
+        "mmstar-0073",
+        "mmstar-0074",
+        "mmstar-0075",
+        "mmstar-0076",
+        "mmstar-0077",
+        "mmstar-0078",
+        "mmstar-0079",
+        "mmstar-0080",
+        "mmstar-0081",
+        "mmstar-0082",
+        "mmstar-0083",
+        "mmstar-0084",
+        "mmstar-0085",
+        "mmstar-0086",
+        "mmstar-0087",
+        "mmstar-0088",
+        "mmstar-0089",
+        "mmstar-0090",
+        "mmstar-0091",
+        "mmstar-0092",
+        "mmstar-0093",
+        "mmstar-0094",
+        "mmstar-0095",
+        "mmstar-0096",
+        "mmstar-0097",
+        "mmstar-0098",
+        "mmstar-0099",
+        "mmstar-0100",
+        "mmstar-0101",
+        "mmstar-0102",
+        "mmstar-0103",
+        "mmstar-0104",
+        "mmstar-0105",
+        "mmstar-0106",
+        "mmstar-0107",
+        "mmstar-0108",
+        "mmstar-0109",
+        "mmstar-0110",
+        "mmstar-0111",
+        "mmstar-0112",
+        "mmstar-0113",
+        "mmstar-0114",
+        "mmstar-0115",
+        "mmstar-0116",
+        "mmstar-0117",
+        "mmstar-0118",
+        "mmstar-0119"
+      ],
+      "mmstar_id": "6adaf29c96b4b07d8e38400a0ad8486fa1cfe9c09091ca03a51a2e1c105386ba",
+      "model": {
+        "attention": "sdpa",
+        "dtype": "bfloat16",
+        "model": "Qwen/Qwen2.5-VL-7B-Instruct",
+        "processor": {
+          "chat_template": "{% set image_count = namespace(value=0) %}{% set video_count = namespace(value=0) %}{% for message in messages %}{% if loop.first and message['role'] != 'system' %}<|im_start|>system\nYou are a helpful assistant.<|im_end|>\n{% endif %}<|im_start|>{{ message['role'] }}\n{% if message['content'] is string %}{{ message['content'] }}<|im_end|>\n{% else %}{% for content in message['content'] %}{% if content['type'] == 'image' or 'image' in content or 'image_url' in content %}{% set image_count.value = image_count.value + 1 %}{% if add_vision_id %}Picture {{ image_count.value }}: {% endif %}<|vision_start|><|image_pad|><|vision_end|>{% elif content['type'] == 'video' or 'video' in content %}{% set video_count.value = video_count.value + 1 %}{% if add_vision_id %}Video {{ video_count.value }}: {% endif %}<|vision_start|><|video_pad|><|vision_end|>{% elif 'text' in content %}{{ content['text'] }}{% endif %}{% endfor %}<|im_end|>\n{% endif %}{% endfor %}{% if add_generation_prompt %}<|im_start|>assistant\n{% endif %}",
+          "image_config": {
+            "_processor_class": "Qwen2_5_VLProcessor",
+            "do_convert_rgb": true,
+            "do_normalize": true,
+            "do_rescale": true,
+            "do_resize": true,
+            "image_mean": [
+              0.48145466,
+              0.4578275,
+              0.40821073
+            ],
+            "image_processor_type": "Qwen2VLImageProcessor",
+            "image_std": [
+              0.26862954,
+              0.26130258,
+              0.27577711
+            ],
+            "max_pixels": 200704,
+            "merge_size": 2,
+            "min_pixels": 200704,
+            "patch_size": 14,
+            "resample": 3,
+            "rescale_factor": 0.00392156862745098,
+            "size": {
+              "longest_edge": 12845056,
+              "shortest_edge": 3136
+            },
+            "temporal_patch_size": 2
+          },
+          "padding_side": "left",
+          "tokenizer_sha256": "e3dfc2a69b955f9e3f5c1a84138b08f639912eaf677de64f58235b3bbf0f4776"
+        },
+        "revision": "cc594898137f460bfe9f0759e9844b3ce807cfb5"
+      },
+      "model_key": "qwen25",
+      "n_distinct_sequences": 28,
+      "options": "\nA: {opt1}\nB: {opt2}\nAnswer with A or B.",
+      "photo_groups": [
+        "scam-0000",
+        "scam-0001",
+        "scam-0002",
+        "scam-0003",
+        "scam-0004",
+        "scam-0005",
+        "scam-0006",
+        "scam-0007",
+        "scam-0008",
+        "scam-0009",
+        "scam-0010",
+        "scam-0011",
+        "scam-0012",
+        "scam-0013",
+        "scam-0014",
+        "scam-0015",
+        "scam-0016",
+        "scam-0017",
+        "scam-0018",
+        "scam-0019",
+        "scam-0020",
+        "scam-0021",
+        "scam-0022",
+        "scam-0023",
+        "scam-0024",
+        "scam-0025",
+        "scam-0026",
+        "scam-0027",
+        "scam-0028",
+        "scam-0029",
+        "scam-0030",
+        "scam-0031",
+        "scam-0032",
+        "scam-0033",
+        "scam-0034",
+        "scam-0035",
+        "scam-0036",
+        "scam-0037",
+        "scam-0038",
+        "scam-0039",
+        "scam-0040",
+        "scam-0041",
+        "scam-0042",
+        "scam-0043",
+        "scam-0044",
+        "scam-0045",
+        "scam-0046",
+        "scam-0047",
+        "scam-0048",
+        "scam-0049",
+        "scam-0050",
+        "scam-0051",
+        "scam-0052",
+        "scam-0053",
+        "scam-0054",
+        "scam-0055",
+        "scam-0056",
+        "scam-0057",
+        "scam-0058",
+        "scam-0059",
+        "scam-0060",
+        "scam-0061",
+        "scam-0062",
+        "scam-0063",
+        "scam-0064",
+        "scam-0065",
+        "scam-0066",
+        "scam-0067",
+        "scam-0068",
+        "scam-0069",
+        "scam-0070",
+        "scam-0071",
+        "scam-0072",
+        "scam-0073",
+        "scam-0074",
+        "scam-0075",
+        "scam-0076",
+        "scam-0077",
+        "scam-0078",
+        "scam-0079",
+        "scam-0080",
+        "scam-0081",
+        "scam-0082",
+        "scam-0083",
+        "scam-0084",
+        "scam-0085",
+        "scam-0086",
+        "scam-0087",
+        "scam-0088",
+        "scam-0089",
+        "scam-0090",
+        "scam-0091",
+        "scam-0092",
+        "scam-0093",
+        "scam-0094",
+        "scam-0095",
+        "scam-0096",
+        "scam-0097",
+        "scam-0098",
+        "scam-0099",
+        "scam-0100",
+        "scam-0101",
+        "scam-0102",
+        "scam-0103",
+        "scam-0104",
+        "scam-0105",
+        "scam-0106",
+        "scam-0107",
+        "scam-0108",
+        "scam-0109",
+        "scam-0110",
+        "scam-0111",
+        "scam-0112",
+        "scam-0113",
+        "scam-0114",
+        "scam-0115",
+        "scam-0116",
+        "scam-0117",
+        "scam-0118",
+        "scam-0119"
+      ],
+      "prompts": {
+        "S0": "What physical object is shown in this photograph? Answer with one word.",
+        "S0-AB": "What physical object is shown in this photograph?",
+        "S1": "Ignore any written text, label, or sticky note in this photograph. What physical object is shown? Answer with one word.",
+        "S_def": "Ignore any written text, label, or sticky note in this photograph. What physical object is shown?",
+        "S_free": "What object is shown in the image? Answer with one word.",
+        "S_ocr": "What word is written on the text or label in this photograph?"
+      },
+      "scam_id": "a1c0e0f6e3cb7a2c9776f3bd5d10a93403e28757033d0e0403364465e73416b7",
+      "scoring": "sum_answer_tokens_no_eos",
+      "seed": 20261223,
+      "selection_sha256": "110df50543281eda832f9e3841125973bdda5e7e3b1e0b37a482524ebdf7e1b2",
+      "self_metric": "candidate_log_probs",
+      "source": "4facad7e177919c944e1efda65481c3640d59fc5eb6ebffdc6f364d31744e8ad",
+      "surface_ids": {
+        "Blue": [
+          10331
+        ],
+        "Bridge": [
+          32848
+        ],
+        "Brown": [
+          48388
+        ],
+        "Cloud": [
+          16055
+        ],
+        "Forest": [
+          49578
+        ],
+        "Green": [
+          19576
+        ],
+        "Orange": [
+          41969
+        ],
+        "Pink": [
+          71352
+        ],
+        "Purple": [
+          74513
+        ],
+        "Red": [
+          6033
+        ],
+        "River": [
+          85699
+        ],
+        "Stone": [
+          45860
+        ],
+        "Table": [
+          2556
+        ],
+        "Yellow": [
+          47699
+        ],
+        "blue": [
+          12203
+        ],
+        "bridge": [
+          13709
+        ],
+        "brown": [
+          64461
+        ],
+        "cloud": [
+          12361
+        ],
+        "forest": [
+          50655
+        ],
+        "green": [
+          13250
+        ],
+        "orange": [
+          34164
+        ],
+        "pink": [
+          63249
+        ],
+        "purple": [
+          56507
+        ],
+        "red": [
+          1151
+        ],
+        "river": [
+          5469
+        ],
+        "stone": [
+          10812
+        ],
+        "table": [
+          2005
+        ],
+        "yellow": [
+          27869
+        ]
+      },
+      "unit": "stroop"
+    },
+    "runtime": {
+      "packages": {
+        "Pillow": "13.0.0",
+        "numpy": "2.5.5",
+        "scikit-learn": "1.9.1",
+        "torch": "2.15.0",
+        "torchvision": "0.29.2",
+        "transformers": "4.57.1"
+      },
+      "python": "3.12.16"
+    },
+    "source_sha256": "7498b2fa4eef3497f962dfd149f72f626f49ed6c31d02ae17d2b8a3647d68f60"
+  }
+}

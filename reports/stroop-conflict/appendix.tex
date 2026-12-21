@@ -1,0 +1,92 @@
+\section{Experimental Setup, Checkpoints, and Dataset Provenance}
+\label{app:setup}
+\paragraph{Pinned checkpoints.}
+All experiments evaluate unmodified open-weight checkpoints in BF16 with scaled dot-product attention (SDPA):
+\begin{itemize}
+    \item \texttt{Qwen/Qwen2-VL-7B-Instruct} (28 decoder layers, 28 query heads, 4 KV groups, $d_h=128$, $16\times 16$ merged visual tokens on $448\times 448$ images), revision \texttt{\small eed13092ef92e448dd6875b2a00151bd3f7db0ac}.
+    \item \texttt{Qwen/Qwen2.5-VL-7B-Instruct} (matching decoder width and head geometry), revision \texttt{\small cc594898137f460bfe9f0759e9844b3ce807cfb5}.
+    \item \texttt{HuggingFaceM4/Idefics3-8B-Llama3} (32 decoder layers, 32 query heads, 8 KV groups, $d_h=128$, fixed single-tile 169 visual tokens with \texttt{do\_image\_splitting=False}), revision \texttt{\small fddb4ff79181e55a994674777e06cd5456ce3dc3}.
+\end{itemize}
+
+\paragraph{Dataset splits and disjointness invariants.}
+Every confirmatory split enforces exact SHA-256 manifest hashing and strict exclusion of prior glyph-center coordinates $(c_x, c_y)$:
+\begin{enumerate}
+    \item \textbf{Phases 0--3 (\texttt{seed 20261202}):} 6 colors (\texttt{red, green, blue, yellow, purple, orange}), 6 IID fonts, 6 unseen test fonts, 180 incongruent trials per test split, plus 3D-tilted, shadowed, textured OOD renders.
+    \item \textbf{Phase 3.5 (\texttt{confirm\_fresh\_seed20261221}):} 36 independent 6-variant groups ($216$ images + $216$ masks, manifest ID \nolinkurl{fc074da0...}), excluding all \texttt{seed 20261202} glyph centers; aligned neutral donors achieve mean glyph-token $\mathrm{IoU} = 0.757$ (range $0.500\text{--}1.000$), while shifted neutral donors have $\mathrm{IoU} = 0.000$ on all 36/36 scenes.
+    \item \textbf{Phases 4 and 4.1 (\texttt{dev\_path\_seed20261220}, \texttt{ood\_unseen\_seed20261222}):} 30 IID discovery scenes (manifest ID \nolinkurl{bee05972...}) and 48 unseen-domain scenes (manifest ID \nolinkurl{101071bf...}) spanning 8 unseen fonts, 2 unseen colors (\texttt{pink}, \texttt{brown}; 24 classic / 16 visible unseen / 8 donor-only unseen), 6 unseen neutral words, and 3 unseen prompts (\texttt{U0}, \texttt{U1}, \uhard{}).
+    \item \textbf{Phase 5 (\texttt{seed 20261223}):} Expanded 120-group \texttt{dev\_path\_ext} (verbatim 30-group \texttt{dev\_path} prefix + 90 new scenes) paired with 48 brand-new \texttt{ood\_fresh} scenes excluding glyph centers from all four prior splits; \textsc{SCAM} (\texttt{BLISS-e-V/SCAM} rev.\ \nolinkurl{8c674f50...}, $n=120$ main + $24$ disjoint calibration items across 144 distinct object categories); and \textsc{MMStar} (\texttt{Lin-Chen/MMStar} rev.\ \nolinkurl{bc98d668...}, $n=120$ deduplicated image payloads, 20 per category, 30 per option letter).
+\end{enumerate}
+
+\paragraph{Prompt templates.}
+Synthetic Stroop prompts span \texttt{T0} (\emph{``What color is the ink of the word? Answer with one word.''}), \texttt{T1} (\emph{``State only the color of the letters, ignoring what the word says. Answer with one word.''}), unseen prompts \texttt{U0}, \texttt{U1}, \uhard{} (eliciting stronger printed-word conflict), and a prompt-defense control (\emph{``Ignore the written word. Focus only on the ink color of the letters. What color is the ink? Answer with one word.''}). Real-photograph \textsc{SCAM} prompts pair binary order-balanced questions (\texttt{S0-AB}: \emph{``What physical object is shown in this photograph?''}, \texttt{S\_def}: \emph{``Ignore any written text, label, or sticky note in this photograph. What physical object is shown?''}, \texttt{S\_ocr}: \emph{``What word is written on the text or label in this photograph?''}) with candidate-free naming (\texttt{S\_free}: \emph{``What object is shown in the image? Answer with one word.''}).
+
+\section{Matryoshka SAE Geometry and Phase 3.5 Visual Overview}
+\label{app:sae}
+At \texttt{c24}, comparing Matryoshka \texttt{W} (prefix weight 0.1), Matryoshka \texttt{M0.8}, standard TopK, and FVU-matched TopK \texttt{T} demonstrates that FVU alone does not predict geometric alignment with the causal ink subspace: \texttt{W} passes 12/12 alignment criteria ($\cos(\text{SAE}_4, \text{PCA}_1) = 0.938\text{--}0.963$) and recovers 91--99\% of raw residual ink edits, compared with 10/12 for \texttt{M0.8}, 4/12 for TopK, and 0/12 (70--76\% edit recovery) for FVU-matched TopK \texttt{T} (Figure~\ref{fig:sae}). Figure~\ref{fig:p35} visualizes the Phase 3.5 bilinear decomposition, task specificity, and cross-model K/V swap dissection.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.94\linewidth]{figures/fig3_sae_head_bridge.png}
+\caption{Matryoshka \texttt{W} SAE alignment at \texttt{c24} versus TopK controls and cosine overlap between pre-\texttt{c24} attention head writes and the four ink decoder columns.}
+\label{fig:sae}
+\end{figure}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.94\linewidth]{figures/fig4_counterfactual_and_crossmodel.png}
+\caption{Phase 3.5 visual summary: exact bilinear visual-value versus attention-weight decomposition, tri-color $B\to C$ and $N\to C$ counterfactual margins, task-specificity controls, and dissection of the cross-model visual K/V swap divergence.}
+\label{fig:p35}
+\end{figure}
+
+\section{Cross-Model K/V Swap Dissection and Path Summary}
+\label{app:kv}
+Table~\ref{tab:kv_dissection} reports the Phase 3.5 aligned-versus-shifted, head-subset, and depth-window dissection underlying Section~\ref{sec:midlayer}. Figure~\ref{fig:p4} summarizes the Phase 4 mid-layer gating, bidirectional steering curve, and unseen-domain replication across \texttt{Qwen2-VL} and \texttt{Qwen2.5-VL}.
+
+\input{generated/table_app_kv}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.94\linewidth]{figures/fig5_path_and_crossarch.pdf}
+\caption{Phase 4 overview: mid-layer \texttt{L19--L20} suppressor convergence, bidirectional $B\to C$ and $N\to C$ steering curves from \wordeight{} to \texttt{L19--27}, and unseen-domain generalization across prompts.}
+\label{fig:p4}
+\end{figure}
+
+\section{\texorpdfstring{\texttt{Idefics3-8B-Llama3}}{Idefics3-8B-Llama3} Answer-Boundary Diagnostics and Discovery DLA}
+\label{app:idefics}
+Table~\ref{tab:idefics_parity} summarizes the 9-setting forced-choice versus greedy-generation parity audit on \texttt{ood\_unseen} ($n=48$ scenes, 432 total generations). In all 5/432 forced-choice disagreements, summing probabilities across the four surface forms of a competing color slightly edged out the single argmax token; unrestricted first-token argmax agreed with greedy generation on 430/432 (99.54\%) trials. Historical note: the initial bare-form Phase~4 \texttt{Idefics3} run (0.002\% mass) is superseded by the 4-form Phase~4.1 and Phase~5 evaluations; holding the single Phase~4 error scene (\texttt{dev\_path-0023}) fixed under 4-form scoring retains 8/8 of its top heads (\texttt{L25H07} \visov{} $= +1.792$, \texttt{L27H04} $= +1.133$).
+
+\begin{table}[ht]
+\centering
+\caption{Phase 4.1 answer-boundary verification and greedy decoding parity on \texttt{Idefics3-8B-Llama3} (\texttt{ood\_unseen}, $n=48$ per setting).}
+\label{tab:idefics_parity}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Setting ($n=48$) & Bare 2-form mass & 4-form mass & Forced acc & Greedy acc & Agreement \\
+\midrule
+\texttt{T0 / don\_neutral\_aligned} & 0.0027\% & 98.34\% & 48/48 (100.0\%) & 48/48 (100.0\%) & 48/48 (100.0\%) \\
+\texttt{T0 / rec\_conflict} & 0.0023\% & 99.16\% & 43/48 (89.6\%) & 42/48 (87.5\%) & 47/48 (97.9\%) \\
+\texttt{U\_hard / rec\_conflict} & 0.0007\% & 99.94\% & 20/48 (41.7\%) & 21/48 (43.8\%) & 47/48 (97.9\%) \\
+\texttt{word / black\_word} & 0.0014\% & 99.92\% & 48/48 (100.0\%) & 48/48 (100.0\%) & 48/48 (100.0\%) \\
+\texttt{word / rec\_conflict} & 0.0019\% & 99.81\% & 48/48 (100.0\%) & 48/48 (100.0\%) & 48/48 (100.0\%) \\
+\texttt{D3 / T0 / word\_8 / vis\_ov} & 0.0022\% & 99.20\% & 40/48 (83.3\%) & 39/48 (81.2\%) & 47/48 (97.9\%) \\
+\texttt{D3 / T0 / word\_8 / text\_ov} & 0.0023\% & 99.20\% & 37/48 (77.1\%) & 36/48 (75.0\%) & 47/48 (97.9\%) \\
+\texttt{D3 / U\_hard / word\_8 / vis\_ov} & 0.0007\% & 99.92\% & 17/48 (35.4\%) & 17/48 (35.4\%) & 48/48 (100.0\%) \\
+\texttt{D3 / U\_hard / word\_8 / text\_ov} & 0.0007\% & 99.91\% & 13/48 (27.1\%) & 12/48 (25.0\%) & 47/48 (97.9\%) \\
+\midrule
+\textbf{Pooled (9 settings $\times$ 48)} & \textbf{0.0016\%} & \textbf{99.5\%} & \textbf{432/432 parsed} & \textbf{432/432 parsed} & \textbf{\NumIdeficsParity{} (98.84\%)} \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\section{Phase 5 Exploratory \texorpdfstring{\texttt{S\_free}}{S\_free}, Geometry Diagnostics, and Compute Accounting}
+\label{app:compute}
+Table~\ref{tab:app_sfree} reports the exploratory candidate-free \texttt{S\_free} ($n=24$) lexical and greedy results alongside the 8-head static Stroop \meanvis{} geometry diagnostics on \textsc{SCAM}. Because static synthetic Stroop means are $7.0\times$ (\texttt{Idefics3}), $21.9\times$ (\texttt{Qwen2-VL}), and $152.8\times$ (\texttt{Qwen2.5-VL}) larger in norm than live photographic \visov{} writes (mean cosine $+0.18$ to $+0.32$), donor-free \viszero{} avoids severe out-of-distribution norm injection.
+
+\input{generated/table_app_sfree}
+
+\paragraph{Calibration pilot and numerical integrity.}
+On the disjoint 24-item \textsc{SCAM} calibration pilot (48 option orders), baseline accuracy was 46/48 on \textsc{SCAM} across all three checkpoints (mean margins $+3.37$, $+5.26$, $+4.94$ nats) and 48/48, 48/48, 47/48 on \textsc{NoSCAM} ($+7.58$, $+8.55$, $+8.61$ nats). Across all formal Phase~5 trials, singleton self-replay error was $0.0$ (\texttt{Qwen2-VL}), $0.0$ (\texttt{Qwen2.5-VL}), and $3.81\times 10^{-6}$ (\texttt{Idefics3-8B}). Among 25,440 paired-batch edit comparisons, 77 (0.30\%) exhibited BF16 singleton-versus-batched tie flips confined to 8 prompts in Qwen Stroop (5) and \textsc{MMStar} (3), with zero drifting prompts in any $H_1$--$H_4$ test.
+
+\paragraph{Statistical estimators and compute accounting.}
+All confidence intervals are pointwise 95\% group-bootstrap percentile intervals resampling independent scene or object IDs (1,000 draws in Phases 3--4.1; 10,000 draws in Phase~5). Binary paired accuracy comparisons use exact two-sided conditional McNemar tests; Phase~5 primary continuous contrasts $\{H_1, H_2, H_3, H_4\}$ use two-sided paired $t$-tests with Holm step-down adjustment \citep{holm1979}, paired with two-sided Wilcoxon signed-rank sensitivity checks. All GPU runs executed on single NVIDIA A100 GPUs (NYU Burst \texttt{c12m85-a100-1}): Phase~4.1 full runs completed in 1,156~s (jobs 86082 and 86083), and Phase~5 full runs completed concurrently in 1,910~s (jobs 86158: 1,061~s; 86159: 849~s; 2,626~s including smokes 86156 and 86157). All archived summaries, trial-level records, and 100/100 Phase~5 payload SHA-256 hashes were independently verified against raw \texttt{per\_trial.json.gz} logs.

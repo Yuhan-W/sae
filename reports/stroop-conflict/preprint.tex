@@ -1,0 +1,6 @@
+% Local reading copy with preprint header. Build main.tex for anonymous review format.
+\AddToHook{package/iclr2027_conference/after}{%
+  \iclrfinalcopy
+}
+\AddToHook{cmd/maketitle/after}{\lhead{Preprint}\hypersetup{hidelinks}}
+\input{main.tex}
