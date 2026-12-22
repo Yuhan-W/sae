@@ -9,6 +9,8 @@
 /results/dual-write/motion*.npz
 /results/dual-write/diag*.npz
 /results/functional-geometry/pooled.npz
+/results/laplace-localization/LLaVA-1.5.npz
+/results/laplace-localization/Qwen2-VL.npz
 /results/radial-control/attention_*.npz
 /results/radial-control/fit.npz
 /results/shared-key-locality/grid_fields.npz
