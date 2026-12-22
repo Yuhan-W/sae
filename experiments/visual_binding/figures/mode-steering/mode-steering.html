@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Directional control as rougher modes are admitted</title>
+<link rel="stylesheet" href="../vendor/fonts/fonts.css">
+<link rel="stylesheet" href="../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="figure.css">
+<script src="../vendor/katex/katex.min.js"></script>
+<script src="../vendor/d3/d3.min.js"></script>
+<script src="data.js"></script>
+<script src="../export.js"></script>
+</head>
+<body>
+<div class="figure">
+  <section>
+    <h1><span class="tag">a</span>One scene<small>How many modes does it take to aim <span data-tex="q"></span>?</small></h1>
+    <p class="lead">“What color is the <b id="shape"></b>?” We add <span data-tex="\Delta q"></span> but keep only its smoothest modes in each head.<span class="model">LLaVA-1.5</span></p>
+    <div class="columns"><span>aim</span><span>4 modes</span><span>8 modes</span><span>16 modes</span><span>all 128</span></div>
+    <div class="card row" data-goal="right"></div>
+    <div class="card row" data-goal="up"></div>
+    <p class="key">score field <span data-tex="F_I\,\Delta q"></span><i></i>lower<i class="up"></i>higher<svg class="gap" width="24" height="24" viewBox="-16 -16 32 32"><circle r="12.5" stroke="#e6ebf0" stroke-width="5"/><path d="M0 -12.5A12.5 12.5 0 0 1 0 12.5" stroke-width="5"/></svg>probability of the answer</p>
+  </section>
+  <section>
+    <h1><span class="tag">b</span>All scenes<small>How often does it hit?</small></h1>
+    <p class="lead">Each line: 48 scenes, two directions.</p>
+    <p class="legend"><span class="x">left or right</span><span class="y">up or down</span></p>
+    <div class="card plot"></div>
+    <div class="card plot"></div>
+    <p class="key"><svg width="44" height="12"><path d="M0 6H44" stroke-width="3"/><circle cx="22" cy="6" r="5.5" fill="#14212e" stroke="none"/></svg>on target<svg class="gap" width="44" height="12"><path d="M0 6H44" stroke-width="2.5" stroke-dasharray="3 6" stroke-linecap="round"/></svg>score energy kept</p>
+  </section>
+</div>
+<script src="figure.js"></script>
+</body>
+</html>

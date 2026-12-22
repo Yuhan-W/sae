@@ -6,6 +6,14 @@ Figures made for presentation and embedding. Raw result plots stay with their ru
 |---|---|---|
 | [`angular-control/`](angular-control/) | `../results/2026-12-16-angular-control/` | `angular-sweep.{png,pdf}`, `scene-handovers.{png,pdf}` |
 | [`field-experiments/`](field-experiments/) | `../results/2026-12-16-field-experiments/` | `field-decomposition.{png,pdf}`, `ray-distance.{png,pdf}` |
+| [`init-addresses/`](init-addresses/) | `../results/initialization/` | `init-addresses.{png,pdf}` (landscape, `WIDTH=1480`) |
+| [`laplace-modes/`](laplace-modes/) | `../results/qwen2-laplace/`, `../results/llava-ab/` | `laplace-modes.{png,pdf}` (landscape, `WIDTH=1760`) |
+| [`overview/`](overview/) | `output/binding_circuit/overview-scenes/` (local, not in git) | `overview.{png,pdf}` (landscape, `WIDTH=1550`) |
+| [`circuit-overview/`](circuit-overview/) | `output/binding_circuit/overview-scenes/` (local, not in git) | `overview.{png,pdf}` (`WIDTH=1920`) |
+| [`qk-geometry/`](qk-geometry/) | `../results/joint-modes/`, local trajectory caches | `qk-geometry.{png,pdf}` (`WIDTH=1920`) |
+| [`training-keys/`](training-keys/) | `init-addresses/data.js`, local trajectory caches | `training-keys.{png,pdf}` (`WIDTH=1920`) |
+| [`qk-pairing/`](qk-pairing/) | `../results/functional-geometry/`, `../results/spectral-filter/`, `../results/llava-ab/`, local caches | `qk-pairing.{png,pdf}` (`WIDTH=1920`) |
+| [`query-card/`](query-card/) | `output/binding_circuit/overview-scenes/` (local, not in git) | `query-card.{png,pdf}` (standalone card, `WIDTH=1920`) |
 | [`shared-key-fields/`](shared-key-fields/) | `../results/2026-12-16-shared-key-fields/` | `shared-key-fields.{png,pdf}` (landscape, `WIDTH=1760`) |
 
 Shared pieces: `vendor/` (offline KaTeX, D3 and fonts, with sources and licenses below), `export.js` (the page hook `render.sh` reads), `render.sh` (offline PNG and PDF export), and [`NOTES.md`](NOTES.md) (pitfalls and self-checks).

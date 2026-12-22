@@ -1,0 +1,40 @@
+/* Type, cards, chips and score colors follow ../circuit-overview. */
+:root { --ink: #14212e; --muted: #5a6b7c; --line: #dfe6ed; --x: #1f66b3; --y: #8496a8; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { width: 1920px; background: #fff; color: var(--ink); font: 400 22px/1.3 "Schibsted Grotesk", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+.figure { display: grid; grid-template-columns: 1236px minmax(0, 1fr); gap: 44px; padding: 50px 56px 44px; }
+h1 { display: flex; align-items: center; gap: 13px; font-size: 32px; font-weight: 600; line-height: 40px; white-space: nowrap; }
+h1 small { margin-left: 10px; font-size: 26px; font-weight: 400; color: var(--muted); }
+.tag { display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 8px; font-size: 23px; line-height: 1; color: #fff; background: var(--ink); }
+.lead { height: 32px; margin-top: 12px; font-size: 24px; white-space: nowrap; }
+.lead b { font-weight: 600; color: #7c4d9e; }
+.columns { display: grid; grid-template-columns: 218px repeat(4, 218px); justify-content: space-between; height: 34px; margin-top: 22px; padding: 0 18px; font-weight: 600; }
+.row { display: grid; grid-template-columns: repeat(5, 218px); justify-content: space-between; margin-bottom: 20px; padding: 18px 18px 14px; }
+.row img { display: block; width: 218px; height: 218px; border-radius: 6px; }
+.goal img { outline: 1.5px solid var(--line); outline-offset: -1.5px; }
+figcaption { display: flex; align-items: center; justify-content: space-between; height: 46px; margin-top: 12px; color: var(--muted); white-space: nowrap; }
+.goal b { font-size: 26px; font-weight: 600; color: var(--ink); }
+.answer { padding: 5px 13px; font-size: 25px; line-height: 1.3; font-weight: 600; border: 1.5px solid; border-radius: 10px; }
+.answer.red { color: #b8352b; background: #fbeeeb; border-color: #efcfc8; }
+.answer.green { color: #2b7a3a; background: #eaf5ec; border-color: #c3dfc8; }
+.chance { display: flex; align-items: center; gap: 9px; } .chance circle { fill: none; stroke-width: 5; }
+.key { display: flex; align-items: center; margin-top: 4px; color: var(--muted); white-space: nowrap; }
+.key .katex { margin-left: 6px; } .key em { margin-left: auto; font-style: normal; }
+.key i { width: 18px; height: 18px; margin: 0 8px 0 22px; background: rgb(150 164 180); } .key .up { background: rgb(242 148 52); }
+.key svg { flex: none; margin-right: 10px; fill: none; stroke: var(--ink); } .key .gap { margin-left: 32px; }
+.model { float: right; color: var(--muted); }
+.legend { display: flex; gap: 30px; height: 34px; margin-top: 22px; font-weight: 600; } .x { color: var(--x); } .y { color: #66798b; }
+.plot { height: 310px; margin-bottom: 20px; padding: 0; } .plot svg { display: block; }
+.plot text { font-size: 20px; fill: var(--muted); } .plot .name { font-size: 24px; font-weight: 600; fill: var(--ink); } .plot .value { font-size: 22px; font-weight: 600; }
+.katex { font-size: 1.12em; line-height: 1; }
+.card { --shadow: 0 6px 0 -22px rgb(20 33 46 / 0.0034), 0 6px 0 -21px rgb(20 33 46 / 0.0041), 0 6px 0 -20px rgb(20 33 46 / 0.0047), 0 6px 0 -19px rgb(20 33 46 / 0.0055), 0 6px 0 -18px rgb(20 33 46 / 0.0062), 0 6px 0 -17px rgb(20 33 46 / 0.0070), 0 6px 0 -16px rgb(20 33 46 / 0.0078), 0 6px 0 -15px rgb(20 33 46 / 0.0085), 0 6px 0 -14px rgb(20 33 46 / 0.0092), 0 6px 0 -13px rgb(20 33 46 / 0.0099), 0 6px 0 -12px rgb(20 33 46 / 0.0104), 0 6px 0 -11px rgb(20 33 46 / 0.0109), 0 6px 0 -10px rgb(20 33 46 / 0.0112), 0 6px 0 -9px rgb(20 33 46 / 0.0114), 0 6px 0 -8px rgb(20 33 46 / 0.0115), 0 6px 0 -7px rgb(20 33 46 / 0.0114), 0 6px 0 -6px rgb(20 33 46 / 0.0112), 0 6px 0 -5px rgb(20 33 46 / 0.0109), 0 6px 0 -4px rgb(20 33 46 / 0.0104), 0 6px 0 -3px rgb(20 33 46 / 0.0099), 0 6px 0 -2px rgb(20 33 46 / 0.0092), 0 6px 0 -1px rgb(20 33 46 / 0.0085), 0 6px 0 0px rgb(20 33 46 / 0.0078), 0 6px 0 1px rgb(20 33 46 / 0.0070), 0 6px 0 2px rgb(20 33 46 / 0.0062), 0 6px 0 3px rgb(20 33 46 / 0.0055), 0 6px 0 4px rgb(20 33 46 / 0.0047), 0 6px 0 5px rgb(20 33 46 / 0.0041), 0 6px 0 6px rgb(20 33 46 / 0.0034), 0 6px 0 7px rgb(20 33 46 / 0.0029), 0 6px 0 8px rgb(20 33 46 / 0.0024); }
+.card { background: #fff; border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow); }
+
+/* Paper size: same drawing, slightly larger text, no outer margin. paper.html is mode-steering.html with this class. */
+.paper { width: 1824px; font-size: 24px; }
+.paper .figure { grid-template-columns: 1236px minmax(0, 1fr); gap: 40px; padding: 6px 8px 10px; }
+.paper h1 { font-size: 34px; } .paper h1 small { font-size: 28px; }
+.paper .lead { font-size: 26px; } .paper .answer { padding: 4px 11px; font-size: 26px; }
+.paper .columns, .paper .legend { margin-top: 16px; } .paper .row, .paper .plot { margin-bottom: 16px; }
+.paper .chance { gap: 7px; } .paper .key em { display: none; }
+.paper .plot text { font-size: 23px; } .paper .plot .name { font-size: 26px; }

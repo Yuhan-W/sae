@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Keys before and after training</title>
+<link rel="stylesheet" href="../vendor/fonts/fonts.css">
+<link rel="stylesheet" href="../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="figure.css">
+<script src="../vendor/katex/katex.min.js"></script>
+<script src="../vendor/d3/d3.min.js"></script>
+<script src="data.js"></script>
+<script src="../export.js"></script>
+</head>
+<body>
+<div class="figure">
+  <header>
+    <div>
+      <h1><span class="tag">a</span>Key components<small>What does <span data-tex="k"></span> encode?</small></h1>
+      <p class="lead">Principal components of <span data-tex="k"></span> as the object moves, before RoPE.</p>
+    </div>
+    <div>
+      <h1><span class="tag">b</span>Effective address<small>Where does <span data-tex="\Delta q"></span> point?</small></h1>
+      <p class="lead">Position read by query changes, after RoPE.</p>
+    </div>
+  </header>
+  <div class="row columns"><span></span><span>Random initialization</span><span>Trained</span><span>Random initialization</span><span>Trained</span></div>
+  <div class="row model" data-model="0"></div>
+  <div class="row model" data-model="1"></div>
+  <footer><p class="ramp"><span>low</span><i></i><span>high</span><span>share of variance below each map, sign is arbitrary</span></p>
+    <p><span data-tex="r_x, r_y"></span>: correlation with true position, range of 3 seeds. Lattices scaled to fit.</p></footer>
+</div>
+<script src="figure.js"></script>
+</body>
+</html>

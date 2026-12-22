@@ -1,0 +1,43 @@
+:root { --ink: #1b2430; --muted: #5d6675; --tile: 208px; --sans: "Schibsted Grotesk", system-ui, sans-serif; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { width: 1550px; background: #fff; color: var(--ink); font: 400 24px/1.25 var(--sans); -webkit-font-smoothing: antialiased; }
+.figure { padding: 14px 16px 16px; width: max-content; }
+
+/* Every map is the same 16 x 16 token lattice. The starting scene spans both routes. */
+.grid { display: grid; align-items: end; column-gap: 40px;
+  grid-template-columns: 524px repeat(4, var(--tile));
+  grid-template-rows: 44px 42px var(--tile) 66px 42px var(--tile);
+  grid-template-areas:
+    "start-ask    a-head  a-head  a-head    a-head"
+    "start-answer x-label y-label add-label a-answer"
+    "start        x       y       add       a-end"
+    "start        b-head  b-head  .         ."
+    "start        switch  switch  own-label b-answer"
+    "start        switch  switch  own       b-end"; }
+.start-ask { grid-area: start-ask; } .start-answer { grid-area: start-answer; } .start { grid-area: start; }
+.a-head { grid-area: a-head; } .b-head { grid-area: b-head; }
+.x-label { grid-area: x-label; } .y-label { grid-area: y-label; } .add-label { grid-area: add-label; } .own-label { grid-area: own-label; }
+.a-answer { grid-area: a-answer; } .b-answer { grid-area: b-answer; }
+.x { grid-area: x; } .y { grid-area: y; } .add { grid-area: add; } .own { grid-area: own; }
+.a-end { grid-area: a-end; } .b-end { grid-area: b-end; } .switch { grid-area: switch; align-self: stretch; }
+
+[data-field], [data-scene] { position: relative; }
+svg { display: block; width: 100%; height: auto; }
+.head { white-space: nowrap; color: var(--muted); align-self: start; }
+.b-head { align-self: end; }
+.head b { color: var(--ink); font-size: 28px; font-weight: 700; margin-right: 11px; }
+.label, .answer { height: 37px; padding-bottom: 7px; line-height: 30px; white-space: nowrap; }
+.answer { font-size: 28px; font-weight: 700; }
+.ask { font-size: 34px; line-height: 1.2; }
+.start-ask { align-self: start; margin-top: -4px; }
+.switch { display: flex; flex-direction: column; justify-content: space-between; padding-top: 12px; }
+.switch .ask { font-size: 42px; line-height: 1.16; }
+.ask s { color: #9aa2ae; text-decoration-thickness: 3px; }
+.op { position: absolute; width: 40px; text-align: center; font-size: 32px; line-height: 1; }
+.op.left { left: -40px; top: calc(50% - 16px); }
+.op.below { left: 0; width: 100%; top: calc(100% + 14px); font-size: 46px; font-weight: 700; }
+.katex { font-size: 1.08em; line-height: 1; }
+
+.keys { display: grid; grid-template-columns: repeat(2, var(--tile)); column-gap: 40px; font-size: 22px; line-height: 1.2; }
+.ramp { display: block; height: 11px; margin: 4px 0 3px; }
+.ends { display: flex; justify-content: space-between; color: var(--muted); }

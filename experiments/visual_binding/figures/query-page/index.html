@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How a model finds the color of the cube</title>
+<link rel="stylesheet" href="page.css">
+</head>
+<body>
+<main class="stage">
+  <svg class="wires" aria-hidden="true"></svg>
+
+  <p class="intro">Qwen2-VL-7B gets a picture and a question. It answers with one word.</p>
+  <h1>What color is the <span id="cube">cube</span>?<span id="slot"><span class="sr">, answer goes here</span></span></h1>
+  <p class="slot-note">The model answers from this empty slot.</p>
+
+  <section class="step pick">
+    <h2>“cube” picks the object</h2>
+    <p>Layer 15 of 28</p>
+  </section>
+  <section class="step pass">
+    <h2>It tells the answer slot</h2>
+    <p>Layers 16 to 21</p>
+  </section>
+  <section class="step look">
+    <h2>Its query decides where to look</h2>
+    <p>Layers 16 to 27. The query Q is compared with a key from every patch of the picture. The better the match, the brighter the patch.</p>
+  </section>
+  <section class="step read">
+    <h2>Bright patches send back color</h2>
+    <p>Values say what each patch shows.</p>
+  </section>
+
+  <i id="pick"></i>
+  <b id="q">Q</b>
+  <i id="sum"></i>
+  <span class="port keys">keys</span>
+  <span class="port values">values</span>
+
+  <figure id="scene">
+    <img src="scene-cube.png" alt="A red cube, a blue sphere, a yellow cylinder and a green pyramid. The patches on the cube are lit most brightly.">
+    <figcaption>The picture, cut into 256 patches. Some empty ones get read too.</figcaption>
+  </figure>
+  <p id="answer">Red</p>
+</main>
+<script src="page.js"></script>
+</body>
+</html>

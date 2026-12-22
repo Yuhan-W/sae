@@ -1,0 +1,46 @@
+@font-face { font-family: "Schibsted Grotesk"; font-weight: 400 600; src: url("SchibstedGrotesk-normal-latin.woff2") format("woff2"); }
+/* One rule for color: light is what the model reads, and Q is what points the light. */
+:root {
+  --page: rgb(49 52 74); --text: #f4f2ee; --quiet: #b9bcd2; --wire: #7f84a6;
+  --light: #ffe7a3; --red: #ff7d6b;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+/* 1rem is 10px on a 1440 x 900 screen; the whole stage scales with the window. */
+html { font-size: min(100vw / 144, 100vh / 90); background: var(--page); }
+body { color: var(--text); font: 400 2rem/1.4 "Schibsted Grotesk", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+.stage { position: relative; width: 144rem; height: 90rem; margin: 0 auto; }
+.stage > * { position: absolute; }
+.wires { inset: 0; width: 100%; height: 100%; }
+.sr { position: absolute; clip-path: inset(50%); }
+
+.intro { left: 5.6rem; top: 4rem; color: var(--quiet); }
+h1 { left: 5.6rem; top: 7.6rem; font-size: 4.8rem; font-weight: 600; letter-spacing: -.02em; line-height: 1.2; white-space: nowrap; z-index: 1; }
+#slot { display: inline-block; width: 9.6rem; height: 5rem; margin-left: 1.6rem; vertical-align: -.9rem; border: .25rem dashed var(--wire); border-radius: .6rem; }
+.slot-note { left: 70.4rem; top: 9.2rem; color: var(--quiet); }
+
+.step { left: 5.6rem; width: 38rem; }
+.step h2 { font-size: 2.5rem; font-weight: 600; line-height: 1.2; letter-spacing: -.01em; }
+.step p { margin-top: .5rem; color: var(--quiet); font-size: 1.8rem; }
+.pick { top: 20rem; } .pass { top: 31rem; } .look { top: 43.5rem; } .read { top: 62.5rem; }
+
+#pick, #sum { width: 1.8rem; height: 1.8rem; border-radius: 50%; background: var(--text); translate: -50% -50%; top: 21.5rem; }
+#sum { top: 64rem; background: var(--red); }
+#q { top: 45rem; width: 8.4rem; height: 8.4rem; translate: -50% -50%; display: grid; place-items: center; background: var(--light); color: #2a2c40; font-size: 5rem; font-weight: 600; border-radius: 1rem; }
+.port { left: 69.6rem; font-size: 1.8rem; color: var(--quiet); }
+.keys { top: 41.4rem; } .values { top: 60.4rem; }
+
+#scene { left: 78rem; top: 15.6rem; width: 62rem; }
+#scene img { display: block; width: 100%; }
+#scene figcaption { margin-top: 1rem; color: var(--quiet); font-size: 1.8rem; }
+#answer { top: 74rem; translate: -50% 0; font-size: 8.4rem; font-weight: 600; line-height: 1; letter-spacing: -.02em; color: var(--red); }
+
+@media (max-width: 760px) {
+  html { font-size: 10px; }
+  .stage { width: auto; height: auto; padding: 2.4rem; display: grid; grid-template-columns: minmax(0, 1fr); gap: 2.4rem; }
+  .stage > :is(.intro, h1, .step, #q, #scene, #answer) { position: static; width: auto; translate: none; }
+  .stage > :is(.wires, #pick, #sum, .port, .slot-note) { display: none; }
+  h1 { font-size: 3rem; white-space: normal; }
+  #slot { height: 3rem; width: 6rem; margin-left: .8rem; vertical-align: -.5rem; }
+  .stage > #q { width: 6.4rem; height: 6.4rem; font-size: 3.8rem; order: 1; }
+  .look { order: 2; } #scene { order: 3; } .read { order: 4; } #answer { order: 5; }
+}

@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Trajectories of queries and keys</title>
+<link rel="stylesheet" href="../vendor/fonts/fonts.css">
+<link rel="stylesheet" href="../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="figure.css">
+<script src="../vendor/katex/katex.min.js"></script>
+<script src="../vendor/d3/d3.min.js"></script>
+<script src="data.js"></script>
+<script src="../export.js"></script>
+</head>
+<body>
+<div class="figure">
+  <header>
+    <div>
+      <h1><span class="tag">a</span>Trajectories<small>How do <span data-tex="q"></span> and <span data-tex="k"></span> move when the object moves?</small></h1>
+      <p class="lead">One object visits 81 positions. Each dot is one position.</p>
+    </div>
+    <div>
+      <h1><span class="tag">b</span>Score components<small>What passes <span data-tex="F_I"></span>?</small></h1>
+      <p class="lead">Changes of <span data-tex="q"></span>, ranked by the scores they produce.</p>
+    </div>
+  </header>
+  <div class="row columns"><span></span><span><span data-tex="q"></span></span><span><span data-tex="k"></span> before RoPE</span><span><span data-tex="k"></span> after RoPE</span></div>
+  <div class="row model" data-model="0"></div>
+  <div class="row model" data-model="1"></div>
+  <footer><p>Surfaces: first three principal components, mean of 16 new scenes. Component signs are arbitrary.</p>
+    <p class="ramp"><span>low</span><i></i><span>high</span><span>percent: share of score energy</span></p></footer>
+</div>
+<script src="figure.js"></script>
+</body>
+</html>

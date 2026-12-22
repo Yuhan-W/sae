@@ -1,0 +1,83 @@
+{
+ "answer": "red",
+ "attention_max": 0.024401914328336716,
+ "top_patches": [
+  [
+   5,
+   3,
+   1.0,
+   true
+  ],
+  [
+   6,
+   3,
+   0.724,
+   true
+  ],
+  [
+   15,
+   15,
+   0.574,
+   false
+  ],
+  [
+   6,
+   4,
+   0.552,
+   true
+  ],
+  [
+   4,
+   3,
+   0.52,
+   true
+  ],
+  [
+   1,
+   15,
+   0.516,
+   false
+  ],
+  [
+   3,
+   3,
+   0.503,
+   true
+  ],
+  [
+   14,
+   3,
+   0.498,
+   false
+  ],
+  [
+   1,
+   14,
+   0.434,
+   false
+  ],
+  [
+   0,
+   1,
+   0.344,
+   false
+  ],
+  [
+   2,
+   15,
+   0.327,
+   false
+  ],
+  [
+   15,
+   4,
+   0.308,
+   false
+  ]
+ ],
+ "sha256": {
+  "output/binding_circuit/overview-scenes/qwen.npz": "e9f72389e54b059c47e93486a9c014879ad84e7bc31beac21287650ef48c4312",
+  "output/binding_circuit/overview-scenes/00.png": "83549ec1eb4197756dd5fb48b3507183c957c0729c9640a808c19f0300e05c25",
+  "output/binding_circuit/overview-scenes/00.json": "ce73679157324774e77af1615ca45703ba3a591cfbdf9b451f5164a11016b0f6"
+ }
+}

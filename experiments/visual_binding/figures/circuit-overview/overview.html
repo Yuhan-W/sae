@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>How the model answers</title>
+<link rel="stylesheet" href="../vendor/fonts/fonts.css">
+<link rel="stylesheet" href="../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="figure.css">
+<script src="../vendor/katex/katex.min.js"></script>
+<script src="../vendor/d3/d3.min.js"></script>
+<script src="data.js"></script>
+<script src="../export.js"></script>
+</head>
+<body>
+<div class="figure">
+  <section class="circuit">
+    <h1>Setting<small>How the model answers a visual question</small></h1>
+    <p class="prompt">“What color is the <b>cube</b>? Answer with one word.”</p>
+    <p class="model">Qwen2-VL-7B</p>
+
+    <div class="row last"><span class="chip">last</span><p><b>final prompt token</b>predicts the answer</p></div>
+    <div class="row word"><span class="chip">cube<span class="tag" id="at-word">b</span></span><p><b>referring word</b>names the object</p></div>
+    <p class="picture"><span><b>Image</b> 256 tokens</span><span><i></i>attention</span></p>
+
+    <svg id="circuit" viewBox="0 0 960 1080"></svg>
+    <p class="block l15">L15</p>
+    <p class="block late">L16–27</p>
+    <span class="pill q"><span data-tex="q"></span></span>
+    <span class="tag" id="at-q">a</span>
+    <span class="pill k"><span data-tex="k"></span></span>
+    <span class="pill v"><span data-tex="v"></span></span>
+    <span class="answer" data-answer="0"></span>
+
+    <div class="card c1"><h2><i>1</i>Selection</h2><p>“cube” picks<br>the object</p></div>
+    <div class="card c2"><h2><i>2</i>Relay</h2><p>the last token<br>takes it over</p></div>
+    <div class="card c3"><h2><i>3</i>Route</h2><p><span data-tex="q"></span> is compared with<br>every image token’s <span data-tex="k"></span><br>to pick where to look</p></div>
+    <div class="card c4"><h2><i>4</i>Read</h2><p><span data-tex="v"></span> brings back<br>the color</p></div>
+  </section>
+  <section class="questions">
+    <div class="question">
+      <h1><span class="tag">a</span>Addressability<small>Can we aim <span data-tex="q"></span> ourselves?</small></h1>
+      <p>The question stays “What color is the <b>cube</b>?” We only add <span data-tex="\Delta q"></span> to <span data-tex="q"></span>.</p>
+      <p class="source"><span data-tex="\Delta q_x"></span>, <span data-tex="\Delta q_y"></span>: how <span data-tex="q"></span> shifts when an object moves right or down, fitted on other images</p>
+      <div class="chain">
+        <div class="card scores">
+          <figure><h3><span data-tex="\Delta q_x"></span></h3><img src="score-right.png" alt=""><figcaption>the right side<br>scores higher</figcaption></figure>
+          <b class="op">+</b>
+          <figure><h3><span data-tex="\Delta q_y"></span></h3><img src="score-down.png" alt=""><figcaption>the bottom<br>scores higher</figcaption></figure>
+          <b class="op">≈</b>
+          <figure><h3><span data-tex="\Delta q"></span></h3><img src="score-both.png" alt=""><figcaption>the pyramid<br>scores highest</figcaption></figure>
+        </div>
+        <b class="op">→</b>
+        <figure class="result"><h3>where it looks</h3><svg data-attention="edited" viewBox="0 0 208 208"></svg><span class="answer" data-answer="1"></span></figure>
+      </div>
+      <p class="key">score field <span data-tex="F_I\,q"></span> <i></i> lower <i class="up"></i> higher</p>
+    </div>
+    <div class="question native">
+      <h1><span class="tag">b</span>Native use<small>Does the model move <span data-tex="q"></span> the same way?</small></h1>
+      <p>The question becomes “What color is the <s>cube</s> <b>pyramid</b>?” We leave <span data-tex="q"></span> alone.</p>
+      <div class="chain">
+        <div class="card scores">
+          <figure><h3><span data-tex="q_{\text{pyramid}}"></span></h3><img src="score-pyramid.png" alt=""><figcaption>the pyramid<br>scores high</figcaption></figure>
+          <b class="op">−</b>
+          <figure><h3><span data-tex="q_{\text{cube}}"></span></h3><img src="score-cube.png" alt=""><figcaption>the cube<br>scores high</figcaption></figure>
+          <b class="op">=</b>
+          <figure><h3><span data-tex="\Delta q_{\text{model}}"></span></h3><img src="score-own.png" alt=""><figcaption>a pattern close<br>to our <span data-tex="\Delta q"></span></figcaption></figure>
+        </div>
+        <b class="op">→</b>
+        <figure class="result"><h3>where it looks</h3><svg data-attention="pyramid" viewBox="0 0 208 208"></svg><span class="answer" data-answer="2"></span></figure>
+      </div>
+    </div>
+  </section>
+</div>
+<script src="figure.js"></script>
+</body>
+</html>

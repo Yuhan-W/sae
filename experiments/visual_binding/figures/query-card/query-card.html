@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>A model looks where its query points</title>
+<link rel="stylesheet" href="../vendor/fonts/fonts.css">
+<link rel="stylesheet" href="figure.css">
+<script src="../vendor/d3/d3.min.js"></script>
+<script src="data.js"></script>
+<script src="../export.js"></script>
+</head>
+<body>
+<div class="figure">
+  <svg id="beams"></svg><svg id="patches"></svg>
+  <header>
+    <h1>A model looks where its query points</h1>
+    <p>The last token of the question forms a query. It scores every patch of the image, and the best matches get the attention.</p>
+  </header>
+  <main>
+    <section class="before">
+      <p class="ask">What color is the <b>cube</b>?</p>
+      <div class="scene" id="start"><img src="scene.png" alt=""><img class="objects" src="objects.png" alt=""></div>
+      <p class="reply" data-answer="0"></p>
+    </section>
+    <i class="node" id="q">query</i>
+    <section class="us">
+      <h2>Addressability</h2>
+      <p class="plain">Keep the question. Can we aim the query?</p>
+      <div class="moves">
+        <figure><img src="right.png" alt=""><figcaption>push right</figcaption></figure><span>+</span>
+        <figure><img src="down.png" alt=""><figcaption>push down</figcaption></figure><span>≈</span>
+        <figure><img src="both.png" alt=""><figcaption>our push</figcaption></figure>
+      </div>
+    </section>
+    <section class="model">
+      <h2>Native use</h2>
+      <p class="plain">Change one word. Does it aim the same way?</p>
+      <div class="moves">
+        <p class="ask">What color is the<br><s>cube</s> <b>pyramid</b>?</p>
+        <figure><img src="own.png" alt=""><figcaption>its own move</figcaption></figure>
+      </div>
+    </section>
+    <i class="node" id="qa">query + push</i>
+    <i class="node" id="qb">new query</i>
+    <section class="after">
+      <p class="ask">Both land on the <b>pyramid</b></p>
+      <div class="scene" id="end"><img src="scene.png" alt=""><img class="objects" src="objects.png" alt=""></div>
+      <p class="reply" data-answer="1"></p>
+    </section>
+  </main>
+  <p class="key">Color marks the patches whose score a move raises. The rest stays gray.</p>
+  <p class="source">Qwen2-VL-7B, one scene</p>
+</div>
+<script src="figure.js"></script>
+</body>
+</html>

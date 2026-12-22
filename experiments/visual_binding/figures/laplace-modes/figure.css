@@ -1,0 +1,30 @@
+:root { --ink: #1d2530; --muted: #6b7280; --hair: #e3e5e9; --sans: "Schibsted Grotesk", system-ui, sans-serif; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { width: 1760px; background: #fff; color: var(--ink); font: 400 15px/1.4 var(--sans); -webkit-font-smoothing: antialiased; }
+.figure { padding: 30px 40px 28px; width: max-content; }
+svg { display: block; overflow: visible; }
+text { font-family: var(--sans); }
+
+/* One row per feature: label | Qwen field, ranks 1–4, 9–16 | LLaVA same | smoothness spectrum | gain spectrum */
+.grid { display: grid; column-gap: 8px; row-gap: 10px; align-items: end;
+  grid-template-columns: 40px repeat(3, 118px) 22px repeat(3, 118px) 34px 372px 18px 372px; }
+.panel { font-size: 16px; font-weight: 500; line-height: 1.3; padding-bottom: 4px; }
+.panel b { font-weight: 700; margin-right: 8px; }
+.group { font-size: 15px; font-weight: 600; }
+.group .key { display: inline-flex; align-items: center; gap: 6px; margin-right: 18px; font-weight: 500; }
+.group .key i { width: 11px; height: 11px; border-radius: 50%; display: inline-block; }
+.group small { font-weight: 400; color: var(--muted); font-size: 13px; margin-left: 6px; }
+.sub { font-size: 13px; color: var(--muted); }
+.feat { font-size: 21px; align-self: center; padding-bottom: 16px; }
+.tile .pct { font-size: 12.5px; color: var(--muted); margin-top: 3px; height: 16px; }
+.foot { font-size: 13px; color: var(--muted); align-self: start; display: flex; align-items: center; gap: 8px; }
+
+/* Paper versions: same drawing, larger text, no outer margin. */
+[data-part] { width: auto; } /* a wider body would shrink the PDF page */
+[data-part] .figure { padding: 3px 2px; }
+[data-part] .panel { font-size: 18px; } [data-part] .group { font-size: 16.5px; }
+[data-part] .group small, [data-part] .sub, [data-part] .foot, [data-part] .tile .pct { font-size: 15px; }
+[data-part] .tile .pct { height: 21px; margin-top: 2px; } [data-part] .feat { font-size: 23px; }
+[data-part="fields"] .grid { row-gap: 6px; grid-template-columns: 32px repeat(3, 112px) 10px repeat(3, 112px) 14px 366px; }
+[data-part="gain"] .grid { row-gap: 5px; grid-template-columns: 32px 366px; } [data-part="gain"] .feat { padding-bottom: 8px; }
+[data-part="gain"] .foot { margin-top: 16px; }

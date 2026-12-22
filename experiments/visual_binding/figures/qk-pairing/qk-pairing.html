@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Pairing and gain</title>
+<link rel="stylesheet" href="../vendor/fonts/fonts.css">
+<link rel="stylesheet" href="../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="figure.css">
+<script src="../vendor/katex/katex.min.js"></script>
+<script src="../vendor/d3/d3.min.js"></script>
+<script src="data.js"></script>
+<script src="../export.js"></script>
+</head>
+<body>
+<div class="figure">
+  <header>
+    <div>
+      <h1><span class="tag">a</span>Pairing<small>Do <span data-tex="q"></span> and <span data-tex="k"></span> share functions?</small></h1>
+      <p class="lead">Rows index <span data-tex="q"></span>, columns index <span data-tex="k"></span>. Cells give the share of score energy.</p>
+    </div>
+    <div>
+      <h1><span class="tag">b</span>Spectral alignment</h1>
+      <p class="lead">Cumulative energy by gain rank</p>
+    </div>
+    <div>
+      <h1><span class="tag">c</span>Functional gain</h1>
+      <p class="lead">Natural referent switches</p>
+    </div>
+  </header>
+  <div class="row columns">
+    <span></span><span>Random initialization</span><span>Trained</span>
+    <div class="legend"><b>Motion</b><i></i>Query<i class="score"></i>Score<i class="dash"></i>Isotropic</div>
+    <div class="ratio">Relative to orthogonal changes</div>
+  </div>
+  <div class="row model" data-model="0"></div>
+  <div class="row model" data-model="1"></div>
+</div>
+<script src="figure.js"></script>
+</body>
+</html>
