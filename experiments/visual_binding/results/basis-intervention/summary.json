@@ -1,0 +1,2050 @@
+{
+  "selected": {
+    "h/motion": "h/motion/80",
+    "h/referent": "h/referent/48",
+    "h/smooth": "h/smooth/120",
+    "h/gain": "h/gain/120",
+    "h/random": "h/random/120",
+    "q/motion": "q/motion/300",
+    "q/referent": "q/referent/300",
+    "q/smooth": "q/smooth/600",
+    "q/gain": "q/gain/600",
+    "q/random": "q/random/600"
+  },
+  "layouts": {
+    "cardinal": {
+      "baseline_hits": 24,
+      "scenes": 24,
+      "metrics": {
+        "h/motion/24": {
+          "hits": 0,
+          "total": 96,
+          "all_targets": 0,
+          "margin": -6.64453125,
+          "observations": [
+            66.17361847559611,
+            162.6492371559143,
+            0.8955801179011663,
+            0.9445896577090025
+          ],
+          "strict_hits": 0,
+          "accuracy_ci": [
+            0.0,
+            0.0
+          ]
+        },
+        "h/motion/48": {
+          "hits": 23,
+          "total": 96,
+          "all_targets": 0,
+          "margin": -2.7037760416666665,
+          "observations": [
+            134.19976075490317,
+            324.412784576416,
+            0.8883986727645,
+            0.9458198230713606
+          ],
+          "strict_hits": 23,
+          "accuracy_ci": [
+            0.13541666666666666,
+            0.3541666666666667
+          ]
+        },
+        "h/motion/80": {
+          "hits": 32,
+          "total": 96,
+          "all_targets": 0,
+          "margin": -1.8893229166666667,
+          "observations": [
+            211.34894863764444,
+            513.645744005839,
+            0.8907616610328356,
+            0.9488438994934162
+          ],
+          "strict_hits": 32,
+          "accuracy_ci": [
+            0.22916666666666666,
+            0.4375
+          ]
+        },
+        "h/motion/120": {
+          "hits": 8,
+          "total": 96,
+          "all_targets": 0,
+          "margin": -3.583984375,
+          "observations": [
+            283.45223681132,
+            690.8523146311442,
+            0.8889604074259599,
+            0.944475686798493
+          ],
+          "strict_hits": 7,
+          "accuracy_ci": [
+            0.041666666666666664,
+            0.13541666666666666
+          ]
+        },
+        "h/referent/24": {
+          "hits": 1,
+          "total": 96,
+          "all_targets": 0,
+          "margin": -5.295572916666667,
+          "observations": [
+            69.15063687165578,
+            177.78037659327188,
+            0.8998729567974806,
+            0.9381036441773176
+          ],
+          "strict_hits": 1,
+          "accuracy_ci": [
+            0.0,
+            0.03125
+          ]
+        },
+        "h/referent/48": {
+          "hits": 64,
+          "total": 96,
+          "all_targets": 8,
+          "margin": 0.6419270833333334,
+          "observations": [
+            135.70987327893576,
+            350.4660008748372,
+            0.90307057586809,
+            0.9477200619876385
+          ],
+          "strict_hits": 62,
+          "accuracy_ci": [
+            0.5625,
+            0.78125
+          ]
+        },
+        "h/referent/80": {
+          "hits": 44,
+          "total": 96,
+          "all_targets": 4,
+          "margin": -0.4947916666666667,
+          "observations": [
+            215.7124924659729,
+            567.862587928772,
+            0.9140733486662308,
+            0.9599392314751943
+          ],
+          "strict_hits": 43,
+          "accuracy_ci": [
+            0.3333333333333333,
+            0.5833333333333334
+          ]
+        },
+        "h/referent/120": {
+          "hits": 10,
+          "total": 96,
+          "all_targets": 0,
+          "margin": -3.34765625,
+          "observations": [
+            290.8828652699788,
+            774.8428293863932,
+            0.9124553830673298,
+            0.9591475334018469
+          ],
+          "strict_hits": 7,
+          "accuracy_ci": [
+            0.041666666666666664,
+            0.17708333333333334
+          ]
+        },
+        "h/smooth/24": {
+          "hits": 0,
+          "total": 96,
+          "all_targets": 0,
+          "margin": -8.5078125,
+          "observations": [
+            58.33277233441671,
+            81.40836628278096,
+            0.26440180496623117,
+            0.5326703373963634
+          ],
+          "strict_hits": 0,
+          "accuracy_ci": [
+            0.0,
+            0.0
+          ]
+        },
+        "h/smooth/48": {
+          "hits": 0,
+          "total": 96,
+          "all_targets": 0,
+          "margin": -7.998697916666667,
+          "observations": [
+            114.77347771326701,
+            159.6169377962748,
+            0.2625903881465395,
+            0.5253727280845245
+          ],
+          "strict_hits": 0,
+          "accuracy_ci": [
+            0.0,
+            0.0
+          ]
+        },
+        "h/smooth/80": {
+          "hits": 0,
+          "total": 96,
+          "all_targets": 0,
+          "margin": -6.947265625,
+          "observations": [
+            184.99299128850302,
+            256.52205006281537,
+            0.2590386311834057,
+            0.5363732601205508
+          ],
+          "strict_hits": 0,
+          "accuracy_ci": [
+            0.0,
+            0.0
+          ]
+        },
+        "h/smooth/120": {
+          "hits": 3,
+          "total": 96,
+          "all_targets": 0,
+          "margin": -4.918619791666667,
+          "observations": [
+            257.71488491694134,
+            359.0384473800659,
+            0.25514618897189695,
+            0.5485254743446907
+          ],
+          "strict_hits": 3,
+          "accuracy_ci": [
+            0.0,
+            0.07291666666666667
+          ]
+        },
+        "h/gain/24": {
+          "hits": 0,
+          "total": 96,
+          "all_targets": 0,
+          "margin": -8.595703125,
+          "observations": [
+            55.63338840007782,
+            234.12289412816367,
+            0.4746694229543209,
+            0.6923894062638283
+          ],
+          "strict_hits": 0,
+          "accuracy_ci": [
+            0.0,
+            0.0
+          ]
+        },
+        "h/gain/48": {
+          "hits": 0,
+          "total": 96,
+          "all_targets": 0,
+          "margin": -7.646484375,
+          "observations": [
+            109.89198358853658,
+            461.46427313486737,
+            0.49759166222065687,
+            0.7169784158468246
+          ],
+          "strict_hits": 0,
+          "accuracy_ci": [
+            0.0,
+            0.0
+          ]
+        },
+        "h/gain/80": {
+          "hits": 1,
+          "total": 96,
+          "all_targets": 0,
+          "margin": -5.444010416666667,
+          "observations": [
+            172.5239741007487,
+            726.8871898651123,
+            0.5150904230152568,
+            0.7395517118275166
+          ],
+          "strict_hits": 1,
+          "accuracy_ci": [
+            0.0,
+            0.03125
+          ]
+        },
+        "h/gain/120": {
+          "hits": 6,
+          "total": 96,
+          "all_targets": 0,
+          "margin": -4.405598958333333,
+          "observations": [
+            233.18861405054727,
+            987.1674880981445,
+            0.5284709964568416,
+            0.7545301280915737
+          ],
+          "strict_hits": 5,
+          "accuracy_ci": [
+            0.020833333333333332,
+            0.10416666666666667
+          ]
+        },
+        "h/random/24": {
+          "hits": 0,
+          "total": 96,
+          "all_targets": 0,
+          "margin": -8.65234375,
+          "observations": [
+            52.966997385025024,
+            58.97604111830393,
+            0.09347295373057325,
+            0.08487135191292812
+          ],
+          "strict_hits": 0,
+          "accuracy_ci": [
+            0.0,
+            0.0
+          ]
+        },
+        "h/random/48": {
+          "hits": 0,
+          "total": 96,
+          "all_targets": 0,
+          "margin": -8.261067708333334,
+          "observations": [
+            102.67707228660583,
+            115.24834100405376,
+            0.09075477129469316,
+            0.08357753041976441
+          ],
+          "strict_hits": 0,
+          "accuracy_ci": [
+            0.0,
+            0.0
+          ]
+        },
+        "h/random/80": {
+          "hits": 0,
+          "total": 96,
+          "all_targets": 0,
+          "margin": -7.6171875,
+          "observations": [
+            160.3958274523417,
+            182.76299476623535,
+            0.0851594132060806,
+            0.08051224662146221
+          ],
+          "strict_hits": 0,
+          "accuracy_ci": [
+            0.0,
+            0.0
+          ]
+        },
+        "h/random/120": {
+          "hits": 0,
+          "total": 96,
+          "all_targets": 0,
+          "margin": -6.639973958333333,
+          "observations": [
+            217.7354243596395,
+            252.42497158050537,
+            0.07795324906085928,
+            0.07667116265899192
+          ],
+          "strict_hits": 0,
+          "accuracy_ci": [
+            0.0,
+            0.0
+          ]
+        },
+        "q/motion/150": {
+          "hits": 45,
+          "total": 96,
+          "all_targets": 3,
+          "margin": -0.802734375,
+          "observations": [
+            367.4866116841634
+          ],
+          "strict_hits": 45,
+          "accuracy_ci": [
+            0.34375,
+            0.59375
+          ]
+        },
+        "q/motion/300": {
+          "hits": 73,
+          "total": 96,
+          "all_targets": 5,
+          "margin": 2.150390625,
+          "observations": [
+            734.9732233683268
+          ],
+          "strict_hits": 73,
+          "accuracy_ci": [
+            0.6979166666666666,
+            0.8229166666666666
+          ]
+        },
+        "q/motion/450": {
+          "hits": 73,
+          "total": 96,
+          "all_targets": 8,
+          "margin": 1.8802083333333333,
+          "observations": [
+            1102.459831873576
+          ],
+          "strict_hits": 72,
+          "accuracy_ci": [
+            0.6770833333333334,
+            0.8333333333333334
+          ]
+        },
+        "q/motion/600": {
+          "hits": 69,
+          "total": 96,
+          "all_targets": 7,
+          "margin": 1.1451822916666667,
+          "observations": [
+            1469.9464467366536
+          ],
+          "strict_hits": 69,
+          "accuracy_ci": [
+            0.625,
+            0.8020833333333334
+          ]
+        },
+        "q/referent/150": {
+          "hits": 66,
+          "total": 96,
+          "all_targets": 5,
+          "margin": 1.3404947916666667,
+          "observations": [
+            415.20344670613605
+          ],
+          "strict_hits": 66,
+          "accuracy_ci": [
+            0.6041666666666666,
+            0.7708333333333334
+          ]
+        },
+        "q/referent/300": {
+          "hits": 69,
+          "total": 96,
+          "all_targets": 7,
+          "margin": 2.0657552083333335,
+          "observations": [
+            830.4068934122721
+          ],
+          "strict_hits": 69,
+          "accuracy_ci": [
+            0.6354166666666666,
+            0.8020833333333334
+          ]
+        },
+        "q/referent/450": {
+          "hits": 53,
+          "total": 96,
+          "all_targets": 2,
+          "margin": 0.421875,
+          "observations": [
+            1245.6103337605794
+          ],
+          "strict_hits": 52,
+          "accuracy_ci": [
+            0.4479166666666667,
+            0.65625
+          ]
+        },
+        "q/referent/600": {
+          "hits": 36,
+          "total": 96,
+          "all_targets": 0,
+          "margin": -0.81640625,
+          "observations": [
+            1660.8137868245442
+          ],
+          "strict_hits": 35,
+          "accuracy_ci": [
+            0.28125,
+            0.46875
+          ]
+        },
+        "q/smooth/150": {
+          "hits": 0,
+          "total": 96,
+          "all_targets": 0,
+          "margin": -8.210286458333334,
+          "observations": [
+            140.76392221450806
+          ],
+          "strict_hits": 0,
+          "accuracy_ci": [
+            0.0,
+            0.0
+          ]
+        },
+        "q/smooth/300": {
+          "hits": 0,
+          "total": 96,
+          "all_targets": 0,
+          "margin": -7.365885416666667,
+          "observations": [
+            281.5278444290161
+          ],
+          "strict_hits": 0,
+          "accuracy_ci": [
+            0.0,
+            0.0
+          ]
+        },
+        "q/smooth/450": {
+          "hits": 1,
+          "total": 96,
+          "all_targets": 0,
+          "margin": -6.009114583333333,
+          "observations": [
+            422.29176902770996
+          ],
+          "strict_hits": 0,
+          "accuracy_ci": [
+            0.0,
+            0.03125
+          ]
+        },
+        "q/smooth/600": {
+          "hits": 6,
+          "total": 96,
+          "all_targets": 0,
+          "margin": -4.28515625,
+          "observations": [
+            563.0556888580322
+          ],
+          "strict_hits": 5,
+          "accuracy_ci": [
+            0.020833333333333332,
+            0.125
+          ]
+        },
+        "q/gain/150": {
+          "hits": 1,
+          "total": 96,
+          "all_targets": 0,
+          "margin": -6.25390625,
+          "observations": [
+            663.4293314615885
+          ],
+          "strict_hits": 0,
+          "accuracy_ci": [
+            0.0,
+            0.03125
+          ]
+        },
+        "q/gain/300": {
+          "hits": 5,
+          "total": 96,
+          "all_targets": 0,
+          "margin": -3.9290364583333335,
+          "observations": [
+            1326.858662923177
+          ],
+          "strict_hits": 5,
+          "accuracy_ci": [
+            0.020572916666666753,
+            0.09375
+          ]
+        },
+        "q/gain/450": {
+          "hits": 11,
+          "total": 96,
+          "all_targets": 0,
+          "margin": -3.5559895833333335,
+          "observations": [
+            1990.2879943847656
+          ],
+          "strict_hits": 11,
+          "accuracy_ci": [
+            0.0625,
+            0.17708333333333334
+          ]
+        },
+        "q/gain/600": {
+          "hits": 12,
+          "total": 96,
+          "all_targets": 0,
+          "margin": -3.4469401041666665,
+          "observations": [
+            2653.717325846354
+          ],
+          "strict_hits": 12,
+          "accuracy_ci": [
+            0.07291666666666667,
+            0.17708333333333334
+          ]
+        },
+        "q/random/150": {
+          "hits": 0,
+          "total": 96,
+          "all_targets": 0,
+          "margin": -8.772135416666666,
+          "observations": [
+            61.35307494799296
+          ],
+          "strict_hits": 0,
+          "accuracy_ci": [
+            0.0,
+            0.0
+          ]
+        },
+        "q/random/300": {
+          "hits": 0,
+          "total": 96,
+          "all_targets": 0,
+          "margin": -8.6328125,
+          "observations": [
+            122.70614989598592
+          ],
+          "strict_hits": 0,
+          "accuracy_ci": [
+            0.0,
+            0.0
+          ]
+        },
+        "q/random/450": {
+          "hits": 0,
+          "total": 96,
+          "all_targets": 0,
+          "margin": -8.477213541666666,
+          "observations": [
+            184.05922667185465
+          ],
+          "strict_hits": 0,
+          "accuracy_ci": [
+            0.0,
+            0.0
+          ]
+        },
+        "q/random/600": {
+          "hits": 0,
+          "total": 96,
+          "all_targets": 0,
+          "margin": -8.197916666666666,
+          "observations": [
+            245.41229979197183
+          ],
+          "strict_hits": 0,
+          "accuracy_ci": [
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "paired_differences": {
+        "h/smooth-minus-motion": [
+          -0.3020833333333333,
+          -0.40625,
+          -0.19791666666666666
+        ],
+        "h/smooth-minus-referent": [
+          -0.6354166666666666,
+          -0.75,
+          -0.5208333333333334
+        ],
+        "h/smooth-minus-smooth": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "h/smooth-minus-gain": [
+          -0.03125,
+          -0.07291666666666667,
+          0.010416666666666666
+        ],
+        "h/smooth-minus-random": [
+          0.03125,
+          0.0,
+          0.07291666666666667
+        ],
+        "q/smooth-minus-motion": [
+          -0.6979166666666666,
+          -0.78125,
+          -0.6145833333333334
+        ],
+        "q/smooth-minus-referent": [
+          -0.65625,
+          -0.7395833333333334,
+          -0.5833333333333334
+        ],
+        "q/smooth-minus-smooth": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "q/smooth-minus-gain": [
+          -0.0625,
+          -0.125,
+          0.010416666666666666
+        ],
+        "q/smooth-minus-random": [
+          0.0625,
+          0.020833333333333332,
+          0.125
+        ]
+      }
+    },
+    "corners": {
+      "baseline_hits": 48,
+      "scenes": 48,
+      "metrics": {
+        "h/motion/24": {
+          "hits": 0,
+          "total": 192,
+          "all_targets": 0,
+          "margin": -7.940104166666667,
+          "observations": [
+            62.04046964645386,
+            138.1900919675827,
+            0.8545561268304785,
+            0.9078467215100924
+          ],
+          "strict_hits": 0,
+          "accuracy_ci": [
+            0.0,
+            0.0
+          ]
+        },
+        "h/motion/48": {
+          "hits": 37,
+          "total": 192,
+          "all_targets": 0,
+          "margin": -4.408203125,
+          "observations": [
+            124.78071610132854,
+            272.8185520172119,
+            0.8584694853052497,
+            0.9142193154742321
+          ],
+          "strict_hits": 37,
+          "accuracy_ci": [
+            0.11979166666666667,
+            0.26575520833333144
+          ]
+        },
+        "h/motion/80": {
+          "hits": 58,
+          "total": 192,
+          "all_targets": 0,
+          "margin": -2.1988932291666665,
+          "observations": [
+            198.05253966649374,
+            429.99758799870807,
+            0.8648047307506204,
+            0.9227860181902846
+          ],
+          "strict_hits": 56,
+          "accuracy_ci": [
+            0.234375,
+            0.3697916666666667
+          ]
+        },
+        "h/motion/120": {
+          "hits": 27,
+          "total": 192,
+          "all_targets": 0,
+          "margin": -3.5729166666666665,
+          "observations": [
+            267.81660469373065,
+            580.967700958252,
+            0.8673731464271744,
+            0.9264599028974771
+          ],
+          "strict_hits": 24,
+          "accuracy_ci": [
+            0.08854166666666667,
+            0.19791666666666666
+          ]
+        },
+        "h/referent/24": {
+          "hits": 0,
+          "total": 192,
+          "all_targets": 0,
+          "margin": -5.856119791666667,
+          "observations": [
+            65.82738745212555,
+            183.66576902071634,
+            0.8721664706245065,
+            0.918199353851378
+          ],
+          "strict_hits": 0,
+          "accuracy_ci": [
+            0.0,
+            0.0
+          ]
+        },
+        "h/referent/48": {
+          "hits": 117,
+          "total": 192,
+          "all_targets": 3,
+          "margin": 0.5540364583333334,
+          "observations": [
+            125.75671271483104,
+            361.51458199818927,
+            0.8880871729925275,
+            0.9417729259779056
+          ],
+          "strict_hits": 116,
+          "accuracy_ci": [
+            0.546875,
+            0.671875
+          ]
+        },
+        "h/referent/80": {
+          "hits": 125,
+          "total": 192,
+          "all_targets": 2,
+          "margin": 1.572265625,
+          "observations": [
+            199.14092485109964,
+            587.2870162328085,
+            0.9086380423977971,
+            0.9623381551355124
+          ],
+          "strict_hits": 123,
+          "accuracy_ci": [
+            0.59375,
+            0.7083333333333334
+          ]
+        },
+        "h/referent/120": {
+          "hits": 48,
+          "total": 192,
+          "all_targets": 0,
+          "margin": -1.919921875,
+          "observations": [
+            275.5684422651927,
+            819.8483088811239,
+            0.9105495574573675,
+            0.965505586626629
+          ],
+          "strict_hits": 46,
+          "accuracy_ci": [
+            0.1875,
+            0.3125
+          ]
+        },
+        "h/smooth/24": {
+          "hits": 0,
+          "total": 192,
+          "all_targets": 0,
+          "margin": -9.250651041666666,
+          "observations": [
+            58.65040640036265,
+            91.2161796092987,
+            0.24660223978571594,
+            0.5236996662182113
+          ],
+          "strict_hits": 0,
+          "accuracy_ci": [
+            0.0,
+            0.0
+          ]
+        },
+        "h/smooth/48": {
+          "hits": 0,
+          "total": 192,
+          "all_targets": 0,
+          "margin": -8.526692708333334,
+          "observations": [
+            115.37975819905598,
+            180.4891611735026,
+            0.2491345293043802,
+            0.5360210947692394
+          ],
+          "strict_hits": 0,
+          "accuracy_ci": [
+            0.0,
+            0.0
+          ]
+        },
+        "h/smooth/80": {
+          "hits": 0,
+          "total": 192,
+          "all_targets": 0,
+          "margin": -6.4462890625,
+          "observations": [
+            183.12554081281027,
+            293.8574390411377,
+            0.25526476837694645,
+            0.5831821849569678
+          ],
+          "strict_hits": 0,
+          "accuracy_ci": [
+            0.0,
+            0.0
+          ]
+        },
+        "h/smooth/120": {
+          "hits": 7,
+          "total": 192,
+          "all_targets": 0,
+          "margin": -4.225911458333333,
+          "observations": [
+            251.9866233666738,
+            411.17529996236163,
+            0.25971693072157603,
+            0.6184071473156413
+          ],
+          "strict_hits": 5,
+          "accuracy_ci": [
+            0.015625,
+            0.0625
+          ]
+        },
+        "h/gain/24": {
+          "hits": 0,
+          "total": 192,
+          "all_targets": 0,
+          "margin": -8.6015625,
+          "observations": [
+            55.72216898202896,
+            190.86743680636087,
+            0.5356101983537277,
+            0.6844462168713411
+          ],
+          "strict_hits": 0,
+          "accuracy_ci": [
+            0.0,
+            0.0
+          ]
+        },
+        "h/gain/48": {
+          "hits": 0,
+          "total": 192,
+          "all_targets": 0,
+          "margin": -6.4970703125,
+          "observations": [
+            109.91598816712697,
+            372.192720413208,
+            0.545597079830865,
+            0.699208413871626
+          ],
+          "strict_hits": 0,
+          "accuracy_ci": [
+            0.0,
+            0.0
+          ]
+        },
+        "h/gain/80": {
+          "hits": 41,
+          "total": 192,
+          "all_targets": 0,
+          "margin": -2.7819010416666665,
+          "observations": [
+            174.76712862650552,
+            581.6937036514282,
+            0.5539648635312915,
+            0.717339636447529
+          ],
+          "strict_hits": 41,
+          "accuracy_ci": [
+            0.17708333333333334,
+            0.2552083333333333
+          ]
+        },
+        "h/gain/120": {
+          "hits": 49,
+          "total": 192,
+          "all_targets": 0,
+          "margin": -1.9544270833333333,
+          "observations": [
+            233.07015204429626,
+            777.9330908457438,
+            0.5673341285437346,
+            0.7366769456615051
+          ],
+          "strict_hits": 47,
+          "accuracy_ci": [
+            0.20833333333333334,
+            0.3020833333333333
+          ]
+        },
+        "h/random/24": {
+          "hits": 0,
+          "total": 192,
+          "all_targets": 0,
+          "margin": -9.236653645833334,
+          "observations": [
+            46.71108957131704,
+            54.64421021938324,
+            0.0863075474044308,
+            0.08417183015262708
+          ],
+          "strict_hits": 0,
+          "accuracy_ci": [
+            0.0,
+            0.0
+          ]
+        },
+        "h/random/48": {
+          "hits": 0,
+          "total": 192,
+          "all_targets": 0,
+          "margin": -8.8525390625,
+          "observations": [
+            91.02579422791798,
+            107.52482136090596,
+            0.08348291538034876,
+            0.08253230509581044
+          ],
+          "strict_hits": 0,
+          "accuracy_ci": [
+            0.0,
+            0.0
+          ]
+        },
+        "h/random/80": {
+          "hits": 0,
+          "total": 192,
+          "all_targets": 0,
+          "margin": -8.234375,
+          "observations": [
+            142.78659121195474,
+            171.58840902646384,
+            0.0783191565812255,
+            0.07873807688398908
+          ],
+          "strict_hits": 0,
+          "accuracy_ci": [
+            0.0,
+            0.0
+          ]
+        },
+        "h/random/120": {
+          "hits": 0,
+          "total": 192,
+          "all_targets": 0,
+          "margin": -7.319986979166667,
+          "observations": [
+            193.8605271180471,
+            237.788627465566,
+            0.07212961525268231,
+            0.07378008734667674
+          ],
+          "strict_hits": 0,
+          "accuracy_ci": [
+            0.0,
+            0.0
+          ]
+        },
+        "q/motion/150": {
+          "hits": 54,
+          "total": 192,
+          "all_targets": 0,
+          "margin": -2.0452473958333335,
+          "observations": [
+            334.96777057647705
+          ],
+          "strict_hits": 54,
+          "accuracy_ci": [
+            0.22395833333333334,
+            0.3385416666666667
+          ]
+        },
+        "q/motion/300": {
+          "hits": 101,
+          "total": 192,
+          "all_targets": 0,
+          "margin": 0.016927083333333332,
+          "observations": [
+            669.9355411529541
+          ],
+          "strict_hits": 100,
+          "accuracy_ci": [
+            0.484375,
+            0.5677083333333334
+          ]
+        },
+        "q/motion/450": {
+          "hits": 107,
+          "total": 192,
+          "all_targets": 0,
+          "margin": 0.13216145833333334,
+          "observations": [
+            1004.9033120473226
+          ],
+          "strict_hits": 107,
+          "accuracy_ci": [
+            0.5104166666666666,
+            0.5989583333333334
+          ]
+        },
+        "q/motion/600": {
+          "hits": 110,
+          "total": 192,
+          "all_targets": 0,
+          "margin": -0.22005208333333334,
+          "observations": [
+            1339.8710823059082
+          ],
+          "strict_hits": 109,
+          "accuracy_ci": [
+            0.5260416666666666,
+            0.6145833333333334
+          ]
+        },
+        "q/referent/150": {
+          "hits": 87,
+          "total": 192,
+          "all_targets": 0,
+          "margin": -0.24348958333333334,
+          "observations": [
+            463.3351233800252
+          ],
+          "strict_hits": 83,
+          "accuracy_ci": [
+            0.4010416666666667,
+            0.5052083333333334
+          ]
+        },
+        "q/referent/300": {
+          "hits": 119,
+          "total": 192,
+          "all_targets": 0,
+          "margin": 1.0797526041666667,
+          "observations": [
+            926.6702467600504
+          ],
+          "strict_hits": 117,
+          "accuracy_ci": [
+            0.5729166666666666,
+            0.6666666666666666
+          ]
+        },
+        "q/referent/450": {
+          "hits": 119,
+          "total": 192,
+          "all_targets": 2,
+          "margin": 0.6487630208333334,
+          "observations": [
+            1390.0053621927898
+          ],
+          "strict_hits": 117,
+          "accuracy_ci": [
+            0.5729166666666666,
+            0.6666666666666666
+          ]
+        },
+        "q/referent/600": {
+          "hits": 99,
+          "total": 192,
+          "all_targets": 3,
+          "margin": -0.234375,
+          "observations": [
+            1853.3404935201008
+          ],
+          "strict_hits": 98,
+          "accuracy_ci": [
+            0.4427083333333333,
+            0.5833333333333334
+          ]
+        },
+        "q/smooth/150": {
+          "hits": 0,
+          "total": 192,
+          "all_targets": 0,
+          "margin": -8.426432291666666,
+          "observations": [
+            146.37251977125803
+          ],
+          "strict_hits": 0,
+          "accuracy_ci": [
+            0.0,
+            0.0
+          ]
+        },
+        "q/smooth/300": {
+          "hits": 0,
+          "total": 192,
+          "all_targets": 0,
+          "margin": -7.130859375,
+          "observations": [
+            292.74503954251605
+          ],
+          "strict_hits": 0,
+          "accuracy_ci": [
+            0.0,
+            0.0
+          ]
+        },
+        "q/smooth/450": {
+          "hits": 2,
+          "total": 192,
+          "all_targets": 0,
+          "margin": -5.9013671875,
+          "observations": [
+            439.1175554593404
+          ],
+          "strict_hits": 2,
+          "accuracy_ci": [
+            0.0,
+            0.026041666666666668
+          ]
+        },
+        "q/smooth/600": {
+          "hits": 5,
+          "total": 192,
+          "all_targets": 0,
+          "margin": -5.442708333333333,
+          "observations": [
+            585.4900790850321
+          ],
+          "strict_hits": 5,
+          "accuracy_ci": [
+            0.005208333333333333,
+            0.046875
+          ]
+        },
+        "q/gain/150": {
+          "hits": 0,
+          "total": 192,
+          "all_targets": 0,
+          "margin": -6.1640625,
+          "observations": [
+            570.9123395284017
+          ],
+          "strict_hits": 0,
+          "accuracy_ci": [
+            0.0,
+            0.0
+          ]
+        },
+        "q/gain/300": {
+          "hits": 27,
+          "total": 192,
+          "all_targets": 0,
+          "margin": -2.5009765625,
+          "observations": [
+            1141.8246790568035
+          ],
+          "strict_hits": 26,
+          "accuracy_ci": [
+            0.10416666666666667,
+            0.18229166666666666
+          ]
+        },
+        "q/gain/450": {
+          "hits": 37,
+          "total": 192,
+          "all_targets": 0,
+          "margin": -1.91015625,
+          "observations": [
+            1712.7369976043701
+          ],
+          "strict_hits": 34,
+          "accuracy_ci": [
+            0.140625,
+            0.24479166666666666
+          ]
+        },
+        "q/gain/600": {
+          "hits": 35,
+          "total": 192,
+          "all_targets": 0,
+          "margin": -2.0895182291666665,
+          "observations": [
+            2283.649358113607
+          ],
+          "strict_hits": 35,
+          "accuracy_ci": [
+            0.13020833333333334,
+            0.23958333333333334
+          ]
+        },
+        "q/random/150": {
+          "hits": 0,
+          "total": 192,
+          "all_targets": 0,
+          "margin": -8.5576171875,
+          "observations": [
+            58.826647897561394
+          ],
+          "strict_hits": 0,
+          "accuracy_ci": [
+            0.0,
+            0.0
+          ]
+        },
+        "q/random/300": {
+          "hits": 0,
+          "total": 192,
+          "all_targets": 0,
+          "margin": -8.151041666666666,
+          "observations": [
+            117.65329579512279
+          ],
+          "strict_hits": 0,
+          "accuracy_ci": [
+            0.0,
+            0.0
+          ]
+        },
+        "q/random/450": {
+          "hits": 0,
+          "total": 192,
+          "all_targets": 0,
+          "margin": -7.772135416666667,
+          "observations": [
+            176.47994232177734
+          ],
+          "strict_hits": 0,
+          "accuracy_ci": [
+            0.0,
+            0.0
+          ]
+        },
+        "q/random/600": {
+          "hits": 0,
+          "total": 192,
+          "all_targets": 0,
+          "margin": -7.444986979166667,
+          "observations": [
+            235.30659159024557
+          ],
+          "strict_hits": 0,
+          "accuracy_ci": [
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "paired_differences": {
+        "h/smooth-minus-motion": [
+          -0.265625,
+          -0.3385416666666667,
+          -0.19270833333333334
+        ],
+        "h/smooth-minus-referent": [
+          -0.5729166666666666,
+          -0.6354166666666666,
+          -0.5104166666666666
+        ],
+        "h/smooth-minus-smooth": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "h/smooth-minus-gain": [
+          -0.21875,
+          -0.265625,
+          -0.171875
+        ],
+        "h/smooth-minus-random": [
+          0.036458333333333336,
+          0.015625,
+          0.0625
+        ],
+        "q/smooth-minus-motion": [
+          -0.5,
+          -0.546875,
+          -0.453125
+        ],
+        "q/smooth-minus-referent": [
+          -0.59375,
+          -0.6458333333333334,
+          -0.546875
+        ],
+        "q/smooth-minus-smooth": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "q/smooth-minus-gain": [
+          -0.15625,
+          -0.21354166666666666,
+          -0.10416666666666667
+        ],
+        "q/smooth-minus-random": [
+          0.026041666666666668,
+          0.005208333333333333,
+          0.046875
+        ]
+      }
+    },
+    "angle": {
+      "baseline_hits": 48,
+      "scenes": 48,
+      "metrics": {
+        "h/motion/24": {
+          "hits": 0,
+          "total": 144,
+          "all_targets": 0,
+          "margin": -7.095920138888889,
+          "observations": [
+            64.33533196979099,
+            158.48041688071356,
+            0.8601874754660659,
+            0.9204972320132785
+          ],
+          "strict_hits": 0,
+          "accuracy_ci": [
+            0.0,
+            0.0
+          ]
+        },
+        "h/motion/48": {
+          "hits": 49,
+          "total": 144,
+          "all_targets": 0,
+          "margin": -2.3072916666666665,
+          "observations": [
+            126.22790622711182,
+            305.60088708665637,
+            0.8621979612443182,
+            0.9276717168589433
+          ],
+          "strict_hits": 48,
+          "accuracy_ci": [
+            0.2638888888888889,
+            0.4166666666666667
+          ]
+        },
+        "h/motion/80": {
+          "hits": 60,
+          "total": 144,
+          "all_targets": 4,
+          "margin": -1.0881076388888888,
+          "observations": [
+            198.07613192664252,
+            482.88589074876575,
+            0.8736304504175981,
+            0.9390680947237544
+          ],
+          "strict_hits": 60,
+          "accuracy_ci": [
+            0.34027777777777773,
+            0.4930555555555555
+          ]
+        },
+        "h/motion/120": {
+          "hits": 33,
+          "total": 144,
+          "all_targets": 0,
+          "margin": -2.6527777777777777,
+          "observations": [
+            273.0430082745022,
+            666.9705687628853,
+            0.8786751060850091,
+            0.9427169168161021
+          ],
+          "strict_hits": 32,
+          "accuracy_ci": [
+            0.16666666666666666,
+            0.2916666666666667
+          ]
+        },
+        "h/referent/24": {
+          "hits": 0,
+          "total": 144,
+          "all_targets": 0,
+          "margin": -7.252604166666667,
+          "observations": [
+            65.25634985499912,
+            158.66714085472955,
+            0.8960803772012392,
+            0.9222247517771192
+          ],
+          "strict_hits": 0,
+          "accuracy_ci": [
+            0.0,
+            0.0
+          ]
+        },
+        "h/referent/48": {
+          "hits": 36,
+          "total": 144,
+          "all_targets": 0,
+          "margin": -2.9761284722222223,
+          "observations": [
+            130.13474686940512,
+            316.7928301493327,
+            0.8962147285540899,
+            0.9325943171150155
+          ],
+          "strict_hits": 35,
+          "accuracy_ci": [
+            0.19444444444444442,
+            0.3055555555555555
+          ]
+        },
+        "h/referent/80": {
+          "hits": 40,
+          "total": 144,
+          "all_targets": 1,
+          "margin": -2.5186631944444446,
+          "observations": [
+            208.12305461035834,
+            526.3938687642416,
+            0.9059612142542998,
+            0.9517420666913191
+          ],
+          "strict_hits": 40,
+          "accuracy_ci": [
+            0.20833333333333334,
+            0.3541666666666667
+          ]
+        },
+        "h/referent/120": {
+          "hits": 18,
+          "total": 144,
+          "all_targets": 0,
+          "margin": -3.3467881944444446,
+          "observations": [
+            277.6499601999919,
+            719.1965861850315,
+            0.9068522598180506,
+            0.9546836473875575
+          ],
+          "strict_hits": 16,
+          "accuracy_ci": [
+            0.07638888888888888,
+            0.18055555555555555
+          ]
+        },
+        "h/smooth/24": {
+          "hits": 0,
+          "total": 144,
+          "all_targets": 0,
+          "margin": -9.328559027777779,
+          "observations": [
+            58.91830269495646,
+            81.20674586296082,
+            0.2664144485154086,
+            0.5009667798876762
+          ],
+          "strict_hits": 0,
+          "accuracy_ci": [
+            0.0,
+            0.0
+          ]
+        },
+        "h/smooth/48": {
+          "hits": 0,
+          "total": 144,
+          "all_targets": 0,
+          "margin": -8.914496527777779,
+          "observations": [
+            116.03719605339899,
+            159.83985816107855,
+            0.26718225247330135,
+            0.5054278152270449
+          ],
+          "strict_hits": 0,
+          "accuracy_ci": [
+            0.0,
+            0.0
+          ]
+        },
+        "h/smooth/80": {
+          "hits": 0,
+          "total": 144,
+          "all_targets": 0,
+          "margin": -7.621527777777778,
+          "observations": [
+            185.91420777638754,
+            259.66060066223145,
+            0.26878002130736905,
+            0.5344407386663887
+          ],
+          "strict_hits": 0,
+          "accuracy_ci": [
+            0.0,
+            0.0
+          ]
+        },
+        "h/smooth/120": {
+          "hits": 2,
+          "total": 144,
+          "all_targets": 0,
+          "margin": -6.0390625,
+          "observations": [
+            256.921514193217,
+            364.29388904571533,
+            0.2697563868843847,
+            0.5570439520395465
+          ],
+          "strict_hits": 2,
+          "accuracy_ci": [
+            0.0,
+            0.03472222222222222
+          ]
+        },
+        "h/gain/24": {
+          "hits": 0,
+          "total": 144,
+          "all_targets": 0,
+          "margin": -8.985243055555555,
+          "observations": [
+            55.17313135994805,
+            227.48090860578748,
+            0.5009611983680062,
+            0.7067989591095183
+          ],
+          "strict_hits": 0,
+          "accuracy_ci": [
+            0.0,
+            0.0
+          ]
+        },
+        "h/gain/48": {
+          "hits": 0,
+          "total": 144,
+          "all_targets": 0,
+          "margin": -7.609809027777778,
+          "observations": [
+            108.8255656030443,
+            447.1516727871365,
+            0.5168318433894051,
+            0.7271829557915529
+          ],
+          "strict_hits": 0,
+          "accuracy_ci": [
+            0.0,
+            0.0
+          ]
+        },
+        "h/gain/80": {
+          "hits": 1,
+          "total": 144,
+          "all_targets": 0,
+          "margin": -5.431423611111111,
+          "observations": [
+            171.32056681315103,
+            700.2481407589382,
+            0.5311676723261675,
+            0.7456449282666048
+          ],
+          "strict_hits": 1,
+          "accuracy_ci": [
+            0.0,
+            0.020833333333333332
+          ]
+        },
+        "h/gain/120": {
+          "hits": 10,
+          "total": 144,
+          "all_targets": 0,
+          "margin": -4.173177083333333,
+          "observations": [
+            230.05999607510037,
+            941.4377237955729,
+            0.5454596893654929,
+            0.7631237788332833
+          ],
+          "strict_hits": 9,
+          "accuracy_ci": [
+            0.03472222222222222,
+            0.1111111111111111
+          ]
+        },
+        "h/random/24": {
+          "hits": 0,
+          "total": 144,
+          "all_targets": 0,
+          "margin": -9.281684027777779,
+          "observations": [
+            49.786852545208404,
+            56.64577399359809,
+            0.090161909814924,
+            0.09501291700224909
+          ],
+          "strict_hits": 0,
+          "accuracy_ci": [
+            0.0,
+            0.0
+          ]
+        },
+        "h/random/48": {
+          "hits": 0,
+          "total": 144,
+          "all_targets": 0,
+          "margin": -8.969618055555555,
+          "observations": [
+            96.874405225118,
+            111.25580183664958,
+            0.08780285850581196,
+            0.09368798548045258
+          ],
+          "strict_hits": 0,
+          "accuracy_ci": [
+            0.0,
+            0.0
+          ]
+        },
+        "h/random/80": {
+          "hits": 0,
+          "total": 144,
+          "all_targets": 0,
+          "margin": -8.456597222222221,
+          "observations": [
+            151.76945802900525,
+            176.66198211246066,
+            0.082893592874623,
+            0.09093215312653531
+          ],
+          "strict_hits": 0,
+          "accuracy_ci": [
+            0.0,
+            0.0
+          ]
+        },
+        "h/random/120": {
+          "hits": 0,
+          "total": 144,
+          "all_targets": 0,
+          "margin": -7.686631944444445,
+          "observations": [
+            206.0844095018175,
+            243.74469057718912,
+            0.07647275407281187,
+            0.08762458383312656
+          ],
+          "strict_hits": 0,
+          "accuracy_ci": [
+            0.0,
+            0.0
+          ]
+        },
+        "q/motion/150": {
+          "hits": 66,
+          "total": 144,
+          "all_targets": 5,
+          "margin": -0.7404513888888888,
+          "observations": [
+            374.4802947574192
+          ],
+          "strict_hits": 63,
+          "accuracy_ci": [
+            0.3819444444444445,
+            0.5347222222222222
+          ]
+        },
+        "q/motion/300": {
+          "hits": 86,
+          "total": 144,
+          "all_targets": 9,
+          "margin": 0.5368923611111112,
+          "observations": [
+            748.9605895148384
+          ],
+          "strict_hits": 85,
+          "accuracy_ci": [
+            0.5277777777777778,
+            0.6666666666666666
+          ]
+        },
+        "q/motion/450": {
+          "hits": 86,
+          "total": 144,
+          "all_targets": 8,
+          "margin": 0.5056423611111112,
+          "observations": [
+            1123.4408955044216
+          ],
+          "strict_hits": 86,
+          "accuracy_ci": [
+            0.5277777777777778,
+            0.6666666666666666
+          ]
+        },
+        "q/motion/600": {
+          "hits": 83,
+          "total": 144,
+          "all_targets": 8,
+          "margin": 0.20963541666666666,
+          "observations": [
+            1497.9211790296768
+          ],
+          "strict_hits": 83,
+          "accuracy_ci": [
+            0.5069444444444444,
+            0.6458333333333334
+          ]
+        },
+        "q/referent/150": {
+          "hits": 37,
+          "total": 144,
+          "all_targets": 0,
+          "margin": -1.9270833333333333,
+          "observations": [
+            404.73876508076984
+          ],
+          "strict_hits": 35,
+          "accuracy_ci": [
+            0.20833333333333334,
+            0.3055555555555555
+          ]
+        },
+        "q/referent/300": {
+          "hits": 49,
+          "total": 144,
+          "all_targets": 1,
+          "margin": -1.0091145833333333,
+          "observations": [
+            809.4775301615397
+          ],
+          "strict_hits": 49,
+          "accuracy_ci": [
+            0.2847222222222222,
+            0.3958333333333333
+          ]
+        },
+        "q/referent/450": {
+          "hits": 41,
+          "total": 144,
+          "all_targets": 0,
+          "margin": -1.3298611111111112,
+          "observations": [
+            1214.216286977132
+          ],
+          "strict_hits": 40,
+          "accuracy_ci": [
+            0.22916666666666666,
+            0.34027777777777773
+          ]
+        },
+        "q/referent/600": {
+          "hits": 31,
+          "total": 144,
+          "all_targets": 0,
+          "margin": -1.9197048611111112,
+          "observations": [
+            1618.9550603230794
+          ],
+          "strict_hits": 31,
+          "accuracy_ci": [
+            0.16666666666666666,
+            0.26388888888888884
+          ]
+        },
+        "q/smooth/150": {
+          "hits": 0,
+          "total": 144,
+          "all_targets": 0,
+          "margin": -8.518663194444445,
+          "observations": [
+            142.81576363245645
+          ],
+          "strict_hits": 0,
+          "accuracy_ci": [
+            0.0,
+            0.0
+          ]
+        },
+        "q/smooth/300": {
+          "hits": 0,
+          "total": 144,
+          "all_targets": 0,
+          "margin": -7.368923611111111,
+          "observations": [
+            285.6315272649129
+          ],
+          "strict_hits": 0,
+          "accuracy_ci": [
+            0.0,
+            0.0
+          ]
+        },
+        "q/smooth/450": {
+          "hits": 0,
+          "total": 144,
+          "all_targets": 0,
+          "margin": -6.248263888888889,
+          "observations": [
+            428.4472902086046
+          ],
+          "strict_hits": 0,
+          "accuracy_ci": [
+            0.0,
+            0.0
+          ]
+        },
+        "q/smooth/600": {
+          "hits": 5,
+          "total": 144,
+          "all_targets": 0,
+          "margin": -5.361545138888889,
+          "observations": [
+            571.2630545298258
+          ],
+          "strict_hits": 5,
+          "accuracy_ci": [
+            0.006944444444444444,
+            0.0625
+          ]
+        },
+        "q/gain/150": {
+          "hits": 1,
+          "total": 144,
+          "all_targets": 0,
+          "margin": -6.074652777777778,
+          "observations": [
+            687.7170359293619
+          ],
+          "strict_hits": 1,
+          "accuracy_ci": [
+            0.0,
+            0.020833333333333332
+          ]
+        },
+        "q/gain/300": {
+          "hits": 9,
+          "total": 144,
+          "all_targets": 0,
+          "margin": -3.8658854166666665,
+          "observations": [
+            1375.4340718587239
+          ],
+          "strict_hits": 9,
+          "accuracy_ci": [
+            0.027777777777777776,
+            0.10416666666666667
+          ]
+        },
+        "q/gain/450": {
+          "hits": 14,
+          "total": 144,
+          "all_targets": 0,
+          "margin": -3.3528645833333335,
+          "observations": [
+            2063.1511205037436
+          ],
+          "strict_hits": 12,
+          "accuracy_ci": [
+            0.05555555555555555,
+            0.13888888888888887
+          ]
+        },
+        "q/gain/600": {
+          "hits": 16,
+          "total": 144,
+          "all_targets": 0,
+          "margin": -3.1332465277777777,
+          "observations": [
+            2750.8681437174478
+          ],
+          "strict_hits": 15,
+          "accuracy_ci": [
+            0.06944444444444443,
+            0.15277777777777776
+          ]
+        },
+        "q/random/150": {
+          "hits": 0,
+          "total": 144,
+          "all_targets": 0,
+          "margin": -9.165364583333334,
+          "observations": [
+            55.190854443444145
+          ],
+          "strict_hits": 0,
+          "accuracy_ci": [
+            0.0,
+            0.0
+          ]
+        },
+        "q/random/300": {
+          "hits": 0,
+          "total": 144,
+          "all_targets": 0,
+          "margin": -8.865885416666666,
+          "observations": [
+            110.38170888688829
+          ],
+          "strict_hits": 0,
+          "accuracy_ci": [
+            0.0,
+            0.0
+          ]
+        },
+        "q/random/450": {
+          "hits": 0,
+          "total": 144,
+          "all_targets": 0,
+          "margin": -8.717881944444445,
+          "observations": [
+            165.57256285349527
+          ],
+          "strict_hits": 0,
+          "accuracy_ci": [
+            0.0,
+            0.0
+          ]
+        },
+        "q/random/600": {
+          "hits": 0,
+          "total": 144,
+          "all_targets": 0,
+          "margin": -8.425347222222221,
+          "observations": [
+            220.76341777377658
+          ],
+          "strict_hits": 0,
+          "accuracy_ci": [
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "paired_differences": {
+        "h/smooth-minus-motion": [
+          -0.40277777777777773,
+          -0.4791666666666667,
+          -0.3263888888888889
+        ],
+        "h/smooth-minus-referent": [
+          -0.23611111111111108,
+          -0.2986111111111111,
+          -0.17361111111111108
+        ],
+        "h/smooth-minus-smooth": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "h/smooth-minus-gain": [
+          -0.05555555555555555,
+          -0.09722222222222221,
+          -0.020833333333333332
+        ],
+        "h/smooth-minus-random": [
+          0.013888888888888888,
+          0.0,
+          0.03472222222222222
+        ],
+        "q/smooth-minus-motion": [
+          -0.5625,
+          -0.638888888888889,
+          -0.4861111111111111
+        ],
+        "q/smooth-minus-referent": [
+          -0.3055555555555555,
+          -0.3611111111111111,
+          -0.25
+        ],
+        "q/smooth-minus-smooth": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "q/smooth-minus-gain": [
+          -0.07638888888888888,
+          -0.11805555555555554,
+          -0.03472222222222222
+        ],
+        "q/smooth-minus-random": [
+          0.03472222222222222,
+          0.006944444444444444,
+          0.0625
+        ]
+      }
+    }
+  }
+}
