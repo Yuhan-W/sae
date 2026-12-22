@@ -1,0 +1,43 @@
+\section{A Functional View of Spatial Representations}
+\label{sec:operator}
+\paragraph{Visual keys as spatial operators.}
+Consider a single decoder head at the final prompt token. Its query $q\in\R^d$ and the rows $k_I(p)^\top$ of $K_I\in\R^{N\times d}$ include the positional transformations used in attention. The image $I$ supplies keys at $N$ sites of a discrete grid $\Omega$. With $\mathbf 1$ the constant vector and $D=I_N-\mathbf1\mathbf1^\top/N$, define
+\begin{equation}
+ F_I=\frac{DK_I}{\sqrt d},\qquad
+ F_I:\R^d\longrightarrow\mathcal F_0(\Omega),\qquad s_I=F_Iq ,
+ \label{eq:field}
+\end{equation}
+where $\mathcal F_0(\Omega)$ is the space of zero-mean functions on the grid. Subtracting a common logit preserves $\pi_I=\sm(s_I)$, the distribution conditional on attending to a visual token. It can change how much attention the image receives relative to text. We retain the uncentered scores for interventions and for measurements of this competition.
+
+A command $\Delta q=Uz$ with $U\in\R^{d\times m}$ changes the score at $p$ by $a_I(p)^\top z$, where $a_I(p)^\top$ is row $p$ of $F_IU$. We call $a_I(p)$ the \emph{effective address} under $U$. Two locations with the same address cannot be distinguished by any command in this span, even if other directions distinguish them.
+
+\paragraph{Following an object across images.}
+Let $I_t$ place an object at $t$ and let $m_t$ assign unit total weight to patches in proportion to their coverage of that object. The vector $\kappa(t)=K_{I_t}^\top m_t/\sqrt d$ samples its key. Stack $\kappa(t)^\top$ over the $n$ renders to form the trajectory operator $T$. Each row of $T$ comes from a different image. The response $Tu$ asks how a single reader $u$ scores the object as it moves. The response $F_Iu$ asks which patches that reader favors in a fixed image. A smooth trajectory need not imply a smooth field.
+
+\paragraph{Matching in two spaces.}
+Let $Q$ stack the corresponding queries as rows, and let $\Phi$ contain centered physical functions evaluated at the $n$ positions, with $\Phi^\top\Phi=nI$. Write $B_Q=Q^\top\Phi/n$ and $B_K=T^\top\Phi/n$. The crossed interaction $C=QT^\top$ pairs the query at one target location with the object key at every candidate location. Its feature coefficients satisfy
+\begin{equation}
+ B_Q^\top B_K
+ = (TB_Q)^\top\Phi/n
+ = \Phi^\top C\Phi/n^2 .
+ \label{eq:match}
+\end{equation}
+A query direction's pairing with a key coefficient is exactly its response along the corresponding physical function. The identity holds for arbitrary observations. Concentration on matching coordinates, consistency of sign and transfer to new images are empirical questions.
+
+\paragraph{Geometry induced by the output.}
+For a positive semidefinite form $M_I$ on the output, define
+\begin{equation}
+ G_M=\E_I[F_I^\top M_I F_I],\qquad
+ u^\top G_Mu=\E_I[(F_Iu)^\top M_I(F_Iu)] .
+ \label{eq:pullback}
+\end{equation}
+We use three choices of this form.
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}\toprule
+Output form $M_I$ & Matrix & Quantity measured for $u$\\\midrule
+Identity & $G$ & Energy of centered visual score changes\\
+Grid Laplacian $L$ & $R$ & Squared differences across neighboring patches\\
+$\diag(\pi_I)-\pi_I\pi_I^\top$ & $H$ & Local Fisher sensitivity of conditional attention\\\bottomrule
+\end{tabular}
+\end{center}
+We sum energies across heads, retaining the separate softmax of each head. For $H$, the expectation includes the reference prompt. Under a paired change of coordinates $q'=Aq$, $k'=A^{-\top}k$ with invertible $A$, scores and these quadratic forms on corresponding changes are unchanged. Euclidean query norms can change. This distinction matters when choosing a budget for interventions.

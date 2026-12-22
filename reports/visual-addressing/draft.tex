@@ -1,0 +1,51 @@
+% Working manuscript. Run tectonic draft.tex from reports/visual-addressing.
+\AddToHook{package/iclr2027_conference/after}{\iclrfinalcopy}
+\AddToHook{cmd/maketitle/after}{\lhead{Working draft}\hypersetup{hidelinks}}
+\documentclass{article}
+\usepackage[T1]{fontenc}
+\usepackage{iclr2027_conference,times}
+\usepackage{amsmath,amssymb,graphicx,booktabs,xcolor}
+\usepackage{hyperref,url}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\sm}{\operatorname{softmax}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\ran}{\operatorname{span}}
+\definecolor{plan}{HTML}{345673}
+\definecolor{openwork}{HTML}{85501D}
+\newcommand{\pending}[2]{\par\smallskip\noindent\begingroup
+\setlength{\fboxsep}{6pt}%
+\fcolorbox{openwork!35}{openwork!5}{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{%
+\raggedright\small\color{openwork}\textbf{#1}\quad #2}}\endgroup\par\smallskip}
+\newcommand{\figslot}[3]{%
+\begin{figure}[htbp]\centering
+\setlength{\fboxsep}{6pt}%
+\fcolorbox{plan!42}{plan!4}{\parbox[c][#1][c]{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{%
+\centering\small\color{plan}\refstepcounter{figure}%
+\textbf{Figure \thefigure\enspace / \enspace #2}\par\smallskip #3}}%
+\end{figure}}
+\title{\raggedright Spatial Representations in \mbox{Multimodal Attention}\\[3pt]
+\large\normalfont\itshape Geometry, Functional Alignment, and Causal Interventions}
+\author{Anonymous authors}
+\begin{document}
+\maketitle
+\raggedbottom
+\input{sections/introduction}
+\input{sections/related-work}
+\input{sections/framework}
+\input{sections/geometry}
+\input{sections/spectrum}
+\input{sections/computation}
+\input{sections/discussion}
+\clearpage
+\bibliography{references}
+\bibliographystyle{iclr2027_conference}
+\clearpage
+\appendix
+\input{appendices/methods}
+\input{appendices/geometry}
+\input{appendices/spectra}
+\input{appendices/interventions}
+\end{document}

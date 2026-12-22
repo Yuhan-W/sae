@@ -1,0 +1,9 @@
+\section{Related Work}
+\paragraph{Spatial representation and binding.}
+Work on spatial codes in language models and vision--language models identifies internal directions associated with location and spatial relations \citep{gurnee,kang}. Studies of binding examine how representations associate a variable with its value, including how a visual object retains its attributes across changes of context \citep{feng,assouel,cui}. Attention heads in multimodal decoders can track regions during generation and contribute to the selection of the next object to describe \citep{gaze,planning}. Our question concerns the geometry that makes a change of selection possible at the query--key interface.
+
+\paragraph{Spatial requests and query--key interactions.}
+\citet{addresses} show that patches belonging to the same instance can attend to a common destination in a vision transformer. They fit quadratic functions to mean visual keys and redirect attention by editing the corresponding part of a patch query. We study queries from language tokens over visual keys in a multimodal decoder. We estimate the position dependence of the queries separately from that of the keys, then ask how the full image-dependent operator transmits those changes. This distinction also connects to decompositions of attention into interacting features \citep{elhage,bfd,contrast}. We relate the resulting interactions to physical displacement and test their consequences for answers.
+
+\paragraph{Control and interpretation.}
+Activation differences provide directions for intervening on a model \citep{paa}. A successful subspace intervention can leave open whether the unedited computation uses the same component \citep{makelov}. We separately measure the effect of adding a command, the predictability of a naturally occurring change, and the effect of removing a component of that change.

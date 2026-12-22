@@ -1,0 +1,74 @@
+\section{Intervention protocols and controls}
+% Sources: direct-spectrum and 2026-12-05-spatial-axes
+\paragraph{Spectral truncation.}
+We choose full command strength from $\{50,100,150,225,300,450,600\}$ by cardinal hits, breaking ties by summed target margin over the best rival. Calibration identifiers are 1800--1823 and evaluation identifiers are 1824--1871. The selected linear motion norm is 450 in both models. Linear referent norms are 300 in Qwen and 600 in LLaVA. For curved commands we separately normalize linear and quadratic contributions and choose a relative quadratic weight from $\{.25,.5,1\}$. The Qwen curved motion example uses .25 and norm 300.
+
+For field matching, the multiplier on $P_ku$ is $\norm{F_Iu}_2/\norm{F_IP_ku}_2$ with stacked fields. For raw matching we use $\norm{u}_2/\norm{P_ku}_2$. The score increment actually added uses the original uncentered keys. The following counts give all smoothness cutoffs for linear motion at matched field norm. Each entry has 96 trials.
+
+\begin{center}\small
+\begin{tabular}{@{}lrrrrrr@{}}\toprule
+Modes per head & 4 & 8 & 16 & 32 & 64 & 128\\\midrule
+Qwen horizontal & 53 & 83 & 92 & 93 & 93 & 94\\
+Qwen vertical & 83 & 89 & 95 & 96 & 94 & 91\\
+LLaVA horizontal & 3 & 20 & 78 & 81 & 79 & 78\\
+LLaVA vertical & 77 & 79 & 74 & 78 & 81 & 81\\\bottomrule
+\end{tabular}
+\end{center}
+
+The replay caches the original prefix and recomputes the last prompt token. Across 168 images the replay changes zero Qwen and two LLaVA baseline winners relative to native inference. On the test cardinal panel, Qwen answers 48/48 center questions correctly. LLaVA answers 33/48 correctly natively and 32/48 in replay. Restricting to the 32 correct under both, horizontal hits still rise from 13/64 to 49/64 between cutoffs 8 and 16. The main interval uses 5,000 paired resamples of scene identifiers with seed 20261228, retaining all targets and both models together. It conditions on the fitted commands and calibration.
+
+\paragraph{Axial composition.}
+This experiment instead adds the edit before rotary encoding. Validation selects a multiplier from $\{.5,1,2,4\}$ by cardinal hits and then mean margin, yielding 2 for Qwen and 4 for LLaVA. The rank-one approximation reaches 12/24 Qwen and 6/24 LLaVA corners. Only the LLaVA rank-one comparison matches each displacement norm. Both random controls preserve norms and angles. In LLaVA, using just the norm-matched horizontal or vertical component gives 3 or 5 corner hits, respectively.
+
+\paragraph{Five bases and a single edit.}
+% Sources: basis-intervention and basis-intervention/beta
+We restrict all five bases to Qwen blocks 22--27. The key-derived bases pool four local directions per group into four global directions by singular decomposition of mean responses. The random control starts from an orthonormal frame in whitened coordinates and undergoes the same pooling. The natural bases retain separate coefficients across query heads sharing keys. We orthonormalize the stacks, then use axial samples of the sixteen additional trajectories to fit the same type of linear map from pooled object responses to the four physical features. These sixteen trajectories serve as calibration data for this experiment. The intervention receivers are separate.
+
+For residual edits we undo the final prompt rotation and apply the transpose of the block 22 query projection with its input normalization gain. We normalize the resulting command and add it once at block 21. The direct comparison writes the visual score increment across blocks 22--27. The cardinal calibration sets the residual norm from $\{24,48,80,120\}$ or the query norm from $\{150,300,450,600\}$. The upper end is selected for all three operator-derived bases.
+
+\begin{center}\small
+\begin{tabular}{@{}lrrrrrr@{}}\toprule
+ & \multicolumn{3}{c}{Single residual addition} & \multicolumn{3}{c}{Direct visual score edit}\\
+\cmidrule(lr){2-4}\cmidrule(l){5-7}
+Basis & Norm & Original & Reweighted & Norm & Original & Reweighted\\\midrule
+Motion & 80 & 58 & 133 & 300 & 101 & 187\\
+Referent & 48 & 117 & 180 & 300 & 119 & 188\\
+Smooth & 120 & 7 & 15 & 600 & 5 & 26\\
+Gain & 120 & 49 & 74 & 600 & 35 & 51\\
+Random & 120 & 0 & 0 & 600 & 0 & 0\\\bottomrule
+\end{tabular}\par\smallskip
+Corner hits out of 192 per method and condition.
+\end{center}
+
+The follow-up keeps the norms fixed and combines individually normalized linear and quadratic query contributions with relative weight in $\{0,.25,.5,.75,1,2,4\}$. We choose this weight on 24 cardinal images per method and site. The 48 corner images never enter coefficient selection, but the sweep was designed after inspecting the original results. Combining directions before the residual projection changes one original referent hit in replay (117 to 116). The original column retains the initial run. These comparisons test one orientation rule and a limited gain range.
+
+\section{Direction, eccentricity and distance}
+% Source: radial-control
+A different Qwen construction adds a key-derived radial component to a signed two-axis residual edit. The radial direction uses the query Jacobian averaged over eight training receivers. At fixed residual norm 80, on 48 new images this raises corner selection from 104/192 to 184/192. Removing the grid gives 131 and 189 hits. With three targets at the same radius in one quadrant, performance changes from 72/144 to 70/144. A radial component can help the model leave the center without improving angular precision.
+
+A separate exploratory test places objects at 60, 120 and 180 pixels along a ray. Over 15 radial coefficients, all three answers occur somewhere in the sweep on 14/32 images for direct query edits and 1/32 for a single residual edit using a transpose-based radial direction. This is an oracle coverage measure. It leaves open whether a fixed rule can select an arbitrary distance.
+
+\section{Natural query reconstruction and removal}
+% Sources: spectral-filter/dimension.json, llava-ab/switch.json and local-dual
+\paragraph{Observed coefficients.}
+We fit separate sets of query directions from position, referring noun and answer color. With four shapes and six colors, centering leaves three noun contrasts and five color contrasts. We combine the resulting spans and project the observed change of query before replaying it on the same image. Six folds each hold out four layouts. Mean conditional attention reconstruction across folds is as follows.
+
+\begin{center}\small
+\begin{tabular}{@{}lrrrr@{}}\toprule
+ & Position (4) & Add noun (7) & Add color (12) & PCA (12)\\\midrule
+Qwen & 67.1\% & 90.1\% & 97.6\% & 97.9\%\\
+LLaVA & 71.2\% & 90.2\% & 95.8\% & 95.8\%\\\bottomrule
+\end{tabular}
+\end{center}
+
+The coefficients use the destination query, which is unavailable in Eq.~\eqref{eq:prediction}. Noun and object identity covary, and the answer color may already be represented in a late query. Comparable PCA reconstruction further limits the interpretation of these labels as distinct computational roles.
+
+\paragraph{Removal and restoration.}
+For the Qwen removal experiment we fit local key readers with Gaussian weights of width one patch. We interpolate the readers along the center-to-target segment and average 65 samples to obtain a two-column frame $U_p$ for destination $p$. For a reference score Gram $M$ from 512 balanced images the projected component of the natural contrast $d_q$ is
+\begin{equation}
+ d_\parallel=U_p(U_p^\top M U_p)^{-1}U_p^\top M d_q .
+\end{equation}
+On the destination prompt, removal subtracts $d_\parallel$ and restoration subtracts $d_q$ and adds $d_\parallel$. Both operations affect only the final-token visual scores. All 48 scenes contribute three peripheral questions. Full removal changes the mean target-minus-center margin from 9.585 to $-4.865$. Restoring $d_\parallel$ recovers 1.94 logits. At matched raw norm, removing the remainder reduces the margin by 6.52 logits. The local frame and the position span used for reconstruction are different estimates.
+
+\section{Evaluation on photographs}
+\pending{Protocol to finalize}{Record image identifiers and licenses, object categories, annotation quality filters, minimum separation and the mapping from image coordinates through each model's preprocessing. Specify how repeated instances and ambiguous descriptions are handled. Report retained pairs, unique images and dependence across pairs before interpreting transfer.}

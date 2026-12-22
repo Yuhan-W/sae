@@ -1,0 +1,43 @@
+\section{The Spatial Spectrum of Visual Keys}
+\subsection{Where do horizontal and vertical control lie in the spectrum?}
+% Sources: spectral-filter, joint-modes, qwen2-laplace, llava-ab
+Gain describes how strongly a query acts on the image. It leaves a second property undetermined. Two directions of equal gain can produce a broad gradient across the image and a rapidly alternating pattern, respectively. To order directions by the spatial variation of their responses, we compare the following eigenproblems within each head,
+\begin{equation}
+ Gv_j=\sigma_j^2 v_j,\quad \norm{v_j}_2=1,
+ \qquad Rb_j=\lambda_j G b_j,\quad b_i^\top G b_j=\delta_{ij}.
+ \label{eq:spectra}
+\end{equation}
+We order gain by decreasing $\sigma_j^2$ and roughness by increasing $\lambda_j$. The latter is the ratio of expected squared differences across neighboring patches to expected score energy. The same direction must act across all donor images. A function that is smooth on the pixel grid can be difficult to produce consistently with a single query.
+
+The distinction matters for interpreting a low-dimensional representation. In the leading eight gain directions per head, the motion prediction places 26.1\% of its raw energy in Qwen and 30.2\% in LLaVA. These directions account for 69.4\% and 86.5\% of its score energy. One can also learn global components that maximize transmitted variance by combining $C_Q$ with $G$. At rank four this raises held-out score reconstruction from 83.8\% to 86.0\% in Qwen and from 86.1\% to 88.8\% in LLaVA relative to ordinary PCA. The main benefit of studying the operator here is that we can locate each physical function in its spectrum and change which modes reach the image.
+
+We use each column of the donor motion fit as a separate command $u$. At smoothness rank $j$ its energy in head $h$ is $(b_{hj}^\top G_h u_h)^2$. We sum these energies over heads and normalize by total score energy for the command. A rank indexes a different direction in each head. We repeat the measurement with a second set of directions fitted to changes of referent on the 96 fixed images.
+
+The vertical gradient peaks at the smoothest mode in both models (Figure~\ref{fig:modes}). The horizontal gradient peaks at rank 3 in Qwen and \textbf{rank 12 in LLaVA}. Ranks 9--16 alone carry 67.3\% of LLaVA's horizontal motion energy compared with 9.0\% in Qwen. Both query fits give the same ordering of peak ranks for all four functions within each model. Yet the strongest cosine components of the held-out mean horizontal and vertical fields are $(1,0)$ and $(0,1)$ in both models. These frequencies have identical grid Laplacian eigenvalues. The asymmetry emerges when we ask which query directions can generate smooth fields across images. It does not appear as low gain. Ordered by gain, all four functions peak within the leading eight directions of each head in both models (Figure~\ref{fig:gain-modes}).
+
+% Source: experiments/visual_binding/figures/laplace-modes/paper-fields.html (copy paper-fields.pdf after a rebuild).
+\begin{figure}[t]\centering
+\includegraphics[width=\linewidth]{figures/modes-smoothness.pdf}
+\caption{\textbf{Similar score fields, different places in the spectrum.} \textbf{(a)}~Mean score fields on held-out keys for the four query directions fitted to object motion, with the parts produced by smoothness ranks 1--4 and 9--16. Percentages give each band's share of score energy. A tilde marks the centered squares. Each row of maps within a model shares one color scale. In Qwen2-VL the rightmost token column scores high in every full field, a boundary effect we leave in place. \textbf{(b)}~Share of score energy at each smoothness rank (Eq.~\ref{eq:spectra}). Numbers mark peaks (\%). The horizontal functions $x$ and $\tilde x^2$ peak within ranks 9--16 in LLaVA-1.5 and within ranks 1--4 in Qwen2-VL. The models also differ in encoder, token grid and training, so the contrast cannot be assigned to positional encoding alone.}
+\label{fig:modes}
+\end{figure}
+
+\subsection{Testing a spectral prediction by intervention}
+% Source: direct-spectrum/checks.json and model summaries
+If the ordering matters for selection, admitting ranks 9--16 should improve horizontal control in LLaVA more than vertical control. We chose this comparison from the geometry before running the interventions. We place a central object among four cardinal alternatives and ask for the central object's color. A linear command combines the horizontal and vertical query directions according to the desired displacement. We select its full strength on 24 calibration scenes and freeze it for all cutoffs. Each of 48 new scenes supplies two horizontal and two vertical targets.
+
+Let $B_k=[b_1,\ldots,b_k]$ within each head. We replace the full edit $u$ by $P_ku=B_kB_k^\top Gu$. To isolate changes in the pattern of the response, we rescale the stacked edit to match the full edit's centered visual score norm on that image. This uses the receiver's keys without target masks or answers. In the last twelve blocks we add the resulting uncentered logit increment to the original visual scores of the final prompt token. Text scores and downstream readout remain live.
+
+Increasing the cutoff from 8 to 16 in LLaVA raises the horizontal field cosine with the full response from .38 to .89. Horizontal hits rise from \textbf{20 to 78 out of 96}, while vertical hits change from 79 to 74 (Figure~\ref{fig:mode-steering}). In Qwen horizontal hits rise from 83 to 92 and vertical hits from 89 to 95. The difference between models in the horizontal minus vertical improvement is 62.5 percentage points (paired scene bootstrap, 95\% interval 51.0--74.0). Qwen has less room to improve. The second query fit gives a similar horizontal change, from 19 to 76 in LLaVA and 87 to 95 in Qwen.
+
+% Source: experiments/visual_binding/figures/mode-steering/paper.html (copy paper.pdf after a rebuild).
+% Provisional: the maps are donor means. Replace them with the scene's own fields once collected.
+\begin{figure}[t]\centering
+\includegraphics[width=\linewidth]{figures/mode-steering.pdf}
+\caption{\textbf{Horizontal control in LLaVA-1.5 appears once ranks 9--16 are admitted.} \textbf{(a)}~One selected scene. An edit toward the right or upper object is truncated to its smoothest modes. Rings give the probability of the answer shown, among six colors. With four or eight modes the rightward edit retrieves the upper object. Maps sum this scene's centered score changes across heads in blocks 20--31. \textbf{(b)}~Target hits at equal centered field norm (solid) and donor score energy within the cutoff (dotted).}
+\label{fig:mode-steering}
+\end{figure}
+
+The choice of budget has a large effect. A projection orthogonal under $G$ can increase Euclidean length. For curved Qwen commands to corners, truncating at 16 increases mean query norm from 300 to 752. Rescaling to the original query norm gives 4/192 hits, leaving the projection unchanged gives 184, and matching the original field norm gives 192. These comparisons test the sufficiency of an imposed signal at a specified strength. They leave open which modes the model needs during ordinary inference.
+
+\pending{Open analysis}{Trace the two-dimensional effective addresses through the same cutoffs. Compare horizontal and vertical transfer and axis balance on held-out object trajectories with the changes in field fidelity and behavior. The trajectory and fixed-image measurements may diverge.}

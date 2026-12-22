@@ -1,0 +1,32 @@
+\section{Spatial Control and Native Computation}
+\subsection{Can control transfer to a new displacement?}
+% Sources: 2026-12-05-spatial-axes, direct-spectrum, basis-intervention
+The spectral interventions start from directions estimated on a full lattice. To test composition, we now withhold every diagonal target during both fitting and calibration. Each scene contains an object at the center, a horizontal neighbor, a vertical neighbor and their common corner. We regress pre-rotation queries on the two coordinates of the three noncorner targets, centering within groups of cyclic assignments. Corners can appear as distractors. We use 24 groups for fitting and eight for selecting one multiplier on cardinal moves.
+
+On 24 new scenes we add the signed sum of the two displacements to the query of a center question. The corner color wins in 24 scenes in Qwen and 16 in LLaVA. A random two-dimensional span matched for displacement norms and angles yields zero hits in both models. A stricter criterion requires successful horizontal, vertical and diagonal commands on the same image. The counts fall to 17 and 6. In particular, success on a corner alone can overstate control of the two coordinates individually.
+
+\paragraph{Can a single residual edit recruit this computation?}
+A complementary Qwen experiment leaves all attention operations live. We map four calibrated query directions back through the next block's query projection and add a single displacement to the last prompt token at the output of block 21. We compare five bases using a common procedure for assigning physical coordinates to directions and choosing a gain on separate cardinal scenes. On 48 new images with four competing corners each, directions learned from referent switches give 117/192 hits. Motion, pooled smooth, pooled high-gain and random directions give 58, 7, 49 and 0. In a follow-up, we tune the relative weight of linear and quadratic components on the cardinal scenes. Corner hits rise to 180 for referent, 133 for motion, 15 for smooth and 74 for high-gain directions. The random control remains at zero. This sensitivity check reuses the original test scenes. Both experiments allow full-lattice basis discovery.
+
+\subsection{How much of a natural change in selection is spatially predictable?}
+% Sources: functional-geometry, llava-ab/switch, native-duality
+An imposed command can be much larger than a natural query change. We return to the fixed-image questions to measure spatial transfer at the model's own scale. Suppose we observe the query for object $i$ and know the locations $t_i,t_j$ of two objects in the image. We predict the score field for a question about $j$ using the motion fit alone,
+\begin{equation}
+ \widehat s_j = s_i + F_I B_Q\bigl(\phi(t_j)-\phi(t_i)\bigr),
+ \qquad \widehat\pi_j=\sm(\widehat s_j).
+ \label{eq:prediction}
+\end{equation}
+Here $\phi$ uses the same four functions and scaling as the donor grid. We supply neither the destination query nor a fitted gain. The locations are annotations, so this task measures transfer given a displacement.
+
+Relative to copying the source, the frozen prediction explains 36.8\% and 43.1\% of centered score change in Qwen and LLaVA. After the conditional softmax it explains \textbf{23.3\% and 48.1\%} of the attention change. Using only linear coordinates gives 19.0\% and 43.2\%. Exchanging horizontal and vertical coordinates gives $-0.7$\% and $-8.6$\%, worse than predicting no change. When we retain competition with text using the source nonvisual partition, the four-function model explains 17.7\% and 48.7\% of the change in visual attention. The same physical description transfers across the two ways of changing the target, with substantial unexplained variation in both models.
+
+\figslot{2.6cm}{Spatial prediction of natural attention changes}{Compare frozen motion transfer with linear and axis-exchange controls. Keep prediction from positions separate from reconstruction with observed queries. Reserve space for the photographic evaluation.}
+
+\paragraph{What remains beyond position?}
+If we observe the destination query, we can ask a different question. How well does a small subspace reconstruct the change when the model itself supplies the coefficients? Projecting onto four position directions learned on other layouts recovers 67.1\% of conditional attention change in Qwen and 71.2\% in LLaVA. Adding three directions fitted to the referring noun raises these fractions to 90.1\% and 90.2\%. Adding five color directions brings them to 97.6\% and 95.8\%, comparable to twelve unconstrained principal components. These reconstructions show that substantial variation outside the position fit is structured. The noun identifies the shape, and late queries can already contain information about the answer. We cannot assign independent causal roles to the three sets of directions.
+
+\paragraph{What happens when a spatial component is removed?}
+A separate Qwen experiment projects the observed target-minus-center query change onto a local two-direction frame derived from moving keys. Removing that component from the target prompt reduces the mean target-over-center color margin by 2.30 logits, yet all 144 answers remain correct. Removing the whole contrast reverses the mean margin. Restoring only its spatial projection recovers 3 of 144 answers. This frame contributes to the margin but provides little recovery in isolation. The intervention concerns one geometric estimate of the spatial component. Other directions may carry redundant spatial information.
+
+\subsection{Transfer to natural images}
+\pending{Planned experiment}{Use photographs with multiple annotated referents and switch the question while keeping the image fixed. Freeze the synthetic motion fit, scale and coordinate convention. Specify the dataset, object filters and prompt construction before evaluation. Compare prediction of score and attention changes with copying the source, exchanging axes and permuting destinations within image. Report uncertainty by image and distinguish all eligible pairs from pairs with correct baseline answers.}

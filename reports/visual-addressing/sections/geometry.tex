@@ -1,0 +1,69 @@
+\section{Spatial Geometry and Functional Alignment}
+\subsection{Models and experimental setup}
+% Sources: results/initialization, llava-ab, functional-geometry
+We compare two ways of applying rotary position encoding (RoPE) to visual tokens in the language decoder. Qwen2-VL-7B-Instruct assigns separate coordinates to image rows and columns \citep{wang}. In LLaVA-1.5-7B, visual tokens occupy successive positions in the decoder's one-dimensional rotary sequence \citep{llava15,su}. This contrast lets us ask whether similar spatial functions emerge under different positional schemes and whether they depend on similarly organized query directions. The visual encoders, tokenization and training also differ, so the comparison cannot isolate the effect of positional encoding.
+
+We analyze the last twelve decoder blocks, numbered 16--27 in Qwen and 20--31 in LLaVA from zero. The same $448\times448$ renders yield $16\times16$ and $24\times24$ visual tokens, respectively. For each architecture we initialize three full networks, including the visual encoder, to measure structure present before learning.
+
+\textbf{Motion.} We ask for the color of a named shape and move it over a $9\times9$ grid with a 28-pixel step. Three distractors remain at fixed corners. Each of 24 assignments gives 81 renders with identical wording. Eight assignments supply directions and operator estimates. The other sixteen test transfer. We subtract the trajectory mean before studying variation. A model can change both its query and keys in this panel.
+
+\textbf{Referent switches.} On 96 separate images we ask four questions that differ in the shape named. All four share identical visual keys. We cycle the objects through the four sites of each of 24 layouts. The resulting 1,152 ordered switches change position, shape and color together. For supervised fits within this panel we withhold the entire test layout, including all four assignments.
+
+We score answers by ranking the first tokens of six color candidates. The motion accuracy is 1,944/1,944 for Qwen and 1,883/1,944 for LLaVA. We retain errors in the geometry analyses. A steering hit means that the color at the commanded location ranks first under the unchanged question.
+
+\subsection{The geometry of spatial representations}
+% Sources: results/joint-modes/*-pca.json, results/initialization/*.json
+\paragraph{Discovering spatial functions from queries.}
+We first withhold coordinates from the decomposition. We concatenate the final-token queries across heads and apply ordinary PCA to the centered donor trajectories. Evaluating each component on new assignments reveals two gradients across the target grid. The next components curve along the two axes, with a center-to-periphery pattern and a contrast between the axes. Component signs are arbitrary. The principal axes can also be oblique to the image axes. The object's keys trace similar surfaces before RoPE (Figure~\ref{fig:qk-geometry}).
+
+These patterns suggest a compact description. We center and standardize $x,y,x^2,y^2$ on the movement grid to give the four columns of $\Phi$ in Eq.~\eqref{eq:match}. The two quadratic terms allow a common curvature and a difference in curvature. Omitting $xy$ makes this a restriction that the observations can violate. The four functions capture 90.9\% of within-trajectory query variation in Qwen and 80.8\% in LLaVA. Allowing arbitrary additive functions $f(x)+g(y)$ raises these fractions to 94.8\% and 90.0\%. These fits describe each trajectory separately. To check whether PCA found the same functional span, we compare the leading four donor PCs with the donor position fit under the held-out score metric $G$. Even the smallest principal-angle cosine is .980 in Qwen and .978 in LLaVA. Curved components alone would be weak evidence for a particular code \citep{diaconis}. We therefore test whether the corresponding query and key variations interact.
+
+% Source: experiments/visual_binding/figures/qk-geometry (paper.html; copy paper.pdf after a rebuild).
+\begin{figure}[tbp]\centering
+\includegraphics[width=\linewidth]{figures/qk-geometry.pdf}
+\caption{\textbf{Queries and keys trace similar surfaces as an object moves.} \textbf{(a)}~Each surface is rotated rigidly and scaled separately, so shapes compare and sizes do not. Keys $k$ are pooled over the moving object. After RoPE, the leading three components of LLaVA's keys follow the vertical axis. Horizontal position remains readable from eight. \textbf{(b)}~Query components ordered by score energy under $G$, with their scores on held-out mean keys.}
+\label{fig:qk-geometry}
+\end{figure}
+
+\paragraph{Predictability and axis balance.}
+In Qwen, the four functions explain 97.8\% of object-key variation at initialization, averaged across seeds, and 93.9\% in the trained checkpoint. The higher fraction hides an imbalance. At initialization, $y$ and $y^2$ alone explain 97.3\%. The two linear columns of $B_K$ have mean cosine .914 and a vertical-to-horizontal norm ratio of 14.85. After training the corresponding values are .090 and 1.12. A nearly one-dimensional trajectory can consequently score well on a position fit.
+
+LLaVA also favors the vertical direction, but its random keys are less well described by a quadratic fit (40.8\%). The trained model retains pronounced anisotropy after RoPE. For the linear columns of $B_K$, the mean ratio of smaller to larger singular value falls from .697 before the current rotation to .263 after it. Qwen changes little (.862 to .860). These measures characterize a linear trend in the moving object's keys. They leave open which directions the model actually reads.
+
+% Source: figures/training-keys/prepare_data.py
+PCA of the object keys before RoPE shows what training adds (Figure~\ref{fig:training-keys}). In all six random networks, the leading eight components explain at most .5\% of the variance in horizontal position on held-out trajectories. After training, four components explain 97.6\% in Qwen and 92.0\% in LLaVA. Vertical position is available from four components in every network ($R^2\geq.96$).
+
+% Source: experiments/visual_binding/figures/training-keys (paper.html; copy paper.pdf after a rebuild).
+\begin{figure}[tbp]\centering
+\includegraphics[width=\linewidth]{figures/training-keys.pdf}
+\caption{\textbf{Horizontal position enters the leading key components with training.} \textbf{(a)}~The first four principal components of the object's keys, as functions of object position. The trained keys are those of Figure~\ref{fig:qk-geometry}. \textbf{(b)}~Effective addresses read by natural query differences on held-out assignments. One initialization is drawn. Its raw addresses are far smaller than the trained ones, which the scaling hides.}
+\label{fig:training-keys}
+\end{figure}
+
+\subsection{Functional alignment and selective amplification}
+\paragraph{Reading out two coordinates.}
+We estimate a horizontal query direction by differencing the natural queries at $(3,0)$ and $(-3,0)$, dividing by six and averaging over donors. The vertical direction uses $(0,\pm3)$. Their inner products with the moving key give a two-dimensional effective address. We compare with a ridge regression from object keys to coordinates, fitted at the same four sites. Evaluation uses all 64 off-axis sites of each held-out assignment, with no rotation or sign correction.
+
+For Qwen, the trained natural addresses correlate .984 and .983 with horizontal and vertical position. At initialization the horizontal correlation stays below .07 in magnitude for all seeds (Figure~\ref{fig:training-keys}(b)). For trained LLaVA, the horizontal correlation of the four-site ridge readout is .954 before RoPE and .292 after a separate fit on rotated keys. The natural query differences recover .935 on those same rotated keys, alongside .993 vertically. The choice of reader thus matters even with the key representation fixed. This comparison establishes neither an optimal decoding limit nor a learned inverse of RoPE.
+
+\paragraph{Which functions pair?}
+We remove row and column means from the crossed scores to isolate the interaction of target and candidate position. The four diagonal terms of Eq.~\eqref{eq:match} capture 88.8\% of this energy in Qwen and 81.9\% in LLaVA (Figure~\ref{fig:qk-pairing}(a)). At initialization they capture 8.4\% and 4.7\% on average. Including all sixteen terms raises coverage to 95.4\% and 88.3\%. These descriptive projections use all positions within each test assignment. The strong diagonal does not imply equal contributions. In LLaVA, the vertical linear term alone accounts for 59.1\% and the two quadratic diagonal terms together account for 3.1\%.
+
+% Sources: results/spectral-filter/orthogonal.json, llava-ab/switch.json
+\paragraph{What receives greater gain?}
+For a change $u$, define score gain as $u^\top Gu/\norm{u}_2^2$. For a centered query covariance $C_Q$ with orthonormal eigenvectors $v_i$ and eigenvalues $\mu_i$, the expected energy under independent draws of queries and key fields is
+\begin{equation}
+ \tr(C_QG)=\sum_i \mu_i\,v_i^\top Gv_i .
+\end{equation}
+Variance in the representation and gain through the keys enter separately. The leading four donor PCs retain 78.4\% of held-out query energy in Qwen and 63.8\% in LLaVA. The same Euclidean projections retain 83.8\% and 86.1\% of score energy under the test operator, measured by reduction in squared error.
+
+To test preferential transmission on the actual image, we project each observed referent change onto the four-direction span fitted on other layouts. We apply the image's keys separately to this component and its Euclidean orthogonal complement. The fitted component carries 47.8\% of query energy in Qwen and 27.3\% in LLaVA. Per unit query energy it produces \textbf{2.08 and 4.42 times} the centered score energy of the complement, respectively. The corresponding local Fisher gain ratios are 1.96 and 4.05 (Figure~\ref{fig:qk-pairing}(c)). The complement can still carry spatial information. Orthogonality in query space also allows a nonzero interaction after applying the keys.
+
+% Source: experiments/visual_binding/figures/qk-pairing (paper.html; copy paper.pdf after a rebuild).
+\begin{figure}[tbp]\centering
+\includegraphics[width=\linewidth]{figures/qk-pairing.pdf}
+\caption{\textbf{Visual keys preferentially amplify spatial query changes.} \textbf{(a)}~Shares of double-centered query--object score energy by paired function. Initial matrices average three seeds. All four matrices share one order of functions. Shares below 1\% are blank. \textbf{(b)}~Cumulative energy of motion directions and their scores (solid) versus isotropic controls matched for query energy per head (dashed). Ranks follow decreasing gain within each head on a log axis. Shading marks the first eight. \textbf{(c)}~Gain of the spatial component relative to its orthogonal complement (gray) in natural query changes, for score energy and for local Fisher sensitivity of attention. Dark lines show 95\% bootstrap intervals over layouts.}
+\label{fig:qk-pairing}
+\end{figure}
+
+Relative to isotropic directions matched for energy within each head, the motion prediction $B_Q\phi(t)$ has score gain 2.91 in Qwen and 3.95 in LLaVA. Random directions also concentrate their score energy in the leading ranks, so concentration alone reflects the operator. The preference lies in the input: the eight directions of highest gain hold 26.1\% and 30.2\% of the motion energy, against 6.3\% for a random direction (Figure~\ref{fig:qk-pairing}(b)). Cyclically reassigning key groups within layers reduces the gain ratios to 1.66--1.73 and .97--1.06. In the three Qwen initializations the correctly paired ratios range from .994 to 1.063. These controls implicate the learned pairing while leaving the separate contributions of query and key learning unresolved.
