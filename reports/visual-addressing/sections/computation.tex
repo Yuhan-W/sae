@@ -1,32 +1,50 @@
-\section{Spatial Control and Native Computation}
-\subsection{Can control transfer to a new displacement?}
-% Sources: 2026-12-05-spatial-axes, direct-spectrum, basis-intervention
-The spectral interventions start from directions estimated on a full lattice. To test composition, we now withhold every diagonal target during both fitting and calibration. Each scene contains an object at the center, a horizontal neighbor, a vertical neighbor and their common corner. We regress pre-rotation queries on the two coordinates of the three noncorner targets, centering within groups of cyclic assignments. Corners can appear as distractors. We use 24 groups for fitting and eight for selecting one multiplier on cardinal moves.
+\section{Spatial Representations in Native Computation}
+\label{sec:native}
+\subsection{From controlled motion to natural changes of referent}
+In the motion experiment the object moved and the words stayed fixed. We now hold the image fixed and change the question from object $i$ to object $j$. The model's queries can change with the noun, the target's location and the answer. How much of the change can we predict from location alone?
 
-On 24 new scenes we add the signed sum of the two displacements to the query of a center question. The corner color wins in 24 scenes in Qwen and 16 in LLaVA. A random two-dimensional span matched for displacement norms and angles yields zero hits in both models. A stricter criterion requires successful horizontal, vertical and diagonal commands on the same image. The counts fall to 17 and 6. In particular, success on a corner alone can overstate control of the two coordinates individually.
-
-\paragraph{Can a single residual edit recruit this computation?}
-A complementary Qwen experiment leaves all attention operations live. We map four calibrated query directions back through the next block's query projection and add a single displacement to the last prompt token at the output of block 21. We compare five bases using a common procedure for assigning physical coordinates to directions and choosing a gain on separate cardinal scenes. On 48 new images with four competing corners each, directions learned from referent switches give 117/192 hits. Motion, pooled smooth, pooled high-gain and random directions give 58, 7, 49 and 0. In a follow-up, we tune the relative weight of linear and quadratic components on the cardinal scenes. Corner hits rise to 180 for referent, 133 for motion, 15 for smooth and 74 for high-gain directions. The random control remains at zero. This sensitivity check reuses the original test scenes. Both experiments allow full-lattice basis discovery.
-
-\subsection{How much of a natural change in selection is spatially predictable?}
-% Sources: functional-geometry, llava-ab/switch, native-duality
-An imposed command can be much larger than a natural query change. We return to the fixed-image questions to measure spatial transfer at the model's own scale. Suppose we observe the query for object $i$ and know the locations $t_i,t_j$ of two objects in the image. We predict the score field for a question about $j$ using the motion fit alone,
+Given the source query and the annotated object centroids, we use the motion fit without changing its directions, scale or coordinate system. For $\Delta\phi_I=\phi(p_j)-\phi(p_i)$, the predictions are
 \begin{equation}
- \widehat s_j = s_i + F_I B_Q\bigl(\phi(t_j)-\phi(t_i)\bigr),
- \qquad \widehat\pi_j=\sm(\widehat s_j).
+ \widehat q_j=q_i+B\Delta\phi_I,\qquad
+ \widehat s_j=s_i+F_IB\Delta\phi_I,\qquad
+ \widehat\pi_j=\sm(\widehat s_j).
  \label{eq:prediction}
 \end{equation}
-Here $\phi$ uses the same four functions and scaling as the donor grid. We supply neither the destination query nor a fitted gain. The locations are annotations, so this task measures transfer given a displacement.
+We withhold the destination query. At each stage we report the fractional reduction in squared error relative to copying the source, averaged over images. Attention is conditional on visual tokens. We evaluate the unedited model throughout.
 
-Relative to copying the source, the frozen prediction explains 36.8\% and 43.1\% of centered score change in Qwen and LLaVA. After the conditional softmax it explains \textbf{23.3\% and 48.1\%} of the attention change. Using only linear coordinates gives 19.0\% and 43.2\%. Exchanging horizontal and vertical coordinates gives $-0.7$\% and $-8.6$\%, worse than predicting no change. When we retain competition with text using the source nonvisual partition, the four-function model explains 17.7\% and 48.7\% of the change in visual attention. The same physical description transfers across the two ways of changing the target, with substantial unexplained variation in both models.
+\paragraph{Same nouns, reversed layout.}
+A consistent effect of changing the noun might look like a spatial shift if the two objects tend to occur in a particular arrangement. We select 50 new pairs of photographs before inference. Each pair contains the same two categories with nearly opposite relative displacements, as in the cat and television example. Both photographs receive the same two questions.
 
-\figslot{2.6cm}{Spatial prediction of natural attention changes}{Compare frozen motion transfer with linear and axis-exchange controls. Keep prediction from positions separate from reconstruction with observed queries. Reserve space for the photographic evaluation.}
+First we compare query changes directly. Subtracting the change in one photograph from the change in the other cancels any fixed contribution of the noun switch. In both models, this contrast has positive cosine with $B(\Delta\phi_I-\Delta\phi_J)$ in all 50 pairs. The alignment is already visible before applying the receiving keys (Table~\ref{tab:native}).
 
-\paragraph{What remains beyond position?}
-If we observe the destination query, we can ask a different question. How well does a small subspace reconstruct the change when the model itself supplies the coefficients? Projecting onto four position directions learned on other layouts recovers 67.1\% of conditional attention change in Qwen and 71.2\% in LLaVA. Adding three directions fitted to the referring noun raises these fractions to 90.1\% and 90.2\%. Adding five color directions brings them to 97.6\% and 95.8\%, comparable to twelve unconstrained principal components. These reconstructions show that substantial variation outside the position fit is structured. The noun identifies the shape, and late queries can already contain information about the answer. We cannot assign independent causal roles to the three sets of directions.
+Next we replace the displacement in Eq.~\eqref{eq:prediction} with the one from the paired photograph, keeping the receiving keys and source query fixed. The actual layout predicts conditional attention better in \textbf{49 of 50 pairs in Qwen and all 50 in LLaVA} (Figure~\ref{fig:native}). The advantage holds on both axes. This comparison controls the words while allowing the instances, backgrounds and displacement lengths to differ (Appendix~\ref{app:photos}).
 
-\paragraph{What happens when a spatial component is removed?}
-A separate Qwen experiment projects the observed target-minus-center query change onto a local two-direction frame derived from moving keys. Removing that component from the target prompt reduces the mean target-over-center color margin by 2.30 logits, yet all 144 answers remain correct. Removing the whole contrast reverses the mean margin. Restoring only its spatial projection recovers 3 of 144 answers. This frame contributes to the margin but provides little recovery in isolation. The intervention concerns one geometric estimate of the spatial component. Other directions may carry redundant spatial information.
+% Source: experiments/visual_binding/figures/photo-prediction/paper.pdf
+\begin{figure}[t]\centering
+\includegraphics[width=\linewidth]{figures/photo-prediction.pdf}
+\caption{\textbf{The same words call for opposite shifts.} (a) LLaVA's centered score changes summed over heads for a switch from cat to television. Maps share a scale within each row. Percentages measure conditional attention prediction per head, averaged over both switch directions. (b) Each pair contributes an estimate for each layout. Zero means copying the source. (c) The best fit uses the observed score change to choose four coefficients per photograph. It gives an in-sample ceiling for the frozen span. Shares are rounded.}
+\label{fig:native}
+\end{figure}
 
-\subsection{Transfer to natural images}
-\pending{Planned experiment}{Use photographs with multiple annotated referents and switch the question while keeping the image fixed. Freeze the synthetic motion fit, scale and coordinate convention. Specify the dataset, object filters and prompt construction before evaluation. Compare prediction of score and attention changes with copying the source, exchanging axes and permuting destinations within image. Report uncertainty by image and distinguish all eligible pairs from pairs with correct baseline answers.}
+\begin{table}[htb]\centering\small
+\caption{\textbf{A motion fit applied to unedited questions.} The cosine compares differences across paired photographs. Percentages measure improvement over copying the source within each image. Brackets give 95\% bootstrap intervals over noun combinations.}
+\label{tab:native}
+\begin{tabular}{@{}lrr@{}}\toprule
+Measure & Qwen2-VL & LLaVA-1.5\\\midrule
+Controlled scenes, attention explained & 23.3\% & 48.1\%\\\midrule
+Photographs, paired query cosine & .495 & .521\\
+\quad Query change explained & 8.0\% [6.4, 9.7] & 7.1\% [5.9, 8.3]\\
+\quad Centered score change explained & 20.6\% [18.2, 23.1] & 29.4\% [26.0, 32.6]\\
+\quad Conditional attention explained & 11.6\% [9.8, 13.7] & 21.9\% [18.3, 25.5]\\
+\qquad Linear terms only & 9.7\% & 20.1\%\\
+\qquad Axes exchanged & 0.8\% & $-2.0$\%\\\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{How much does the spatial component explain?}
+The correct layout can outperform the reversed one even when both predictions have large errors. The frozen displacement explains a larger fraction of the score change than of the query change. Its share of conditional attention change is smaller again. Curvature gives a modest improvement over linear terms, while exchanging the axes removes most of the predictive value. When attention also competes with text, the advantage of curvature disappears in Qwen.
+
+\paragraph{Uncertain coefficients or missing directions?}
+We allow the predictor to see the destination scores and choose the best four coefficients in the fixed span of $F_IB$ for each image. This raises score reconstruction to 46.8\% in Qwen and 49.8\% in LLaVA (Figure~\ref{fig:native}(c)). Thus more accurate coefficients could recover a substantial part of the error. About half of the score change lies outside this span. It may include other spatial information as well as changes related to object identity and the answer.
+
+The high coverage on photographs in Section~\ref{sec:stability} concerns variation along a controlled motion trajectory with freely fitted patch responses. Here the model changes its referent on the photograph itself. Even for a fixed displacement, using the image's own keys improves on a mean field estimated from other photographs (Appendix~\ref{app:photos}).

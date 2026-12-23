@@ -1,42 +1,36 @@
-\section{What follows from the operator definitions?}
-\paragraph{Change of coordinates.}
-An invertible headwise change $q'=Aq$, $k'=A^{-\top}k$ gives $F'_I=F_IA^{-1}$ and $G'_M=A^{-\top}G_MA^{-1}$ for a fixed output form. With $U'=AU$, the addresses satisfy $F'_IU'=F_IU$. Likewise $C'_Q=AC_QA^\top$, so $C'_QG'=A(C_QG)A^{-1}$. The product has invariant eigenvalues. Euclidean PCA directions and individual eigenvalues of $G$ need not be invariant. All Euclidean comparisons use the checkpoints' native coordinates.
+\section{Spatial geometry and alignment}\label{app:geometry}
+\paragraph{Choosing the position functions.}
+PCA on centered donor queries concatenated across heads yields two gradients followed by curvature along the axes (Figure~\ref{fig:qk-geometry}). Curvature alone need not imply quadratic encoding \citep{diaconis}. We test the resulting four functions on unseen assignments and check how they pair with object keys.
 
-\paragraph{Local sensitivity.}
-For $\pi=\sm(F_Iq)$, the Hessian of $\log\sum_p\exp((F_Iq)_p)$ with respect to $q$ is $F_I^\top(\diag\pi-\pi\pi^\top)F_I$. Half its quadratic form gives the second-order term of the conditional attention KL divergence. With uniform weights the Hessian is $F_I^\top F_I/N$ because the columns of $F_I$ are centered. For finite changes we evaluate softmax directly.
+\begin{figure}[!htbp]\centering
+\includegraphics[width=.94\linewidth]{figures/qk-geometry.pdf}
+\caption{\textbf{Queries and keys trace similar surfaces as an object moves.} \textbf{(a)}~Each surface is rotated rigidly and scaled separately, so shapes compare and sizes do not. Keys $k$ are pooled over the moving object. After RoPE, the leading three components of LLaVA's keys follow the vertical axis. Horizontal position remains readable from eight. \textbf{(b)}~Query components ordered by score energy under $G$, with their scores on held-out mean keys.}
+\label{fig:qk-geometry}
+\end{figure}
 
-\paragraph{Additivity and crossed scores.}
-If $q(x,y)=q_0+f(x)+g(y)$, the rectangle identity $q(x,y)=q(x,0)+q(0,y)-q(0,0)$ holds for arbitrary vector-valued $f,g$. Applying a fixed $F_I$ preserves this identity, while applying a softmax generally does not. Moving an object also changes $F_I$. On the Qwen trajectories, reconstruction from the two axes within each assignment explains 88.3\% of off-axis query change relative to the center.
+\paragraph{Reading position.}
+We center keys and coordinates within each assignment at the four donor sites $(\pm3,0),(0,\pm3)$. Each ridge fit uses squared error and a squared Frobenius penalty weighted by .01 times the mean squared training row norm. For natural differences we average queries sharing a key and sum over groups. We center each test address map and compute signed correlations over pooled off-axis observations. Reported random correlations average three draws (Figure~\ref{fig:readers}). In random Qwen, $y$ and $y^2$ alone explain 97.3\% of object-key variation. A high fit can therefore hide an almost missing axis.
 
-The score $-\norm{t-p}_2^2$ contains a quadratic term in each argument. Double centering removes both, leaving only $2(t-\bar t)^\top(p-\bar p)$. Quadratic \emph{matches} therefore impose a stronger condition than finding curved key trajectories. For the Qwen test assignments the mean headwise cosines of corresponding query and key coefficients in $x,y,x^2,y^2$ order are .515, .494, .479 and .411. Absolute mean cosines are below .003 in all three random Qwen networks.
+\begin{figure}[!htbp]\centering
+\includegraphics[width=.76\linewidth]{figures/reader-comparison.pdf}
+\caption{\textbf{Three readers on the same grid.} Each lattice averages sixteen assignments. Pre and post refer to the current rotary operation. Earlier layers can already encode position.}
+\label{fig:readers}
+\end{figure}
 
-\paragraph{Positivity as a test of matching.}
-% Sources: native-duality and llava-ab
-Write $J_k(p)\in\R^{d\times2}$ for the two central differences of a moving key and $J_q(p)$ for the analogous query differences. Using $J_k$ itself as the reader gives a positive semidefinite Gram matrix. A full-rank exact dual gives the identity by construction. For natural queries the matrix
+\paragraph{Coordinate pairing in crossed scores.}
+Let $\Phi=[\phi(p)]_p$ contain the standardized features. With $\Phi\Phi^\top=nI_4$, let $B_{Q,\tau}=Q_\tau\Phi^\top/n$ and $B_{K,\sigma}=\widetilde T_\sigma^\top\Phi^\top/n$. The donor mean of $B_{Q,\tau}$ gives the motion fit $B$. Projecting Eq.~\eqref{eq:trajectory} onto both sets of functions gives
 \begin{equation}
- M(p,r)=\frac{1}{n_h}\sum_{h=1}^{n_h} J_{q,h}(p)^\top J_{k,h}(r)
+ \frac{\Phi C_{\sigma,\tau}\Phi^\top}{n^2}
+ =\frac{\Phi\widetilde T_\sigma B_{Q,\tau}}{n}
+ = B_{K,\sigma}^\top B_{Q,\tau}.
+ \label{eq:match}
 \end{equation}
-has no such guarantee. We test whether $(M+M^\top)/2$ has positive minimum eigenvalue. This means all nonzero two-dimensional combinations of the sampled differences have positive directional pairing. It does not ensure a global maximum or a correct answer.
+This identity holds for any keys and queries. Concentration on the diagonal is empirical. On a fixed image the corresponding projection on the target side alone gives $S_{I,\tau}\Phi^\top/n=F_IB_{Q,\tau}$. No polynomial fit to the patch grid is required.
 
-With a cyclic reassignment of object identity at the same anchor, 600/600 Qwen tests pass on a separate 25-anchor panel. Permuting anchors reduces the fraction to 44.2\%, and exchanging the key axes gives zero. On LLaVA's 49 interior anchors, matched and permuted fractions are 99.57\% and 72.19\%. The panels differ in support and reuse observations.
+For coverage we pool squared energies across heads and all $16\times16$ test assignment pairs before division. For signed coupling and diagonal energy we use $\sigma=\tau$ with all $81^2$ position pairs (Figure~\ref{fig:coupling}). We compute fractions separately in each random network and average over three draws. On complete Qwen patch fields, pooling energies gives 16.5\% axial coverage at initialization and 93.8\% after training. For random LLaVA we have only object trajectories.
 
-\section{Initialization and trajectory conditioning}
-% Source: initialization/README.md
-We draw complete networks with seeds 2026122201, 2026122202 and 2026122203, including the vision encoder and multimodal projection. Frequency buffers keep their original precision. These draws are independent of the training histories of the released checkpoints.
-
-For random Qwen the quadratic fit in $s=x+16y$ explains 97.81\% of object-key variation. Using $y$ alone with its square explains 97.33\%. In LLaVA the corresponding raster coordinate uses stride 24, with 39.72\% explained versus 39.58\% for the vertical fit. The small separation gives little evidence for a unique raster parameterization. Restricting both axes to even steps holds patch phase fixed and leaves the raster fits at 98.18\% and 47.02\%, respectively. This restriction also reduces sampling density.
-
-\section{Effective addresses under three readers}
-At the four axial donor sites we center the stacked key vector and the two target coordinates within assignment. Ridge minimizes the sum of squared coordinate errors plus a squared Frobenius penalty with coefficient .01 times the mean squared norm of a training row. We fit separate maps immediately before and after the current rotary operation. Earlier layers can already encode position in either measurement. For natural differences we average the queries that share each key and sum the resulting group contributions. We center each test address map and compute signed correlations on pooled off-axis observations. Entries for random networks average three seeds.
-
-\begin{center}\small
-\begin{tabular}{@{}lrrr@{}}\toprule
- & Ridge on keys & Ridge on keys & Natural $\Delta q$ on keys\\
-Reader input & before RoPE & after RoPE & after RoPE\\\midrule
-Qwen, initial & $.134/.995$ & $.198/.995$ & $-.022/.544$\\
-Qwen, trained & $.988/.985$ & $.988/.986$ & $.984/.983$\\
-LLaVA, initial & $.038/.989$ & $-.046/.952$ & $.055/-.053$\\
-LLaVA, trained & $.954/.986$ & $.292/.975$ & $.935/.993$\\\bottomrule
-\end{tabular}\par\smallskip
-Each entry gives horizontal / vertical correlation with the physical grid.
-\end{center}
+\begin{figure}[!htb]\centering
+\includegraphics[page=2,width=.86\linewidth]{figures/initialization.pdf}
+\caption{\textbf{Signed coupling of position functions.} Rows index object functions of $t$ and columns index target functions of $p$. Each tile averages signed coefficients over heads and test assignments in one network. Scales vary across tiles. The diagonal fractions below them sum squared coefficients before averaging and use all double-centered score energy as denominator.}
+\label{fig:coupling}
+\end{figure}

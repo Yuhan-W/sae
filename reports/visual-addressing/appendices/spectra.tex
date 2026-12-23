@@ -1,56 +1,32 @@
-\section{Gain, spatial roughness and pooling across heads}
-% Sources: spectral-filter, qwen2-laplace, llava-ab, smooth-keys
-\paragraph{Gain controls.}
-For an isotropic direction of fixed length in head $h$, the expected score energy is $\norm{u_h}_2^2\tr(G_h)/d$. We add these expectations over heads before dividing the observed energy by the result. The mismatched controls cyclically shift the operator by one, two or three key groups within each layer. We use held-out motion operators for these gain diagnostics. In the switch analysis we instead evaluate the actual paired fields. If $p$ is the Euclidean projection of a change onto the fitted span and $e$ is its orthogonal remainder, then
-\begin{equation}
- \norm{F_I(p+e)}_2^2=\norm{F_Ip}_2^2+\norm{F_Ie}_2^2+2p^\top F_I^\top F_Ie .
-\end{equation}
-The final term accounts for 23.76\% of pooled score energy in Qwen and 4.99\% in LLaVA. Assigning it all to the fitted component would exaggerate its standalone gain.
+\section{Spectral analysis and transfer}\label{app:spectra}
 
-\paragraph{Headwise roughness.}
-The grid has an undirected edge set $\mathcal E$ joining horizontal and vertical neighbors without wraparound. We use
-\begin{equation}
- s^\top Ls=\frac{N}{|\mathcal E|}\sum_{\{p,r\}\in\mathcal E}(s_p-s_r)^2 .
-\end{equation}
-We estimate $G$ and $R$ on the eight motion donors. For positive definite $G$ we diagonalize $G^{-1/2}RG^{-1/2}$ and map its orthonormal eigenvectors back through $G^{-1/2}$. Completeness gives $u^\top Gu=\sum_j(b_j^\top Gu)^2$. For the gain ordering we rescale the Euclidean eigenvectors to unit $G$ length (Figure~\ref{fig:gain-modes}). Independently, we take a two-dimensional cosine transform of the held-out mean score field for each query head and sum squared coefficients across heads.
+\paragraph{Shared position functions.}
+Let $\bar Q_{\rm fit}$ be the donor mean trajectory. Fix the projector $P$ onto the leading four eigenvectors of $\bar Q_{\rm fit}^\top G_{\rm fit}\bar Q_{\rm fit}$. For each photograph form
+\[
+ M_I=\frac{1}{16}\sum_{\tau\in{\rm test}} S_{I,\tau}^\top S_{I,\tau} .
+\]
+All heads and trajectories contribute squared energies before pooling. Frozen coverage is $\tr(PM_I)/\tr M_I$. The best four functions on this photograph attain $\sum_{j=1}^4\lambda_j^\downarrow(M_I)/\tr M_I$. We average these ratios over the 48 images. The polynomial reference uses $\Phi^\top\Phi/81$ in place of $P$.
 
 \begin{center}\small
 \begin{tabular}{@{}lrrrr@{}}\toprule
-Physical function & $x$ & $y$ & centered $x^2$ & centered $y^2$\\\midrule
-Qwen peak roughness rank & 3 & 1 & 2 & 2\\
-LLaVA peak roughness rank & 12 & 1 & 9 & 2\\
-Peak grid frequency in both models & $(1,0)$ & $(0,1)$ & $(2,0)$ & $(0,2)$\\\bottomrule
-\end{tabular}\par\smallskip
-These peak locations coincide for the motion and referent fits.
+Position coverage & Polynomial & Frozen & Per-image optimum & Mean gap (pp)\\\midrule
+Qwen & 94.63\% & 95.21\% & 95.49\% & 0.28\\
+LLaVA & 90.35\% & 92.95\% & 93.41\% & 0.45\\\bottomrule
+\end{tabular}
 \end{center}
+Here we pool trajectory energies within image before taking a ratio. Appendix~\ref{app:decomposition} averages ratios across trajectories instead. Averaging the queries first suppresses trajectory differences and raises frozen coverage to 98.65\% and 98.69\%.
 
-% Source: experiments/visual_binding/figures/laplace-modes/paper-gain.html (copy paper-gain.pdf after a rebuild).
-\begin{figure}[htbp]\centering
-\includegraphics[width=.45\linewidth]{figures/modes-gain.pdf}
-\caption{\textbf{Score energy by gain rank.} The same query directions and colors as Figure~\ref{fig:modes}(b), with the directions of each head ordered by decreasing gain. The peak ranks for $x$, $y$ and the two centered squares are 8, 3, 1 and 5 in Qwen2-VL and 7, 2, 3 and 3 in LLaVA-1.5.}
-\label{fig:gain-modes}
-\end{figure}
+\paragraph{Distances and distortion.}
+Let $\mu(p)$ average the centered test queries at $p$. Define $d(p,p')=\norm{\mu(p)-\mu(p')}_G$. We compare the 3,240 distinct position pairs across held-out synthetic and photographic metrics. Pearson correlations are .987 and .991. After subtracting each metric's mean at every squared physical separation they are .870 and .966. Relative distance errors after one least-squares rescaling are 6.0\% and 5.4\%. The weakest canonical cosine between the two leading four-dimensional position spaces of the held-out mean trajectory is .996 and .998, respectively.
 
-\paragraph{Pooling key responses.}
-Let $\bar F_g$ average fields in group $g$ over the donors. Concatenating the maps $\bar F_g B_{g,w}$ for the smoothest $w$ directions gives a matrix whose left singular vectors are eigenvectors of
-\begin{equation}
- \mathcal C_w=\sum_g\bar F_g B_{g,w} B_{g,w}^\top\bar F_g^\top,\qquad
- \mathcal C_{128}=\sum_g\bar F_g G_g^{-1}\bar F_g^\top .
-\end{equation}
-The last equality follows from completeness. The full-width operator measures the strength of mean responses after normalization by expected response energy. It is independent of the grid Laplacian, though the image distribution and grid registration still enter. Individual headwise modes remain ordered by roughness. Truncating the pooled singular vectors is a second operation. With $w=4$ and four pooled directions, a subsequent coordinate readout gives held-out horizontal $R^2$ of .984 in Qwen and .013 in LLaVA, compared with .995 and .998 vertically.
+The generalized eigenvalues of $B^\top G_{\rm photo}B$ relative to $B^\top G_{\rm syn}B$ are $(1.47,1.62,2.27,3.48)$ and $(.83,1.70,1.93,2.33)$. Their extrema bound the ratio of score energies for any common command in the span. Close agreement on typical distances therefore coexists with unequal changes in gain.
 
-\figslot{2.3cm}{Headwise ranking and pooled spatial functions}{Show within-head response maps separately from eigenfunctions of the pooled operator for $w=4,16,128$. Mark the full-width case as independent of the Laplacian.}
-
-\section{Joint modes and ordinary query PCA}
-% Sources: joint-modes/*-pca.json and joint-modes/README.md
-Let $X\in\R^{n\times D}$ contain the centered query rows across the eight donor trajectories, $n=648$. The block diagonal $G$ averages donor key fields independently of query sampling. If $XGX^\top v/n=\lambda v$ with $\norm{v}_2=1$ and $\lambda>0$, then
-\begin{equation}
- u=\frac{X^\top v}{\sqrt{n\lambda}},\qquad C_QGu=\lambda u,\qquad u^\top Gu=1,
- \qquad C_Q=X^\top X/n .
-\end{equation}
-The coefficient of a new centered query is $u^\top Gq$. No coordinates, masks or graph enter this eigensolver. Motion sampling and trajectory centering remain part of the design. Each direction spans all heads, unlike the ranks in Eq.~\eqref{eq:spectra}.
-
-We compare three rank-four reconstructions. Ordinary PCA uses Euclidean projection. A second estimator holds the same axes fixed and projects with the donor $G$. The joint method learns and projects in the donor metric. For a frozen reconstruction $\hat q$ we measure $1-\sum_q\norm{q-\hat q}_{G_{\rm test}}^2/\sum_q\norm{q}_{G_{\rm test}}^2$ on the sixteen test assignments, where $\norm{u}_M^2=u^\top Mu$.
+\paragraph{Query directions versus position functions.}
+Equation~\eqref{eq:gram} fixes one function on 81 sites across assignments. To learn directions in query space instead, stack the centered donor queries as rows of $X$ ($m=648$). With block diagonal donor metric $G$, each unit eigenvector $v$ of $XGX^\top/m$ with eigenvalue $\lambda>0$ gives
+\[
+ u=X^\top v/\sqrt{m\lambda},\qquad (X^\top X/m)Gu=\lambda u,\qquad u^\top Gu=1 .
+\]
+We reconstruct each query with coefficients $u^\top Gq$ across four joint directions. For comparison we project onto four ordinary query PCs using either Euclidean or donor $G$ projection. All methods report one minus relative squared error under the test score metric, pooled across the sixteen test assignments.
 
 \begin{center}\small
 \begin{tabular}{@{}lrrr@{}}\toprule
@@ -60,10 +36,13 @@ LLaVA & 86.1\% & 88.5\% & 88.8\%\\\bottomrule
 \end{tabular}
 \end{center}
 
-The leading two joint directions cover over 98\% of each fitted linear motion direction in both models under the test metric. The weakest canonical cosine with the four fitted directions in Qwen rises from .416 to .968 when a fifth joint mode is admitted. In LLaVA it is .973 at either rank. A direction can account for little total score energy and still be important for spanning the fitted curvatures. Joint ordering thus need not yield the clearest four-dimensional description of physical motion.
+\paragraph{Smoothness and effective addresses.}
+We connect adjacent patches horizontally and vertically without wraparound, using $s^\top Ls=(N/|\mathcal E|)\sum_{\{i,j\}\in\mathcal E}(s_i-s_j)^2$ for $N$ patches and edge set $\mathcal E$. We estimate $G,R$ on the eight donors. Projecting each query difference onto the first $k$ modes in Eq.~\eqref{eq:spectra} gives $P_ku=\sum_{j\le k}b_j(b_j^\top Gu)$. In LLaVA, increasing $k$ from 8 to 16 raises horizontal address correlation from .249 to .946. Qwen reaches .955 with four modes (Figure~\ref{fig:address-cutoffs}).
 
-\section{Shared and image-dependent responses}
-% Source: laplace-localization
-For each switch image we average the fields of the 92 images outside its layout to obtain $\bar F_{-I}$. With a fixed projected natural query $q_k=P_kq$, the two terms $\bar F_{-I}q_k$ and $(F_I-\bar F_{-I})q_k$ sum exactly to the truncated score field. We subtract the within-image prompt mean and average scores over heads. This decomposition depends on the ensemble of layouts, and the query itself already depends on the image.
+\begin{figure}[!htbp]\centering
+\includegraphics[width=\linewidth]{figures/address-cutoffs.pdf}
+\caption{\textbf{Horizontal position unfolds within ranks 9--16 in LLaVA-1.5.} Mean effective addresses over 16 held-out assignments, read by natural query differences restricted to the first smoothness modes. Colors mark object position as in Figure~\ref{fig:address}(a), whose trained lattices reappear here with all modes. $r_x$ is the correlation between horizontal address and position away from the axes. Sizes compare only within a model.}
+\label{fig:address-cutoffs}
+\end{figure}
 
-At full rank, the shared term ranks the requested 56-pixel window first among the four candidates in 97.7\% of Qwen and 85.4\% of LLaVA trials. The image-dependent term contributes 83.4\% and 91.4\% of the mean score gap between the target window and the surrounding part of a concentric 112-pixel square. Distinguishing among distant candidates and concentrating scores within the target neighborhood are different properties. The decomposition is additive only before softmax.
+To test sensitivity to the photographic sample, we split the 48 photographs into halves with disjoint noun combinations. LLaVA's horizontal peak falls at rank five or four. On the opposite half, eight photo-fitted modes retain 88.4\% of horizontal field energy in each split, compared with 12.7\% and 12.2\% for synthetic modes. Retention is one minus relative squared field error.

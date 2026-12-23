@@ -1,0 +1,30 @@
+\section{Functional decomposition}\label{app:decomposition}
+
+\paragraph{Orthogonal terms on the target grid.}
+For the patch fields in Section~\ref{sec:geometry} and a target-space projector $P$, the fraction
+\[
+ e_\tau(P)=\frac{\tr(PQ_\tau^\top G_{\mathcal D} Q_\tau)}{\tr(Q_\tau^\top G_{\mathcal D} Q_\tau)}
+\]
+measures projected energy relative to total energy. We compute the ratio per trajectory, then average over sixteen assignments. The five mutually orthogonal spaces on the uniform grid have dimensions $2,2,1,12,63$. The first three contain the linear coordinates, centered axial squares and $xy$. The fourth contains remaining row and column effects. The last contains interactions orthogonal to $xy$. They exhaust the centered grid. This tests additivity in target position while allowing each response to depend on both patch coordinates.
+
+\begin{center}\small
+\begin{tabular}{@{}llrrrrr@{}}\toprule
+Model & Metric & Linear & Squares & $xy$ & Other additive & Other mixed\\\midrule
+Qwen & Query &63.67&27.21&0.88&3.99&4.24\\
+& Synthetic &72.55&21.04&0.71&2.63&3.06\\
+& Photograph &73.30&21.35&0.55&2.36&2.43\\\midrule
+LLaVA & Query &59.99&20.27&1.22&9.53&8.99\\
+& Synthetic &73.09&16.10&0.94&5.49&4.38\\
+& Photograph &75.56&14.48&0.97&4.77&4.22\\\bottomrule
+\end{tabular}\par
+Energy percentages. The query metric is the identity. Score metrics average held-out synthetic fields or the 48 photographic fields.
+\end{center}
+
+\paragraph{Visualizing the projection.}
+We average $S_{I,\tau}$ over the sixteen test trajectories and heads before plotting. Figure~\ref{fig:views} compares this signed mean with its projection on the right by $\Phi^\top\Phi/81$. Each patch has its own four coefficients. The displayed fractions describe the mean matrix, whereas the table retains variation across heads and trajectories.
+
+\begin{figure}[!htbp]\centering
+\includegraphics[page=1,width=.81\linewidth]{figures/response-views.pdf}
+\caption{\textbf{Fields and tuning functions at selected sites.} In the left two columns each tile contains all patches at one target. In the right two columns each tile contains all targets at one patch. Each row uses the same scale for both orientations and the reconstruction. The synthetic receiver contains four fixed objects. The photographic receiver is from Figure~\ref{fig:native}.}
+\label{fig:views}
+\end{figure}

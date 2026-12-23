@@ -13,19 +13,6 @@
 \newcommand{\sm}{\operatorname{softmax}}
 \newcommand{\diag}{\operatorname{diag}}
 \newcommand{\ran}{\operatorname{span}}
-\definecolor{plan}{HTML}{345673}
-\definecolor{openwork}{HTML}{85501D}
-\newcommand{\pending}[2]{\par\smallskip\noindent\begingroup
-\setlength{\fboxsep}{6pt}%
-\fcolorbox{openwork!35}{openwork!5}{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{%
-\raggedright\small\color{openwork}\textbf{#1}\quad #2}}\endgroup\par\smallskip}
-\newcommand{\figslot}[3]{%
-\begin{figure}[htbp]\centering
-\setlength{\fboxsep}{6pt}%
-\fcolorbox{plan!42}{plan!4}{\parbox[c][#1][c]{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{%
-\centering\small\color{plan}\refstepcounter{figure}%
-\textbf{Figure \thefigure\enspace / \enspace #2}\par\smallskip #3}}%
-\end{figure}}
 \title{\raggedright Spatial Representations in \mbox{Multimodal Attention}\\[3pt]
 \large\normalfont\itshape Geometry, Functional Alignment, and Causal Interventions}
 \author{Anonymous authors}
@@ -44,8 +31,14 @@
 \bibliographystyle{iclr2027_conference}
 \clearpage
 \appendix
+\input{appendices/agent-log}
+\clearpage
+\renewcommand{\floatpagefraction}{.82}
 \input{appendices/methods}
 \input{appendices/geometry}
+\input{appendices/decomposition}
 \input{appendices/spectra}
 \input{appendices/interventions}
+\clearpage
+\input{appendices/photos}
 \end{document}

@@ -1,43 +1,55 @@
 \section{A Functional View of Spatial Representations}
 \label{sec:operator}
-\paragraph{Visual keys as spatial operators.}
-Consider a single decoder head at the final prompt token. Its query $q\in\R^d$ and the rows $k_I(p)^\top$ of $K_I\in\R^{N\times d}$ include the positional transformations used in attention. The image $I$ supplies keys at $N$ sites of a discrete grid $\Omega$. With $\mathbf 1$ the constant vector and $D=I_N-\mathbf1\mathbf1^\top/N$, define
+\subsection{From visual keys to spatial response kernels}
+At one decoder head, let $q\in\R^d$ be the final prompt token's query and $K_I\in\R^{N\times d}$ the visual keys on the patch grid $\Omega$ of image $I$. Both include positional transformations. With $D_\ell=I_\ell-\mathbf1\mathbf1^\top/\ell$, the visual key operator maps queries to scores of zero patch mean,
 \begin{equation}
- F_I=\frac{DK_I}{\sqrt d},\qquad
- F_I:\R^d\longrightarrow\mathcal F_0(\Omega),\qquad s_I=F_Iq ,
+ \widehat F_I=K_I/\sqrt d,\qquad F_I=D_N\widehat F_I,\qquad s_I=F_Iq\in\mathcal F_0(\Omega).
  \label{eq:field}
 \end{equation}
-where $\mathcal F_0(\Omega)$ is the space of zero-mean functions on the grid. Subtracting a common logit preserves $\pi_I=\sm(s_I)$, the distribution conditional on attending to a visual token. It can change how much attention the image receives relative to text. We retain the uncentered scores for interventions and for measurements of this competition.
+Centering preserves conditional attention $\pi_I=\sm(s_I)$ over visual tokens. We use $\widehat F_Iq$ when visual tokens compete with text.
 
-A command $\Delta q=Uz$ with $U\in\R^{d\times m}$ changes the score at $p$ by $a_I(p)^\top z$, where $a_I(p)^\top$ is row $p$ of $F_IU$. We call $a_I(p)$ the \emph{effective address} under $U$. Two locations with the same address cannot be distinguished by any command in this span, even if other directions distinguish them.
-
-\paragraph{Following an object across images.}
-Let $I_t$ place an object at $t$ and let $m_t$ assign unit total weight to patches in proportion to their coverage of that object. The vector $\kappa(t)=K_{I_t}^\top m_t/\sqrt d$ samples its key. Stack $\kappa(t)^\top$ over the $n$ renders to form the trajectory operator $T$. Each row of $T$ comes from a different image. The response $Tu$ asks how a single reader $u$ scores the object as it moves. The response $F_Iu$ asks which patches that reader favors in a fixed image. A smooth trajectory need not imply a smooth field.
-
-\paragraph{Matching in two spaces.}
-Let $Q$ stack the corresponding queries as rows, and let $\Phi$ contain centered physical functions evaluated at the $n$ positions, with $\Phi^\top\Phi=nI$. Write $B_Q=Q^\top\Phi/n$ and $B_K=T^\top\Phi/n$. The crossed interaction $C=QT^\top$ pairs the query at one target location with the object key at every candidate location. Its feature coefficients satisfy
+\paragraph{Spatial response kernel.}
+We record $q_\tau(p)$ as an object moves over $n$ positions in donor scene $\tau$ with the question fixed. Applying these queries to a single receiving image $I$ gives
 \begin{equation}
- B_Q^\top B_K
- = (TB_Q)^\top\Phi/n
- = \Phi^\top C\Phi/n^2 .
- \label{eq:match}
+ \mathcal S_{I,\tau}(r,p)=[F_I q_\tau(p)]_r,\qquad S_{I,\tau}=F_IQ_\tau\in\R^{N\times n}.
+ \label{eq:kernel}
 \end{equation}
-A query direction's pairing with a key coefficient is exactly its response along the corresponding physical function. The identity holds for arbitrary observations. Concentration on matching coordinates, consistency of sign and transfer to new images are empirical questions.
+A column is a response field across patches $r$. A row is a patch's tuning function over targets $p$. To isolate variation over targets, we stack $q_\tau(p)-\bar q_\tau$ as columns of $Q_\tau$, where $\bar q_\tau$ averages over $p$. Thus $S_{I,\tau}$ is the row-centered matrix of $\mathcal S_{I,\tau}$.
 
-\paragraph{Geometry induced by the output.}
-For a positive semidefinite form $M_I$ on the output, define
+\paragraph{Controlled object trajectories.}
+To test alignment on a common physical grid, we also score the same object at different locations $t$. In assignment $\sigma$, let $I_{\sigma,t}$ be its render at $t$ and $m_{\sigma,t}$ its unit-sum mask over patches. The \emph{trajectory operator} and \emph{crossed scores} are
 \begin{equation}
- G_M=\E_I[F_I^\top M_I F_I],\qquad
- u^\top G_Mu=\E_I[(F_Iu)^\top M_I(F_Iu)] .
- \label{eq:pullback}
+ [T_\sigma]_{t,:}=m_{\sigma,t}^\top\widehat F_{I_{\sigma,t}},\qquad
+ \widetilde T_\sigma=D_nT_\sigma,\qquad C_{\sigma,\tau}=\widetilde T_\sigma Q_\tau\in\R^{n\times n}.
+ \label{eq:trajectory}
 \end{equation}
-We use three choices of this form.
+We pool uncentered keys before subtracting the mean across renders. Each row of $C_{\sigma,\tau}$ comes from a different image, so a column cannot be interpreted as logits competing in a single attention operation.
+
+\paragraph{What might be shared?}
+Can a few centered functions $\Phi=[\phi(p_1),\ldots,\phi(p_n)]\in\R^{m\times n}$ and fixed query directions $B\in\R^{d\times m}$ describe the response on new images?
+\begin{equation}
+ S_{I,\tau}=A_I\Phi+E_{I,\tau},\qquad A_I=F_IB,\qquad [A_I]_{r,:}=a_I(r)^\top .
+ \label{eq:address}
+\end{equation}
+The \emph{effective address} $a_I(r)$ determines the patch's score increment $a_I(r)^\top c$ for any command $Bc$. We first test whether $\Phi$ suffices with coefficients fitted separately to each field and trajectory. Predicting those coefficients with a frozen $B$ is a stronger test.
+
+\subsection{Measuring functional geometry}
+For independent draws of a trajectory and a receiving image $I\sim\mathcal D$, the Gram matrix over target positions is
+\begin{equation}
+ M_{\mathcal D}=\E_{\tau,I}[S_{I,\tau}^\top S_{I,\tau}]
+ =\E_\tau[Q_\tau^\top G_{\mathcal D}Q_\tau],\qquad
+ G_{\mathcal D}=\E_{I\sim\mathcal D}[F_I^\top F_I].
+ \label{eq:gram}
+\end{equation}
+Its top $m$ eigenvectors span the target functions that minimize mean squared reconstruction error at rank $m$. We sum Gram matrices over heads to avoid sign cancellation. Using the identity in place of $G_{\mathcal D}$ measures query variation alone. For crossed scores we use $G_{\rm obj}=\E_\sigma[\widetilde T_\sigma^\top\widetilde T_\sigma]$.
+
+We use three forms $\E_I[F_I^\top W_I F_I]$, with grid Laplacian $L$ and reference attention $\pi_I$.
 \begin{center}\small
 \begin{tabular}{@{}lll@{}}\toprule
-Output form $M_I$ & Matrix & Quantity measured for $u$\\\midrule
-Identity & $G$ & Energy of centered visual score changes\\
-Grid Laplacian $L$ & $R$ & Squared differences across neighboring patches\\
-$\diag(\pi_I)-\pi_I\pi_I^\top$ & $H$ & Local Fisher sensitivity of conditional attention\\\bottomrule
+Weight $W_I$ & Form & What changes under a query shift?\\\midrule
+Identity & $G$ & Scores across all visual patches\\
+$L$ & $R$ & Score differences between neighbors\\
+$\diag(\pi_I)-\pi_I\pi_I^\top$ & $H$ & Local sensitivity of conditional attention (Fisher)\\\bottomrule
 \end{tabular}
 \end{center}
-We sum energies across heads, retaining the separate softmax of each head. For $H$, the expectation includes the reference prompt. Under a paired change of coordinates $q'=Aq$, $k'=A^{-\top}k$ with invertible $A$, scores and these quadratic forms on corresponding changes are unchanged. Euclidean query norms can change. This distinction matters when choosing a budget for interventions.
+An invertible change of coordinates $q'=Uq$, $k'=U^{-\top}k$ preserves the scores, the position Gram and these measurements on corresponding commands. Permuting patches also preserves $G$ and the position Gram, even if the preferred locations move arbitrarily. Spatial alignment therefore requires a separate test of where the scores are high (Section~\ref{sec:geometry}).

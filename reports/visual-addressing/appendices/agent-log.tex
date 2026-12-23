@@ -1,0 +1,34 @@
+\section{Agent Log}\label{app:agent-log}
+
+\paragraph{Tools and division of labor.}
+We used OpenAI Codex to write and debug code, run experiments on Modal, analyze results, prepare figures, and draft and revise the paper. We also used Claude to critique interpretations and visualize spatial modes. We found chat especially useful for working through unfamiliar mathematics. Coding agents worked best when we could specify the task and describe how to check the result. When several research directions looked promising, we had to decide which questions deserved our time and GPU budget.
+
+\subsection*{Where the agents failed}
+
+\textbf{Long conversations drifted toward the latest result.}
+As the project grew, agents sometimes organized the paper around whichever experiment we had just discussed. We had to bring earlier findings back into the conversation to judge how much the new result changed our overall argument.
+
+\textbf{Assumptions became constraints.}
+When we left a choice open, an agent would sometimes fill in the gap silently. Several turns later, it would treat its own choice as a requirement and rule out alternatives. We learned to ask where a constraint came from before accepting it.
+
+\textbf{A working implementation could hide an unfair comparison.}
+Codex initially attributed poor steering to the choice of directions. We questioned how it measured intervention strength. In one test, the same directions succeeded on 4 of 192 trials when we matched query length and on all 192 when we matched the size of the score change.
+
+\textbf{Convincing explanations came too easily.}
+Agents sometimes treated consequences of the analysis as discoveries about the model. Ranking directions by smoothness guarantees smooth patterns at the top. The interesting question was where the model's own query changes fell in that ranking.
+
+\subsection*{How we verified the work}
+
+\textbf{Keep a record outside the conversation.}
+We used phase reports and experiment summaries to recover the original motivation for each test. When revisiting a claim, we asked the agent to read those records and checked its account against the saved results.
+
+\textbf{Compare optimized code with a reference.}
+Cached replay and ordinary inference gave different answers on two LLaVA images. We repeated the steering comparison on scenes both paths answered correctly. The improvement persisted.
+
+\textbf{Give each claim a chance to fail.}
+We checked which spatial patterns also appeared in randomly initialized networks. To test whether horizontal and vertical commands combined, we withheld diagonal targets during both fitting and calibration.
+
+\textbf{Inspect intermediate results directly.}
+We reviewed trajectories and activation maps alongside summary statistics. For one steering figure, we reran the exact scene to capture its score changes and checked the answer scores against the archived run.
+
+Over time, we grew more comfortable delegating implementation and more careful about deciding for ourselves what counted as convincing evidence.
