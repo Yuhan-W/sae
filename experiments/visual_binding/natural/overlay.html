@@ -1,0 +1,61 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Spatial score fields on COCO</title>
+<style>
+*{box-sizing:border-box} body{max-width:1270px;margin:auto;padding:22px;font:15px Arial,sans-serif;color:#172f46}h1{font-size:26px;margin:0 0 6px}p{margin:7px 0;color:#50667c;line-height:1.45}
+nav,header,.legend{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+nav{background:#f1f5f9;padding:12px;margin:17px 0;border-radius:8px}select,button{border:1px solid #bbcbd9;background:white;color:inherit;padding:7px;border-radius:5px;font-size:14px}button{cursor:pointer}input{vertical-align:middle;accent-color:#195891}
+header{justify-content:space-between;margin:18px 0 8px}.legend span{width:93px;height:12px;background:linear-gradient(90deg,#0057df,#f4f4f4,#de2414)}.legend{font-size:14px}
+section{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px;margin-bottom:12px}
+article{text-align:center;position:relative}canvas{width:100%;display:block}strong{display:block;font-size:17px;padding:6px 0}small{font-size:13px;color:#526a7e;display:block;padding:5px 0}footer{font-size:14px;color:#50667c;line-height:1.5;border-top:1px solid #dfe6ee;padding-top:10px}
+@media(max-width:730px){body{padding:12px}section{grid-template-columns:repeat(2,minmax(0,1fr))}article:first-child{grid-column:span 2;width:50%;margin:auto}select{max-width:100%}h1{font-size:21px}}
+</style>
+<h1>Spatial score fields on COCO photographs</h1>
+<p id="desc"></p>
+<nav><button id="prev" aria-label="Previous photo">←</button><select id="photo" aria-label="Photo"></select><button id="next" aria-label="Next photo">→</button>
+<select id="basis" aria-label="Basis"><option>Frozen Motion axes</option><option>Photo joint modes</option></select>
+<label>Opacity <input id="opacity" type="range" min="0" max="100" value="82"></label>
+<label><input id="plain" type="checkbox"> Fields only</label>
+<label><input id="shared" type="checkbox"> Shared scale within model</label></nav>
+<header><b id="title"></b><div class="legend">Score decrease <span></span> Score increase</div></header>
+<main></main>
+<footer>Scores are centered over visual patches and averaged over the final 12 blocks and all query heads before softmax. Color limits use the 98th percentile of absolute scores across all 48 images. Gray padding is part of the model input. Hover over a field to read its exact patch score.</footer>
+<script>
+const [photos,meta,models]=/*DATA*/;
+const el=id=>document.getElementById(id),pick=el('photo'),basis=el('basis'),main=document.querySelector('main');
+meta.forEach((t,i)=>pick.add(new Option(t,i)));pick.value=43;
+const image=new Image();
+function load(){image.src='data:image/png;base64,'+photos[pick.value]}
+function draw(){
+ const joint=basis.selectedIndex, start=4*joint, plain=el('plain').checked;
+ const labels=joint?['Mode 1','Mode 2','Mode 3','Mode 4']:['x','y','x²','y²'];
+ el('desc').textContent=joint?'Leading joint modes fitted with fixed motion queries and keys from 48 photos. Signs follow the synthetic reference.':'Four fixed query directions fitted on synthetic motion. Positive x points right and positive y points down.';
+ el('title').textContent=meta[pick.value];main.replaceChildren();
+ for(const m of models){
+ const row=document.createElement('section'); main.append(row);
+ const n=m.side;
+ for(let j=-1;j<4;j++){
+ const a=document.createElement('article'),c=document.createElement('canvas'),ctx=c.getContext('2d');
+ c.width=c.height=448;
+ const h=document.createElement('strong'),s=document.createElement('small');h.textContent=j<0?m.name:labels[j];
+ a.append(h,c,s);row.append(a);
+ ctx.drawImage(image,0,0);
+ if(j<0){s.textContent=n+' × '+n+' patches';continue}
+ const v=m.values[pick.value][start+j],lim=el('shared').checked?Math.max(...m.levels.slice(start,start+4)):m.levels[start+j];
+ const opacity=el('opacity').value/100;
+ if(plain){ctx.fillStyle='white';ctx.fillRect(0,0,448,448)}
+ else {ctx.fillStyle='rgba(246,246,246,.23)';ctx.globalAlpha=opacity;ctx.fillRect(0,0,448,448)}
+ for(let k=0;k<v.length;k++){
+ const x=k%n,y=Math.floor(k/n),p=i=>Math.round(i*448/n);
+ ctx.fillStyle=v[k]>0?'#ec2210':'#0054ed';
+ ctx.globalAlpha=Math.min(1,Math.abs(v[k])/lim)*(plain?1:opacity);
+ ctx.fillRect(p(x),p(y),p(x+1)-p(x),p(y+1)-p(y))}
+ const text='±'+lim.toPrecision(3)+' logits';s.textContent=text;
+ c.onmousemove=e=>{const x=Math.floor(n*e.offsetX/c.clientWidth),y=Math.floor(n*e.offsetY/c.clientHeight);if(x<n&&y<n)s.textContent='('+x+', '+y+')  '+v[n*y+x].toFixed(5)};
+ c.onmouseleave=()=>s.textContent=text;
+ }}}
+image.onload=draw;pick.onchange=load;
+el('prev').onclick=()=>{pick.value=(+pick.value+47)%48;load()};
+el('next').onclick=()=>{pick.value=(+pick.value+1)%48;load()};
+for(const id of ['basis','plain','opacity','shared'])el(id).oninput=draw;
+load()
+</script></html>

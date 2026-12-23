@@ -18,3 +18,15 @@
 /results/smooth-keys/*.npz
 /results/spectral-filter/maps.npz
 /results/spectral-filter/ranks.html
+
+# Rebuilt from the motion and photo caches by natural.kernel.
+/results/kernel-transfer/qwen.npz
+/results/kernel-transfer/llava.npz
+
+# Local raster exports of the result PDFs. Keep images embedded in READMEs.
+/results/init-kernels/*.png
+/results/joint-ensemble/*.png
+/results/kernel-transfer/*.png
+/results/natural-pilot/pilot.png
+/results/natural-p2/*.png
+/results/address-cutoffs/motion.png
