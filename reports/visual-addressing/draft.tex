@@ -1,6 +1,6 @@
 % Working manuscript. Run tectonic draft.tex from reports/visual-addressing.
 \AddToHook{package/iclr2027_conference/after}{\iclrfinalcopy}
-\AddToHook{cmd/maketitle/after}{\lhead{Working draft}\hypersetup{hidelinks}}
+\AddToHook{cmd/maketitle/after}{\lhead{Preprint}\hypersetup{hidelinks}}
 \documentclass{article}
 \usepackage[T1]{fontenc}
 \usepackage{iclr2027_conference,times}
@@ -15,9 +15,19 @@
 \newcommand{\ran}{\operatorname{span}}
 \title{\raggedright Spatial Representations in \mbox{Multimodal Attention}\\[3pt]
 \large\normalfont\itshape Geometry, Functional Alignment, and Causal Interventions}
-\author{Anonymous authors}
+\author{Yuhan Wang\\
+\normalfont New York University
+\And
+Junqi Mao\\
+\normalfont New York University}
 \begin{document}
 \maketitle
+\fancypagestyle{codepage}{%
+  \fancyfoot[C]{}%
+  \fancyfoot[R]{\thepage}%
+  \fancyfoot[L]{\footnotesize Code is available at \url{https://github.com/Yuhan-W/sae/}.}%
+}
+\thispagestyle{codepage}
 \raggedbottom
 \input{sections/introduction}
 \input{sections/related-work}
@@ -39,6 +49,8 @@
 \input{appendices/decomposition}
 \input{appendices/spectra}
 \input{appendices/interventions}
+\clearpage
+\input{appendices/selection}
 \clearpage
 \input{appendices/photos}
 \end{document}

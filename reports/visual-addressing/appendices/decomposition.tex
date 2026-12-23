@@ -19,12 +19,3 @@ LLaVA & Query &59.99&20.27&1.22&9.53&8.99\\
 \end{tabular}\par
 Energy percentages. The query metric is the identity. Score metrics average held-out synthetic fields or the 48 photographic fields.
 \end{center}
-
-\paragraph{Visualizing the projection.}
-We average $S_{I,\tau}$ over the sixteen test trajectories and heads before plotting. Figure~\ref{fig:views} compares this signed mean with its projection on the right by $\Phi^\top\Phi/81$. Each patch has its own four coefficients. The displayed fractions describe the mean matrix, whereas the table retains variation across heads and trajectories.
-
-\begin{figure}[!htbp]\centering
-\includegraphics[page=1,width=.81\linewidth]{figures/response-views.pdf}
-\caption{\textbf{Fields and tuning functions at selected sites.} In the left two columns each tile contains all patches at one target. In the right two columns each tile contains all targets at one patch. Each row uses the same scale for both orientations and the reconstruction. The synthetic receiver contains four fixed objects. The photographic receiver is from Figure~\ref{fig:native}.}
-\label{fig:views}
-\end{figure}

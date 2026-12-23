@@ -15,6 +15,7 @@ Figures made for presentation and embedding. Result plots live under `../results
 | [`training-keys/`](training-keys/) | local trajectory caches | `training-keys.{png,pdf}` (`WIDTH=1752`) |
 | [`qk-pairing/`](qk-pairing/) | `../results/functional-geometry/`, `../results/spectral-filter/`, `../results/llava-ab/`, local caches | `qk-pairing.{png,pdf}` (`WIDTH=1300`) |
 | [`address-cutoffs/`](address-cutoffs/) | `../results/address-cutoffs/` | `address-cutoffs.{png,pdf}` (`WIDTH=1920`) |
+| [`position-readers/`](position-readers/) | `init-addresses/data.js` | `position-readers.{png,pdf}` (`WIDTH=1920`), `paper.{png,pdf}` (`WIDTH=1824`) |
 | [`photo-prediction/`](photo-prediction/) | `../results/natural-p2/`, local activations in `tmp/p2` | `photo-prediction.{png,pdf}` (`WIDTH=1920`) |
 | [`photo-stability/`](photo-stability/) | `../results/kernel-transfer/`, `../results/natural-pilot/` | `photo-stability.{png,pdf}` (`WIDTH=1920`) |
 | [`coordinate-pairing/`](coordinate-pairing/) | `init-addresses/data.js`, `../results/init-kernels/` | `coordinate-pairing.{png,pdf}` (`WIDTH=1920`) |

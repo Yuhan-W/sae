@@ -32,13 +32,14 @@ function bars(node, cover, named) {
 }
 
 const NAMES = ["x", "y", "x^2", "y^2"], tint = d3.scaleLinear([0, .6], ["#eef3f8", BLUE]).interpolate(d3.interpolateLab).clamp(true);
-function matrix(node, pair, rows) {
-  const L = 34, T = 30, c = 52, svg = d3.select(node).append("svg").attr("width", 244).attr("height", T + 4 * c);
+// Names appear once: columns above the first card, rows left of the first matrix.
+function matrix(node, pair, rows, columns) {
+  const L = rows ? 34 : 0, c = 57, svg = d3.select(node).append("svg").attr("width", L + 4 * c).attr("height", 4 * c);
   const name = (s, x, y, w, h) => tex(s, svg.append("foreignObject").attr("x", x).attr("y", y).attr("width", w).attr("height", h).append("xhtml:div").attr("class", "m").node());
-  NAMES.forEach((s, i) => { name(s, L + i * c, -2, c, 30); if (rows) name(s, -4, T + i * c + 12, L, 30); });
+  NAMES.forEach((s, i) => { if (columns) name(s, L + i * c, -33, c, 30); if (rows) name(s, -4, i * c + 14, L, 30); });
   pair.forEach((r, i) => r.forEach((v, j) => {
-    svg.append("rect").attr("x", L + j * c + 1).attr("y", T + i * c + 1).attr("width", c - 2).attr("height", c - 2).attr("rx", 3).attr("fill", tint(v));
-    if (v >= .01) svg.append("text").attr("x", L + (j + .5) * c).attr("y", T + (i + .5) * c + 7).attr("text-anchor", "middle").style("fill", v > .3 ? "#fff" : "#14212e").text(pct(v));
+    svg.append("rect").attr("x", L + j * c + 1).attr("y", i * c + 1).attr("width", c - 2).attr("height", c - 2).attr("rx", 3).attr("fill", tint(v));
+    if (v >= .01) svg.append("text").attr("x", L + (j + .5) * c).attr("y", (i + .5) * c + 7).attr("text-anchor", "middle").style("fill", v > .3 ? "#fff" : "#14212e").text(pct(v));
   }));
 }
 
@@ -54,8 +55,8 @@ document.querySelectorAll(".model").forEach((card, n) => {
     ["x", "y"].forEach((axis, k) => { const s = add(note, "span"); tex(`r_${axis}`, add(s, "span")); s.append(` ${range(r.map(v => v[k]))}`); });
     bars(add(b, "div", "bars"), m[run].cover, !i);
     const mat = add(c, "div", "matrix");
-    matrix(mat, m[run].pair, true);
-    add(mat, "p", "note").textContent = `diagonal ${pct(m[run].diagonal)}`;
+    matrix(mat, m[run].pair, !i, !n);
+    add(mat, "p", i ? "note" : "note named").textContent = `diagonal ${pct(m[run].diagonal)}`;
   });
 });
 {

@@ -1,42 +1,43 @@
 \section{Stability, Composition and Causal Control}
 \label{sec:stability}
 \subsection{What persists across images?}
-Switching from simple shapes to photographs changes the keys at every position. We hold the motion queries fixed throughout this comparison. First we ask whether the same position functions still describe their scores. Then we examine which query directions produce those scores.
+We hold the motion queries fixed and replace the synthetic receiving images with photographs. How well do the four leading position functions learned from the mean donor trajectory and synthetic keys describe the responses of the sixteen test trajectories?
 
-\paragraph{Transfer of position functions.}
-We estimate four leading position functions from the mean donor trajectory and the donor patch fields. For each of 48 photographs we project the responses of all sixteen held-out trajectories onto this frozen basis. A separate fit of the best four functions on each photograph improves coverage by just \textbf{0.28 percentage points in Qwen and 0.45 in LLaVA} on average (Figure~\ref{fig:stable}(a)). The frozen functions themselves capture 95.21\% and 92.95\% of the score energy.
+Across 48 photographs, fitting a separate basis to each image improves coverage by less than half a percentage point on average in either model (Figure~\ref{fig:stable}(a)).
 
-Similar subspaces could still assign very different weights to the two axes. We therefore measure the root mean squared score difference between each pair of targets along the held-out mean trajectory. Distances under synthetic and photographic keys remain correlated even after subtracting the mean for each physical separation ($r=.870$ and $.966$). Some directions nevertheless gain more than others (Appendix~\ref{app:spectra}).
+A common basis could still conceal a change in how strongly the scores distinguish nearby targets. Even after controlling for physical separation, however, distances between target-induced score fields remain correlated across ensembles ($r=.870$ in Qwen and $.966$ in LLaVA, Appendix~\ref{app:spectra}).
 
 % Source: experiments/visual_binding/figures/photo-stability/paper.pdf
 \begin{figure}[t]\centering
 \includegraphics[width=\linewidth]{figures/photo-stability.pdf}
-\caption{\textbf{Position functions transfer to photographs while their place in the spectrum changes.} Motion queries stay fixed and only the keys change. (a) Share of score energy captured on each of 48 photographs by four functions learned on synthetic scenes (blue) and by the best four for that photograph (gray). Numbers give means. (b) Share of score energy at each smoothness mode for the linear horizontal and vertical commands. Labels mark the peaks. Modes are estimated separately for the two key sets, so equal ranks denote different directions. Vertical scales differ between the two axes. Shading marks modes 9--16. Modes beyond 16 are not shown.}
+\caption{\textbf{Position functions transfer even as the smoothness ranks of query directions change.} Motion queries stay fixed and only the keys change. (a) Share of score energy captured on each of 48 photographs by four functions learned on synthetic scenes (blue) and by the best four for that photograph (gray). Numbers give means. (b) Share of score energy at each smoothness mode for the linear horizontal and vertical commands. Labels mark the peaks. Modes are estimated separately for the two key sets, so equal ranks denote different directions. Vertical scales differ between the two axes. Shading marks modes 9--16. Modes beyond 16 are not shown.}
 \label{fig:stable}
 \end{figure}
 
-\paragraph{The same command can change rank.}
-Using the full patch fields $F_I$, we order directions within each head by the roughness of their response relative to its energy,
+\paragraph{Why the same command can change rank.}
+The functions above describe variation over targets. To see how the same command distributes its effect over image patches, we return to the four standardized features $x,y,x^2,y^2$ in $\phi$ and fit $B$ by least squares on the eight donor query trajectories. For each ensemble we order directions within each head by the roughness of their patch responses relative to their energy,
 \begin{equation}
  Rb_j=\lambda_j G b_j,\qquad b_i^\top G b_j=\delta_{ij},
  \qquad \lambda_1\leq\cdots\leq\lambda_d .
  \label{eq:spectra}
 \end{equation}
-These directions depend only on the receiving keys and the patch grid. For a command $u$ we sum $(b_j^\top Gu)^2$ over heads at each rank. On synthetic scenes, vertical motion peaks at the first mode in both models. Horizontal motion peaks at rank three in Qwen and twelve in LLaVA. Estimating $G$ and $R$ on photographs moves the horizontal peaks to two and five, respectively, while the vertical peaks stay at the first mode (Figure~\ref{fig:stable}(b)). A stable function of target position can occupy quite different ranks among the smoothest responses of the keys.
+For a fixed column $u$ of $B$, we sum $(b_j^\top Gu)^2$ over heads to measure score energy at rank $j$. In LLaVA, the horizontal command peaks at rank twelve on synthetic scenes and five on photographs, while the vertical command peaks at the first mode on both (Figure~\ref{fig:stable}(b), with split-half checks in Appendix~\ref{app:spectra}). The basis depends on the receiving keys through $G$ and $R$. A command can therefore move between ranks even when the target functions it helps express transfer almost unchanged.
 
 \subsection{From spatial structure to causal control}
-Two properties suggest different tests. Approximate additivity suggests that commands learned along the axes should combine. The concentration of LLaVA's horizontal response at later smoothness ranks suggests that truncation should disrupt one axis more than the other. We test both on new synthetic scenes, keeping the question fixed. A hit requires the commanded object's color to rank first among six candidates.
+On new synthetic scenes we keep the question fixed and count a hit when the commanded object's color ranks first among six candidates.
 
 \paragraph{Can two axial shifts reach an unseen corner?}
-Write $s(x,y)$ for the entire score field at a target position on a fixed receiver. If its dependence on the target is additive, then
+If the score field $s(x,y)$ on a fixed image depends additively on target position, then
 \begin{equation}
  s(x,y)-s(0,0)=
  [s(x,0)-s(0,0)]+[s(0,y)-s(0,0)] .
  \label{eq:compose}
 \end{equation}
-Small average interaction energy motivates this test but gives no guarantee for a particular corner or for the answer after softmax and downstream computation.
+Approximate additivity on average leaves open whether the sum is accurate at a particular corner and whether it changes the answer after softmax and downstream computation.
 
-We withhold diagonal targets during both fitting and calibration. In a separate experiment we estimate two linear query directions before rotary encoding from the center and its axial neighbors. We add their signed sum to the query for the central object. Figure~\ref{fig:overview}(b) illustrates such a sum with a command fitted on the full motion grid. In Qwen the corner color wins in all 24 new scenes. The same two directions, never refitted, hit \textbf{537 of 542} corners in later tests with other layouts, rendered 3D scenes and household objects (Appendix~\ref{app:control}). Refitting them in Qwen2.5-VL \citep{qwen25vl} gives 24 of 24. LLaVA is less reliable, with 16 of 24 new scenes and 107 of 144 across six further layouts. Matched random directions never reach the corner in the tests that include them. Single axes are harder to control. Both axial commands and their sum succeed on the same image in 328 of all 566 Qwen images and 64 of 168 LLaVA images.
+We fit two directions from the center and its axial neighbors, withholding diagonal targets through calibration. We add their signed sum to the center query before rotary encoding. Figure~\ref{fig:overview}(b) illustrates the edit with a separate full-grid fit.
+
+Across tests with different layouts and budgets, the sum reaches 561 of 566 corners in Qwen and 123 of 168 in LLaVA. Matched random controls never reach the corner where tested. Even when the sum succeeds, an individual shift can miss its axial neighbor. Appendix~\ref{app:control} reports each test separately, including a replication in Qwen2.5-VL \citep{qwen25vl}.
 
 \begin{figure}[tbp]\centering
 \includegraphics[width=\linewidth]{figures/mode-steering.pdf}
@@ -44,7 +45,7 @@ We withhold diagonal targets during both fitting and calibration. In a separate 
 \label{fig:mode-steering}
 \end{figure}
 
-\paragraph{Which directions are needed for control?}
-We now use linear motion commands fitted on the full grid. We project each head's command onto its first $k$ smoothness modes and match the full command's centered score norm across heads on each receiving image. For the rescaled command $u_k$, we add $\widehat F_Iu_k$ to the final prompt token's visual logits across the last twelve blocks. This preserves competition with text.
+\paragraph{Which directions support control?}
+LLaVA's late horizontal peak on synthetic scenes suggests that keeping only the smoothest responses should impair horizontal steering more than vertical steering. To isolate this effect from a loss of strength, we project linear commands fitted on the full grid onto the first $k$ modes per head and rescale to match the original centered score norm across heads on each image. We add $\widehat F_Iu_k$ for the rescaled command $u_k$ to the final prompt token's visual logits in the last twelve blocks, preserving competition with text.
 
-Admitting modes 9--16 increases LLaVA's horizontal hits from 20 to 78 of 96, with little benefit vertically (Figure~\ref{fig:mode-steering}). Qwen already succeeds on most horizontal trials with eight modes. The effect depends on the intervention budget. Matching query length can sharply reduce score strength. In Qwen, even a single residual edit after block 21 can redirect answers, with success sensitive to direction and calibration (Appendix~\ref{app:control}). These interventions show what an imposed shift can accomplish. We next examine queries produced without intervention.
+Admitting modes 9--16 raises horizontal hits in LLaVA from 20 to 78 out of 96 with little benefit vertically (Figure~\ref{fig:mode-steering}). Qwen already succeeds on most horizontal trials with eight modes, consistent with its earlier peak. This comparison depends on the choice of budget because equal query lengths can yield very different score increments. Appendix~\ref{app:control} examines that sensitivity and a single residual edit after block 21.

@@ -7,12 +7,22 @@ We use images with short-to-long side ratio at least .62. Each target is the sol
 For confirmation we require masks larger than 3,000 pixels, matching noun pairs and dominant axes, and displacement cosine at most $-.6$. We prioritize near reversals, category diversity and positions within the motion grid. Before inference we screen 120 pairs for ambiguity, occlusion and mislabeling, retaining 25 per axis without reusing photographs. All retained cosines are at most $-.945$. Both centroids fall within the grid in 97 of 100 images.
 
 \paragraph{Paired contrasts.}
-For a common noun order let $\delta q_I=q_{I,j}-q_{I,i}$. We average the Euclidean cosine of $\delta q_I-\delta q_J$ with $B(\Delta\phi_I-\Delta\phi_J)$ over pairs. This tests direction across all query coordinates. Table~\ref{tab:native} also measures prediction error within images using $D_I$ (Appendix~\ref{app:methods}).
+For a common noun order let $\delta q_I=q_{I,j}-q_{I,i}$. We average the Euclidean cosine of $\delta q_I-\delta q_J$ with $B(\Delta\phi_I-\Delta\phi_J)$ over pairs. Table~\ref{tab:native} also measures prediction error within images using $D_I$ (Appendix~\ref{app:methods}).
 
-We include every image regardless of the generated answer. Visual keys agree across questions. The paired control borrows the other image's full feature difference, which can change displacement length as well as direction. We resample the 41 noun combinations 5,000 times, keeping all associated images together, and report 95\% percentile intervals for image-weighted means.
+We include all images regardless of the answer. Visual keys agree across questions. Borrowing the paired displacement can change its length and direction. We bootstrap image-weighted means by resampling the 41 noun combinations 5,000 times with their images, using percentile intervals.
 
-\begin{center}\small
+\begin{table}[!htbp]\centering\small
+\caption{\textbf{A motion fit applied to unedited questions.} Explained fractions measure improvement over copying the source. Brackets give 95\% bootstrap intervals.}
+\label{tab:native}
 \begin{tabular}{@{}lrr@{}}\toprule
+Measure & Qwen2-VL & LLaVA-1.5\\\midrule
+Controlled scenes, attention explained & 23.3\% & 48.1\%\\\midrule
+Photographs, paired query cosine & .495 & .521\\
+\quad Query change explained & 8.0\% [6.4, 9.7] & 7.1\% [5.9, 8.3]\\
+\quad Centered score change explained & 20.6\% [18.2, 23.1] & 29.4\% [26.0, 32.6]\\
+\quad Conditional attention explained & 11.6\% [9.8, 13.7] & 21.9\% [18.3, 25.5]\\
+\qquad Linear terms only & 9.7\% & 20.1\%\\
+\qquad Axes exchanged & 0.8\% & $-2.0$\%\\\midrule
 Conditional attention explained (\%) & Qwen & LLaVA\\\midrule
 Correct displacement, horizontal & 11.85 & 20.37\\
 Correct displacement, vertical & 11.39 & 23.41\\
@@ -22,12 +32,12 @@ Improvement over linear (pp) & 1.94 [1.14, 2.83] & 1.75 [0.81, 2.80]\\
 Shuffled across photographs & $-3.1$ & $-8.2$\\
 Signed permutation within heads & $-0.6$ & $-1.7$\\\bottomrule
 \end{tabular}
-\end{center}
+\end{table}
 
 Both models favor the correct displacement in all 36 pairs whose noun combinations were absent from the pilot. This is an exploratory subset. Including competition with text, the four terms explain 8.96\% and 29.58\% of visual attention change. Their difference from the linear predictor is $-0.90$ and $+2.63$ percentage points.
 
 \paragraph{What the span can reconstruct.}
-With $y=s_j-s_i$, let $c^*$ minimize $\norm{y-A_Ic}^2$. The frozen squared error equals $\norm{y-A_Ic^*}^2+\norm{A_I(c^*-\Delta\phi)}^2$. Normalizing by $\norm y^2$ gives the part outside the span and the coefficient gap. The in-sample ceiling is 46.77\% in Qwen and 49.75\% in LLaVA, versus frozen predictions of 20.60\% and 29.41\%. The remainder may contain further spatial structure. This calculation does not assign semantic roles to the residual or bound nonlinear attention prediction.
+With $y=s_j-s_i$, let $c^*$ minimize $\norm{y-A_Ic}^2$. The frozen squared error equals $\norm{y-A_Ic^*}^2+\norm{A_I(c^*-\Delta\phi)}^2$. Normalizing by $\norm y^2$ gives the part outside the span and the coefficient gap. The score ceilings (46.77\% and 49.75\%) do not bound attention prediction. The residual may still contain spatial information.
 
 \paragraph{Scene dependence.}
-Keeping $B\Delta\phi_I$ fixed, we replace $F_I$ by the mean field of the other 99 photographs. Conditional attention prediction then explains 8.19\% in Qwen and 15.92\% in LLaVA, compared with 11.62\% and 21.89\% using each photograph's own keys.
+With $B\Delta\phi_I$ fixed, replacing $F_I$ by the mean field of the other 99 images reduces conditional attention coverage to 8.19\% in Qwen and 15.92\% in LLaVA.

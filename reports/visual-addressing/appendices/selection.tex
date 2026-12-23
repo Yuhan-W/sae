@@ -1,0 +1,27 @@
+\section{Separating target selection from attribute readout}\label{app:selection}
+% Sources: results/2026-12-04-selection-readout and results/2026-12-06-rescue-spatial-plane
+\paragraph{Visual replacement.}
+In ten groups of two-object scenes, we ask Qwen2-VL for the color of a named shape and, conversely, the shape of an object named by color. Querying both sides gives twenty questions per task. For each question we construct a replacement image that moves the named attribute to the opposite side and gives both sides new values of the requested attribute. The original answer and the two replacement answers are distinct.
+
+We replace all 256 visual residuals at the output of one decoder block, leaving text states intact (zero-based indices). After block 13 the model follows the named attribute to its new location. After block 15 it reads the replacement value at the original location. Both outcomes hold on every question in both tasks. The later intervention thus separates the location selected from the content read there.
+
+\paragraph{Rescuing selection through the referring word.}
+Keeping the block 15 visual replacement fixed, we also copy the residual of the word naming the target from a third run. In that run the named attribute moves to the same new side, but the requested attributes retain their original layout. Copying the third run's answer would therefore fail. We count a rescue only when the replacement image's answer at the new location ranks first. Changing the word state without moving the named attribute never retargets the answer. We used four scene groups to locate intervention sites and six to evaluate them. On the latter, the rescue succeeds on 12/12 and 11/12 questions, respectively.
+
+\paragraph{Testing the downstream query shift.}
+We reuse all ten groups to test whether the rescue depends on the two frozen axial directions from Appendix~\ref{app:control}. The final prompt token's block 16 query is formed before it can attend to the edited word. We therefore stack its pre-rotation query differences between rescue and baseline over blocks 17--27 and project onto the two axes restricted to those blocks. The horizontal shift has the intended sign at every such block on every trial.
+
+During a fresh rescue pass we subtract the projected change from the live queries only when scoring visual tokens. We keep keys, values and nonvisual logits live. Controls subtract either the remaining measured change or a random direction in the layer's orthogonal complement, matching the removed query norm in each block.
+
+\begin{center}\small
+\begin{tabular}{@{}lrr@{}}\toprule
+New-location answers (all groups) & Shape to color & Color to shape\\\midrule
+Visual replacement after block 15 & 0/20 & 0/20\\
+With referring-word rescue & 20/20 & 19/20\\
+\quad Subtract projected shift & 5/20 & 1/20\\
+\quad Subtract matched residual & 20/20 & 19/20\\
+\quad Subtract matched random direction & 20/20 & 19/20\\\bottomrule
+\end{tabular}
+\end{center}
+
+This loss of rescue supports a causal contribution of the two axes under the intervention. It does not imply a two-dimensional state at block 15 or exclusively spatial queries downstream. The axes differ from both the four post-rotation motion directions in the kernel analysis and the local frame used for removal in Appendix~\ref{app:control}.

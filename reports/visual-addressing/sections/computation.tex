@@ -1,23 +1,19 @@
 \section{Spatial Representations in Native Computation}
 \label{sec:native}
-\subsection{From controlled motion to natural changes of referent}
-In the motion experiment the object moved and the words stayed fixed. We now hold the image fixed and change the question from object $i$ to object $j$. The model's queries can change with the noun, the target's location and the answer. How much of the change can we predict from location alone?
-
-Given the source query and the annotated object centroids, we use the motion fit without changing its directions, scale or coordinate system. For $\Delta\phi_I=\phi(p_j)-\phi(p_i)$, the predictions are
+\paragraph{Predicting a change of referent.}
+Do the directions that redirect answers also predict how the model shifts its own attention? We freeze the motion fit $B$ learned on synthetic scenes and change the question from object $i$ to object $j$ in a fixed image. Given the source query and the annotated centroids, we set $\Delta\phi_I=\phi(p_j)-\phi(p_i)$ and predict
 \begin{equation}
  \widehat q_j=q_i+B\Delta\phi_I,\qquad
  \widehat s_j=s_i+F_IB\Delta\phi_I,\qquad
  \widehat\pi_j=\sm(\widehat s_j).
  \label{eq:prediction}
 \end{equation}
-We withhold the destination query. At each stage we report the fractional reduction in squared error relative to copying the source, averaged over images. Attention is conditional on visual tokens. We evaluate the unedited model throughout.
+At each stage we measure the fractional reduction in squared error relative to copying the source, averaged over images. Attention is conditional on visual tokens.
 
 \paragraph{Same nouns, reversed layout.}
-A consistent effect of changing the noun might look like a spatial shift if the two objects tend to occur in a particular arrangement. We select 50 new pairs of photographs before inference. Each pair contains the same two categories with nearly opposite relative displacements, as in the cat and television example. Both photographs receive the same two questions.
+If two objects usually appear in the same arrangement, even a fixed response to their names could look spatial. We therefore select 50 pairs of photographs before inference, asking the same two questions in each pair while the relative positions of the two categories nearly reverse (Figure~\ref{fig:native}(a)).
 
-First we compare query changes directly. Subtracting the change in one photograph from the change in the other cancels any fixed contribution of the noun switch. In both models, this contrast has positive cosine with $B(\Delta\phi_I-\Delta\phi_J)$ in all 50 pairs. The alignment is already visible before applying the receiving keys (Table~\ref{tab:native}).
-
-Next we replace the displacement in Eq.~\eqref{eq:prediction} with the one from the paired photograph, keeping the receiving keys and source query fixed. The actual layout predicts conditional attention better in \textbf{49 of 50 pairs in Qwen and all 50 in LLaVA} (Figure~\ref{fig:native}). The advantage holds on both axes. This comparison controls the words while allowing the instances, backgrounds and displacement lengths to differ (Appendix~\ref{app:photos}).
+Subtracting query changes across photographs cancels any fixed effect of switching nouns. In every pair for both models, this contrast has positive cosine with $B(\Delta\phi_I-\Delta\phi_J)$, so the agreement is visible before applying the keys. Holding the source query and keys fixed, we then substitute the other photograph's displacement in Eq.~\eqref{eq:prediction}. The true layout predicts attention better in nearly every pair across both axes (Figure~\ref{fig:native}(b), Appendix~\ref{app:photos}).
 
 % Source: experiments/visual_binding/figures/photo-prediction/paper.pdf
 \begin{figure}[t]\centering
@@ -26,25 +22,7 @@ Next we replace the displacement in Eq.~\eqref{eq:prediction} with the one from 
 \label{fig:native}
 \end{figure}
 
-\begin{table}[htb]\centering\small
-\caption{\textbf{A motion fit applied to unedited questions.} The cosine compares differences across paired photographs. Percentages measure improvement over copying the source within each image. Brackets give 95\% bootstrap intervals over noun combinations.}
-\label{tab:native}
-\begin{tabular}{@{}lrr@{}}\toprule
-Measure & Qwen2-VL & LLaVA-1.5\\\midrule
-Controlled scenes, attention explained & 23.3\% & 48.1\%\\\midrule
-Photographs, paired query cosine & .495 & .521\\
-\quad Query change explained & 8.0\% [6.4, 9.7] & 7.1\% [5.9, 8.3]\\
-\quad Centered score change explained & 20.6\% [18.2, 23.1] & 29.4\% [26.0, 32.6]\\
-\quad Conditional attention explained & 11.6\% [9.8, 13.7] & 21.9\% [18.3, 25.5]\\
-\qquad Linear terms only & 9.7\% & 20.1\%\\
-\qquad Axes exchanged & 0.8\% & $-2.0$\%\\\bottomrule
-\end{tabular}
-\end{table}
+\paragraph{How much does position explain?}
+The true layout can outperform the reversed one even when both predictions have large errors. Relative to copying the source, the frozen predictor explains 12\% of the change in conditional attention in Qwen and 22\% in LLaVA (Table~\ref{tab:native}, Appendix~\ref{app:photos}). The predictor accounts for a greater share of score changes than of query changes, consistent with the keys giving greater weight to the predictable component.
 
-\subsection{How much does the spatial component explain?}
-The correct layout can outperform the reversed one even when both predictions have large errors. The frozen displacement explains a larger fraction of the score change than of the query change. Its share of conditional attention change is smaller again. Curvature gives a modest improvement over linear terms, while exchanging the axes removes most of the predictive value. When attention also competes with text, the advantage of curvature disappears in Qwen.
-
-\paragraph{Uncertain coefficients or missing directions?}
-We allow the predictor to see the destination scores and choose the best four coefficients in the fixed span of $F_IB$ for each image. This raises score reconstruction to 46.8\% in Qwen and 49.8\% in LLaVA (Figure~\ref{fig:native}(c)). Thus more accurate coefficients could recover a substantial part of the error. About half of the score change lies outside this span. It may include other spatial information as well as changes related to object identity and the answer.
-
-The high coverage on photographs in Section~\ref{sec:stability} concerns variation along a controlled motion trajectory with freely fitted patch responses. Here the model changes its referent on the photograph itself. Even for a fixed displacement, using the image's own keys improves on a mean field estimated from other photographs (Appendix~\ref{app:photos}).
+To separate the limits of centroid prediction from those of the four directions, we fit their coefficients directly to the observed score changes. Even this best fit leaves about half of the score change outside the span of $F_IB$ (Figure~\ref{fig:native}(c)).

@@ -9,11 +9,11 @@ PCA on centered donor queries concatenated across heads yields two gradients fol
 \end{figure}
 
 \paragraph{Reading position.}
-We center keys and coordinates within each assignment at the four donor sites $(\pm3,0),(0,\pm3)$. Each ridge fit uses squared error and a squared Frobenius penalty weighted by .01 times the mean squared training row norm. For natural differences we average queries sharing a key and sum over groups. We center each test address map and compute signed correlations over pooled off-axis observations. Reported random correlations average three draws (Figure~\ref{fig:readers}). In random Qwen, $y$ and $y^2$ alone explain 97.3\% of object-key variation. A high fit can therefore hide an almost missing axis.
+We center keys and coordinates within each assignment at the four donor sites $(\pm3,0),(0,\pm3)$. Each ridge fit uses squared error and a squared Frobenius penalty weighted by .01 times the mean squared training row norm. For natural differences we average queries sharing a key and sum over groups. We center each test address map and compute signed correlations over pooled off-axis observations (Figure~\ref{fig:readers}). In random Qwen, $y$ and $y^2$ alone explain 97.3\% of object-key variation. A high fit can therefore hide an almost missing axis.
 
 \begin{figure}[!htbp]\centering
-\includegraphics[width=.76\linewidth]{figures/reader-comparison.pdf}
-\caption{\textbf{Three readers on the same grid.} Each lattice averages sixteen assignments. Pre and post refer to the current rotary operation. Earlier layers can already encode position.}
+\includegraphics[width=\linewidth]{figures/position-readers.pdf}
+\caption{\textbf{Rotation hides horizontal position from a four-site probe but not from queries in LLaVA-1.5.} Mean addresses over sixteen held-out assignments. The probe is a ridge fit from keys to coordinates at the four donor sites, fitted separately before and after RoPE. Colors mark object position as in Figure~\ref{fig:address}(a). $r_x$ is the correlation between horizontal address and position away from the axes, given as a range over three draws for random networks. Each lattice is scaled separately, so shapes compare and sizes do not.}
 \label{fig:readers}
 \end{figure}
 
@@ -27,10 +27,4 @@ Let $\Phi=[\phi(p)]_p$ contain the standardized features. With $\Phi\Phi^\top=nI
 \end{equation}
 This identity holds for any keys and queries. Concentration on the diagonal is empirical. On a fixed image the corresponding projection on the target side alone gives $S_{I,\tau}\Phi^\top/n=F_IB_{Q,\tau}$. No polynomial fit to the patch grid is required.
 
-For coverage we pool squared energies across heads and all $16\times16$ test assignment pairs before division. For signed coupling and diagonal energy we use $\sigma=\tau$ with all $81^2$ position pairs (Figure~\ref{fig:coupling}). We compute fractions separately in each random network and average over three draws. On complete Qwen patch fields, pooling energies gives 16.5\% axial coverage at initialization and 93.8\% after training. For random LLaVA we have only object trajectories.
-
-\begin{figure}[!htb]\centering
-\includegraphics[page=2,width=.86\linewidth]{figures/initialization.pdf}
-\caption{\textbf{Signed coupling of position functions.} Rows index object functions of $t$ and columns index target functions of $p$. Each tile averages signed coefficients over heads and test assignments in one network. Scales vary across tiles. The diagonal fractions below them sum squared coefficients before averaging and use all double-centered score energy as denominator.}
-\label{fig:coupling}
-\end{figure}
+For coverage we pool squared energies across heads and all $16\times16$ test assignment pairs before division. For diagonal energy we use $\sigma=\tau$ with all $81^2$ position pairs and divide by all double-centered score energy. It reaches 88.8\% in trained Qwen and 81.9\% in trained LLaVA, compared with 7.9--9.2\% and 4.4--5.1\% across three random draws. We compute fractions separately in each random network and then average. On complete Qwen patch fields, pooling energies gives 16.5\% axial coverage at initialization and 93.8\% after training. For random LLaVA we have only object trajectories.

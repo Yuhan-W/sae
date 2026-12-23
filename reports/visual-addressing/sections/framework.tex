@@ -9,12 +9,12 @@ At one decoder head, let $q\in\R^d$ be the final prompt token's query and $K_I\i
 Centering preserves conditional attention $\pi_I=\sm(s_I)$ over visual tokens. We use $\widehat F_Iq$ when visual tokens compete with text.
 
 \paragraph{Spatial response kernel.}
-We record $q_\tau(p)$ as an object moves over $n$ positions in donor scene $\tau$ with the question fixed. Applying these queries to a single receiving image $I$ gives
+A query can reflect the identity and appearance of an object as well as its position. To isolate variation associated with position, we record $q_\tau(p)$ as an object moves over $n$ positions in donor scene $\tau$ with the question fixed. Applying these queries to a single receiving image $I$ gives
 \begin{equation}
  \mathcal S_{I,\tau}(r,p)=[F_I q_\tau(p)]_r,\qquad S_{I,\tau}=F_IQ_\tau\in\R^{N\times n}.
  \label{eq:kernel}
 \end{equation}
-A column is a response field across patches $r$. A row is a patch's tuning function over targets $p$. To isolate variation over targets, we stack $q_\tau(p)-\bar q_\tau$ as columns of $Q_\tau$, where $\bar q_\tau$ averages over $p$. Thus $S_{I,\tau}$ is the row-centered matrix of $\mathcal S_{I,\tau}$.
+A column is a response field across patches $r$. A row is a patch's tuning function over targets $p$. To isolate variation over targets, we stack $q_\tau(p)-\bar q_\tau$ as columns of $Q_\tau$, where $\bar q_\tau$ averages over $p$. The resulting row-centered matrix $S_{I,\tau}$ removes contributions constant across positions but can retain interactions between position and appearance.
 
 \paragraph{Controlled object trajectories.}
 To test alignment on a common physical grid, we also score the same object at different locations $t$. In assignment $\sigma$, let $I_{\sigma,t}$ be its render at $t$ and $m_{\sigma,t}$ its unit-sum mask over patches. The \emph{trajectory operator} and \emph{crossed scores} are
@@ -43,13 +43,4 @@ For independent draws of a trajectory and a receiving image $I\sim\mathcal D$, t
 \end{equation}
 Its top $m$ eigenvectors span the target functions that minimize mean squared reconstruction error at rank $m$. We sum Gram matrices over heads to avoid sign cancellation. Using the identity in place of $G_{\mathcal D}$ measures query variation alone. For crossed scores we use $G_{\rm obj}=\E_\sigma[\widetilde T_\sigma^\top\widetilde T_\sigma]$.
 
-We use three forms $\E_I[F_I^\top W_I F_I]$, with grid Laplacian $L$ and reference attention $\pi_I$.
-\begin{center}\small
-\begin{tabular}{@{}lll@{}}\toprule
-Weight $W_I$ & Form & What changes under a query shift?\\\midrule
-Identity & $G$ & Scores across all visual patches\\
-$L$ & $R$ & Score differences between neighbors\\
-$\diag(\pi_I)-\pi_I\pi_I^\top$ & $H$ & Local sensitivity of conditional attention (Fisher)\\\bottomrule
-\end{tabular}
-\end{center}
-An invertible change of coordinates $q'=Uq$, $k'=U^{-\top}k$ preserves the scores, the position Gram and these measurements on corresponding commands. Permuting patches also preserves $G$ and the position Gram, even if the preferred locations move arbitrarily. Spatial alignment therefore requires a separate test of where the scores are high (Section~\ref{sec:geometry}).
+To measure how sharply a command $u$ changes scores between neighboring patches, we use $R=\E_I[F_I^\top L F_I]$, where $L$ is the patch grid Laplacian. The roughness $u^\top Ru$ and score energy $u^\top Gu$ are invariant under paired changes of coordinates $q'=Uq$, $k'=U^{-\top}k$ for invertible $U$. Yet permuting patches preserves $G$ and the position Gram even if the preferred locations move arbitrarily. We therefore test spatial alignment separately (Section~\ref{sec:geometry}).
