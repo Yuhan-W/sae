@@ -9,7 +9,7 @@ const PART = document.body.dataset.part, PAPER = !!PART, GAIN_ONLY = PART === "g
 const TILE = PAPER ? 112 : 118, CW = PAPER ? 366 : 372, RANKS = 16, ROW = GAIN_ONLY ? 74 : TILE + (PAPER ? 24 : 19);
 const FS = PAPER ? { peak: 13.5, text: 15 } : { peak: 11, text: 12 };
 const pct = v => `${Math.round(100 * v)}%`;
-const TEX = { x: "x", y: "y", "x^2": "\\tilde x^{2}", "y^2": "\\tilde y^{2}" };
+const TEX = { x: "x", y: "y", "x^2": "x^2", "y^2": "y^2" };
 const tex = (s, el) => katex.render(s, el, { throwOnError: true });
 const short = m => m.name.replace("-7B", "");
 const diverge = d3.scaleLinear([-1, -.5, 0, .5, 1], ["#23507c", "#9bb4d2", "#f5f5f3", "#dba2b5", "#992d59"]).interpolate(d3.interpolateLab);

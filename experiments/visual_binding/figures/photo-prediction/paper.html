@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Predicting a change of referent on photographs</title>
+<link rel="stylesheet" href="../vendor/fonts/fonts.css">
+<link rel="stylesheet" href="../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../mode-steering/figure.css">
+<link rel="stylesheet" href="figure.css">
+<script src="../vendor/katex/katex.min.js"></script>
+<script src="../vendor/d3/d3.min.js"></script>
+<script src="data.js"></script>
+<script src="../export.js"></script>
+</head>
+<body class="paper">
+<div class="figure">
+  <section>
+    <h1><span class="tag">a</span>One pair<small>Same words, opposite layouts</small></h1>
+    <p class="lead">The question changes from the <b class="from">cat</b> to the <b class="to">tv</b>. Can their positions predict where scores rise?<span class="model">LLaVA-1.5</span></p>
+    <div class="columns"><span>photo</span><span>actual score change</span><span class="own">predicted, own layout</span><span class="other">predicted, other layout</span></div>
+    <div class="card row"></div>
+    <div class="card row"></div>
+    <p class="key">score change<i></i>lower<i class="up"></i>higher</p>
+  </section>
+  <section>
+    <h1><span class="tag">b</span>All pairs<small>Does its own layout win?</small></h1>
+    <p class="lead">Attention explained, a dot per pair and layout.</p>
+    <p class="legend"><span class="own">own layout</span><span class="other">other layout</span><em>0 = no change predicted</em></p>
+    <div class="card plot swarm"></div>
+    <div class="card plot split"><h2><span class="tag">c</span>Spatial coverage<small>share of score change</small></h2><p>How much can four directions explain?</p></div>
+    <p class="key parts"><i></i>predicted<i></i>best fit adds<i></i>outside</p>
+  </section>
+</div>
+<script src="figure.js"></script>
+</body>
+</html>

@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Addresses, coverage and pairing of position functions</title>
+<link rel="stylesheet" href="../vendor/fonts/fonts.css">
+<link rel="stylesheet" href="../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../mode-steering/figure.css">
+<link rel="stylesheet" href="figure.css">
+<script src="../vendor/katex/katex.min.js"></script>
+<script src="../vendor/d3/d3.min.js"></script>
+<script src="data.js"></script>
+<script src="../export.js"></script>
+</head>
+<body class="paper">
+<div class="figure">
+  <header class="grid">
+    <div><h1><span class="tag">a</span>Address<small>Position read by <span data-tex="\Delta q"></span></small></h1></div>
+    <div><h1><span class="tag">b</span>Coverage<small>Share captured by <span data-tex="x,y,x^2,y^2"></span></small></h1></div>
+    <div><h1><span class="tag">c</span>Pairing<small>Share of the energy of <span data-tex="C"></span></small></h1></div>
+  </header>
+  <div class="grid heads"></div>
+  <div class="card grid model"></div>
+  <div class="card grid model"></div>
+  <footer class="grid">
+    <p class="key"><svg class="places" width="44" height="44"></svg><span>object position <span data-tex="t"></span></span></p>
+    <p class="key"><i class="h"></i>horizontal<i class="v"></i>vertical<i class="o"></i>other</p>
+    <p class="key"><span>rows: object <span data-tex="t"></span>, columns: target <span data-tex="p"></span></span></p>
+  </footer>
+</div>
+<script src="figure.js"></script>
+</body>
+</html>

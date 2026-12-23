@@ -1,0 +1,25 @@
+/* Loaded after ../mode-steering/figure.css, which sets the grid, type, cards and keys. */
+:root { --own: #1f66b3; --other: #66798b; --from: #7c4d9e; --to: #0f7f78; }
+.lead .from { color: var(--from); } .lead .to { color: var(--to); }
+.own { color: var(--own); } .other { color: var(--other); }
+.columns, .row { grid-template-columns: repeat(4, 288px); }
+.tile { position: relative; width: 288px; height: 218px; border-radius: 6px; overflow: hidden; }
+.tile img, .tile svg { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 0; }
+.tile path { fill: none; stroke-width: 3.6; stroke-linejoin: round; }
+figcaption { justify-content: flex-start; gap: 10px; }
+figcaption b { font-size: 26px; font-weight: 600; } figcaption b:not([class]) { color: var(--ink); }
+.legend { white-space: nowrap; } .legend em { margin-left: auto; font-size: 20px; line-height: 29px; font-style: normal; font-weight: 400; color: var(--muted); }
+.key.parts i { background: #e3e9ef; } .key.parts i:first-child { margin-left: 0; background: #1f66b3; } .key.parts i:nth-child(2) { background: #8fb6df; }
+.split { position: relative; } .split svg { position: absolute; inset: 0; }
+.split h2 { display: flex; align-items: center; gap: 10px; padding: 12px 20px 0; font-size: 24px; font-weight: 600; line-height: 30px; white-space: nowrap; }
+.split h2 .tag { width: 28px; height: 28px; border-radius: 7px; font-size: 19px; } .split h2 small { margin-left: auto; font-size: 20px; font-weight: 400; color: var(--muted); }
+.split p { padding: 5px 20px 0; font-size: 22px; color: var(--muted); }
+.split .model-name { font-size: 22px; font-weight: 600; fill: var(--ink); }
+
+/* Paper size. paper.html is photo-prediction.html with this class. */
+.paper figcaption b { font-size: 28px; }
+.paper section + section .lead { font-size: 24.5px; }
+.paper .legend em { display: none; } /* stated in the caption */
+.paper .split h2 { font-size: 26px; } .paper .split h2 small { font-size: 22px; }
+.paper .split p { padding-top: 3px; font-size: 24px; }
+.paper .split .model-name { font-size: 24px; } .paper .plot .value { font-size: 23px; }

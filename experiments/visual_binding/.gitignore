@@ -30,3 +30,27 @@
 /results/natural-pilot/pilot.png
 /results/natural-p2/*.png
 /results/address-cutoffs/motion.png
+
+# Generated atlas and standalone exports. Keep web assets and paper inputs.
+/figures/kernel-atlas/data.js
+/figures/kernel-atlas/atlas.pdf
+/figures/kernel-atlas/*.png
+/figures/kernel-atlas/plots/*.png
+/figures/address-cutoffs/*.pdf
+/figures/address-cutoffs/address-cutoffs.png
+/figures/address-cutoffs/paper.png
+/figures/coordinate-pairing/*.pdf
+/figures/coordinate-pairing/coordinate-pairing.png
+/figures/coordinate-pairing/paper.png
+/figures/kernel-views/*.pdf
+/figures/kernel-views/kernel-views.png
+/figures/kernel-views/paper.png
+/figures/method-overview/*.pdf
+/figures/method-overview/method-overview.png
+/figures/method-overview/paper.png
+/figures/photo-prediction/*.pdf
+/figures/photo-prediction/photo-prediction.png
+/figures/photo-prediction/paper.png
+/figures/photo-stability/*.pdf
+/figures/photo-stability/photo-stability.png
+/figures/photo-stability/paper.png

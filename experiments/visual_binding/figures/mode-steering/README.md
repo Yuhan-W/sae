@@ -1,4 +1,4 @@
-# Mode steering (Figure 6)
+# Mode steering (Figure 7)
 
 What happens to a directional edit when only its smoothest modes are kept (Section 5.2).
 

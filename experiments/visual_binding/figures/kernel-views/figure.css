@@ -1,0 +1,33 @@
+/* Loaded after ../mode-steering/figure.css, which sets the grid, type, cards and keys. */
+.figure { row-gap: 30px; }
+.wide { grid-column: 1 / -1; }
+h1 .tag { flex: none; }
+h1 .model { margin-left: auto; font-size: 24px; font-weight: 400; }
+.wide .columns, .views { grid-template-columns: 597px 592px 448px; }
+.columns, .legend { margin-top: 18px; }
+.views { display: grid; justify-content: space-between; margin-bottom: 20px; padding: 18px; }
+.photo { position: relative; height: 448px; } .photo img { width: 597px; height: 448px; border-radius: 6px; }
+.photo svg { position: absolute; inset: 0; }
+.nine { display: grid; gap: 8px; } .fields { grid-template-columns: repeat(3, 192px); } .tuning { grid-template-columns: repeat(3, 144px); }
+.nine div { position: relative; height: 144px; border-radius: 5px; overflow: hidden; } .nine img { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
+.nine svg { position: absolute; inset: 0; } .nine rect, .same rect { fill: none; stroke: var(--ink); stroke-width: 2.5; }
+.key .same { margin: 0 9px 0 34px; }
+section:not(.wide) .columns { grid-template-columns: 1fr 1fr; gap: 44px; }
+.modes, .plot { height: 236px; margin-bottom: 20px; } .modes { display: grid; grid-template-columns: 1fr 1fr; gap: 44px; padding: 0 18px; position: relative; }
+.modes .group { display: grid; grid-template-columns: repeat(4, 1fr); padding-top: 42px; }
+.modes::before { content: ""; position: absolute; left: 50%; top: 24px; bottom: 24px; border-left: 1px solid var(--line); }
+.modes .name { position: absolute; left: 20px; top: 12px; font-size: 24px; font-weight: 600; }
+.modes figure { text-align: center; } .modes figure svg { display: block; margin: auto; }
+.modes figcaption { display: block; height: auto; margin: 4px 0 0; font-size: 24px; font-weight: 600; color: #66798b; } .modes .trained figcaption { color: var(--x); }
+.modes figure svg { overflow: visible; } .plot .axis { font: italic 1.1em KaTeX_Math; }
+.modes .axis { font: italic 22px KaTeX_Math; fill: var(--muted); }
+.key .katex { margin-left: 0; } h1 .katex, .columns .katex { font-weight: 400; }
+
+/* Paper size. paper.html is kernel-views.html with this class. */
+.paper .figure { row-gap: 22px; }
+.paper .key em { display: inline; }
+.paper .wide .columns, .paper .views { grid-template-columns: 597px 592px 448px; }
+.paper h1 .model { font-size: 26px; }
+.paper .modes, .paper .plot { height: 240px; } .paper .modes { margin-bottom: 16px; }
+.paper .modes figcaption, .paper .modes .name { font-size: 26px; }
+.paper .modes .axis { font-size: 25px; }

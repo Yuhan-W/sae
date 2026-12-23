@@ -4,7 +4,7 @@ Source: [`../../results/qwen2-laplace/`](../../results/qwen2-laplace/) and [`../
 
 | Page | Claim | Data |
 |---|---|---|
-| `laplace-modes.html` (landscape, 1760 px) | (a) In Qwen2-VL-7B and LLaVA-1.5-7B the motion query directions for x, y, x̃², ỹ² give held-out score fields whose DCT peak is the lowest harmonic of the matching axis. (b) In the within-head smoothness order (Rv = λGv) Qwen draws all four from the smoothest ranks (peaks 3, 1, 2, 2); LLaVA draws y and ỹ² from ranks 1–2 but x and x̃² from ranks 9–16 (peaks 12 and 9; 67% and 47% of score energy in 9–16). (c) In gain order every feature peaks within the top eight ranks in both models (Qwen 8, 3, 1, 5; LLaVA 7, 2, 3, 3). Referent fits agree with motion fits. | `laplace.json` (`motion` and `referent`: `share`, `gain_share`, `isotropic`, `grid`); `laplace_fields.npz` (`motion`: rank-band × feature signed fields) |
+| `laplace-modes.html` (landscape, 1760 px) | (a) In Qwen2-VL-7B and LLaVA-1.5-7B the motion query directions for x, y, x², y² give held-out score fields whose DCT peak is the lowest harmonic of the matching axis. (b) In the within-head smoothness order (Rv = λGv) Qwen draws all four from the smoothest ranks (peaks 3, 1, 2, 2); LLaVA draws y and y² from ranks 1–2 but x and x² from ranks 9–16 (peaks 12 and 9; 67% and 47% of score energy in 9–16). (c) In gain order every feature peaks within the top eight ranks in both models (Qwen 8, 3, 1, 5; LLaVA 7, 2, 3, 3). Referent fits agree with motion fits. | `laplace.json` (`motion` and `referent`: `share`, `gain_share`, `isotropic`, `grid`); `laplace_fields.npz` (`motion`: rank-band × feature signed fields) |
 
 Rebuild:
 

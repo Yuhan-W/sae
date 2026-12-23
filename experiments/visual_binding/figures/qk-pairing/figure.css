@@ -1,35 +1,30 @@
 /* Type and tags follow ../circuit-overview; layout follows ../qk-geometry. Rows are models. */
 :root { --ink: #14212e; --muted: #5a6b7c; --line: #dfe6ed; }
 * { box-sizing: border-box; margin: 0; padding: 0; }
-body { width: 1920px; background: #fff; color: var(--ink); font: 400 22px/1.3 "Schibsted Grotesk", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+body { width: 1300px; background: #fff; color: var(--ink); font: 400 22px/1.3 "Schibsted Grotesk", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
 .figure { padding: 48px 56px 40px; }
 svg { display: block; overflow: visible; }
-header { display: grid; grid-template-columns: 800px 590px 418px; }
+header { display: grid; grid-template-columns: 590px 418px; padding-left: 180px; }
 h1 { display: flex; align-items: center; gap: 13px; font-size: 32px; font-weight: 600; line-height: 40px; white-space: nowrap; }
 h1 small { margin-left: 10px; font-size: 26px; font-weight: 400; color: var(--muted); }
 .tag { display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 8px; font-size: 23px; line-height: 1; color: #fff; background: var(--ink); }
 .lead { height: 32px; margin-top: 12px; font-size: 24px; white-space: nowrap; }
 
 /* Each column includes the space on its right. */
-.row { display: grid; grid-template-columns: 180px 326px 294px 590px 418px; }
+.row { display: grid; grid-template-columns: 180px 590px 418px; }
 .columns { height: 40px; margin-top: 24px; font-size: 24px; font-weight: 600; white-space: nowrap; }
-.columns span:nth-child(2) { padding-left: 40px; }
 .model { height: 352px; }
 .model + .model { height: 370px; padding-top: 24px; border-top: 1px solid var(--line); }
 .name { font-size: 24px; font-weight: 600; line-height: 1.2; }
-.name small, .key { display: block; margin-top: 3px; font-size: 20px; font-weight: 400; line-height: 1.25; color: var(--muted); }
+.name small { display: block; margin-top: 3px; font-size: 20px; font-weight: 400; line-height: 1.25; color: var(--muted); }
 text { font-family: "Schibsted Grotesk", sans-serif; }
-foreignObject { overflow: visible; }
-.f { font-size: 22px; line-height: 1; text-align: center; white-space: nowrap; }
 .legend, .ratio { font-size: 24px; font-weight: 500; }
 .legend { display: flex; align-items: center; height: 32px; }
 .legend i { width: 33px; border-top: 4px solid #1f66b3; margin: 0 8px 0 16px; }
 .legend .score { border-color: #c56316; }
 .legend .dash { border-top: 4px dashed var(--muted); }
-.katex { font-size: 1.12em; line-height: 1; }
 
 /* Paper size: same drawing, slightly larger small text, no outer margin. paper.html is the page with this class. */
-.paper { width: 1824px; } .paper .figure { padding: 6px 8px 10px; }
-.paper .name { font-size: 25px; } .paper .name small { font-size: 21px; } .paper .f { font-size: 24px; }
-.paper .columns { margin-top: 14px; font-size: 26px; } .paper h1 { font-size: 34px; } .paper h1 small { font-size: 27px; }
+.paper { width: 1204px; } .paper .figure { padding: 6px 8px 10px; }
+.paper .name { font-size: 25px; } .paper .name small { font-size: 21px; } .paper .paper .columns { margin-top: 14px; font-size: 26px; } .paper h1 { font-size: 34px; } .paper h1 small { font-size: 27px; }
 .paper text[font-size="19"] { font-size: 21px; } .paper text[font-size="20"] { font-size: 22px; } .paper text[font-size="21"], .paper text[font-size="22"] { font-size: 24px; }

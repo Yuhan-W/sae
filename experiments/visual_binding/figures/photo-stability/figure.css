@@ -1,0 +1,18 @@
+/* Loaded after ../mode-steering/figure.css, which sets type and cards. Rows are models. */
+.figure { display: block; }
+.grid { display: grid; grid-template-columns: 590px 650px 410px; justify-content: space-between; padding: 0 18px; }
+header h1:first-child { margin-left: -18px; } header h1:last-child { grid-column: 2 / 4; }
+.heads { height: 34px; margin-top: 18px; color: var(--muted); white-space: nowrap; }
+.heads p { display: flex; align-items: center; } .heads b { font-weight: 600; color: var(--ink); }
+.heads i, .keys i { flex: none; width: 13px; height: 13px; margin: 0 9px 0 24px; border-radius: 50%; } .heads i:first-child { margin-left: 0; } .keys .pair { margin-left: -4px; }
+.tag { flex: none; } .keys { display: flex; align-items: center; margin-left: auto; font-size: 22px; font-weight: 400; color: var(--muted); }
+.model { float: none; height: 252px; margin-bottom: 20px; color: var(--ink); } .model:last-child { margin-bottom: 0; }
+.model { position: relative; } .model > div:nth-child(2)::before { content: ""; position: absolute; top: 24px; bottom: 24px; margin-left: -30px; border-left: 1px solid var(--line); }
+.model svg { display: block; overflow: visible; }
+.model text { font-size: 20px; fill: var(--muted); } .model .name { font-size: 24px; font-weight: 600; fill: var(--ink); }
+.model .value { font-size: 23px; font-weight: 600; }
+
+/* Paper size. paper.html is photo-stability.html with this class. */
+.paper .figure { display: block; } .paper h1 small { font-size: 26px; } .paper .keys { font-size: 24px; }
+.paper .heads { margin-top: 14px; } .paper .model { margin-bottom: 16px; }
+.paper .model text { font-size: 22px; } .paper .model .name { font-size: 26px; } .paper .model .value { font-size: 25px; }

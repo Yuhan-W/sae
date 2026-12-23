@@ -7,13 +7,12 @@ A 16:9 overview (1920 × 1080). The left half is the short circuit; the right ha
 WIDTH=1920 experiments/visual_binding/figures/render.sh circuit-overview/overview.html
 ```
 
-`paper.html` is the version used in `reports/visual-addressing/draft.tex`: the same page with class `paper`, which enlarges the text by about 15% and removes the outer margin (rules at the end of `figure.css`). It is generated, so edit `overview.html` and rebuild. At a 5.5 in text width most small text is about 5 pt.
+`paper.html` was the draft's Figure 1 until `../method-overview` replaced it: the same page with class `paper`, which enlarges the text by about 15% and removes the outer margin (rules at the end of `figure.css`). It is generated, so edit `overview.html` and rebuild. At a 5.5 in text width most small text is about 5 pt.
 
 ```sh
 cd experiments/visual_binding/figures
 sed 's/<body>/<body class="paper">/' circuit-overview/overview.html > circuit-overview/paper.html
 WIDTH=1812 ./render.sh circuit-overview/paper.html
-cp circuit-overview/paper.pdf ../../../reports/visual-addressing/figures/overview.pdf
 ```
 
 - Design follows `output/binding_circuit/slide1/slide.html` (rows, layer bands, colors, line weights, callout cards). Each card sits on the path it describes; `figure.js` measures the cards and ends the lines at their edges. The relay bar chart, single-head maps, formulas and patching counts are left out. The font is the vendored Schibsted Grotesk, because Inter is not vendored.

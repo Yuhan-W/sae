@@ -1,0 +1,23 @@
+/* Loaded after ../mode-steering/figure.css, which sets type, cards and keys. Rows are models. */
+.figure { display: block; }
+.grid { display: grid; grid-template-columns: 566px 592px 528px; justify-content: space-between; padding: 0 18px; }
+header > :first-child, footer > :first-child { margin-left: -18px; }
+.heads { height: 34px; margin-top: 18px; font-weight: 600; }
+.halves { display: grid; grid-template-columns: 300px 236px; justify-content: space-between; }
+.halves:nth-of-type(2) { grid-template-columns: 280px 280px; } .halves:nth-of-type(3) { grid-template-columns: 244px 244px; }
+.model { float: none; color: var(--ink); position: relative; height: 344px; margin-bottom: 20px; }
+.model > .name { position: absolute; left: 20px; top: 12px; font-size: 24px; font-weight: 600; }
+.model > .halves { padding-top: 46px; } .model > .halves + .halves::before { content: ""; position: absolute; top: 24px; bottom: 24px; margin-left: -23px; border-left: 1px solid var(--line); }
+.note { display: flex; justify-content: center; gap: 22px; height: 34px; margin-top: 8px; font-size: 22px; line-height: 30px; color: var(--muted); white-space: nowrap; }
+.bars { padding-top: 6px; } .bars p { display: flex; gap: 14px; height: 32px; line-height: 30px; white-space: nowrap; }
+.bars p b { font-weight: 600; } .bars p .label { margin-right: auto; color: var(--ink); } .bars .h { color: var(--x); } .bars .v { color: #66798b; }
+.bars svg { display: block; margin-bottom: 40px; }
+.matrix text { font-size: 21px; font-weight: 500; } .matrix .m { font-size: 23px; text-align: center; color: var(--ink); } .matrix svg { display: block; overflow: visible; }
+footer { margin-top: 4px; } .key i.h, .key i.v { margin-left: 22px; background: var(--x); } .key i.h:first-child { margin-left: 0; } .key i.v { background: var(--y); } .key i.o { background: #e3e9ef; }
+footer .key { height: 44px; margin: 0; } .key .katex { margin-left: 0; } .key .places { margin-right: 12px; stroke: none; }
+h1 .katex { font-weight: 400; } .tag { flex: none; } .paper h1 small { font-size: 26px; }
+
+/* Paper size. paper.html is coordinate-pairing.html with this class. */
+.paper .figure { display: block; }
+.paper .heads { font-size: 25px; } .paper .model > .name { font-size: 26px; } .paper .model { margin-bottom: 16px; }
+.paper .note { gap: 14px; font-size: 23px; } .paper .matrix text { font-size: 22px; } .paper .matrix .m { font-size: 25px; }

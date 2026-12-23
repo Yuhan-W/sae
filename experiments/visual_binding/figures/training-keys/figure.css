@@ -1,34 +1,25 @@
 /* Type and tags follow ../circuit-overview; layout follows ../qk-geometry. Rows are models. */
 :root { --ink: #14212e; --muted: #5a6b7c; --line: #dfe6ed; }
 * { box-sizing: border-box; margin: 0; padding: 0; }
-body { width: 1920px; background: #fff; color: var(--ink); font: 400 22px/1.3 "Schibsted Grotesk", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+body { width: 1752px; background: #fff; color: var(--ink); font: 400 22px/1.3 "Schibsted Grotesk", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
 .figure { padding: 48px 56px 40px; }
 svg { display: block; overflow: visible; }
-header, footer { display: grid; grid-template-columns: 1016px 792px; }
 h1 { display: flex; align-items: center; gap: 13px; font-size: 32px; font-weight: 600; line-height: 40px; white-space: nowrap; }
 h1 small { margin-left: 10px; font-size: 26px; font-weight: 400; color: var(--muted); }
-.tag { display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 8px; font-size: 23px; line-height: 1; color: #fff; background: var(--ink); }
-.lead { height: 32px; margin-top: 12px; font-size: 24px; white-space: nowrap; }
 
 /* Each column includes the space on its right. */
-.row { display: grid; grid-template-columns: 180px 392px 444px 420px 372px; }
+.row { display: grid; grid-template-columns: 180px 770px 690px; }
 .columns { height: 40px; margin-top: 24px; font-size: 24px; font-weight: 600; white-space: nowrap; }
-.model { height: 410px; padding: 4px 0 18px; }
-.model + .model { height: 426px; padding-top: 20px; border-top: 1px solid var(--line); }
+.model + .model { margin-top: 18px; padding-top: 20px; border-top: 1px solid var(--line); }
 .name { font-size: 24px; font-weight: 600; line-height: 1.2; }
-.name small, .key { display: block; margin-top: 3px; font-size: 20px; font-weight: 400; line-height: 1.25; color: var(--muted); }
-.side { display: flex; flex-direction: column; justify-content: space-between; }
-.key svg { margin-bottom: 8px; }
-.maps { display: grid; grid-template-columns: 162px 162px; column-gap: 14px; align-content: space-between; }
-.maps p, .r { margin-top: 4px; font-size: 20px; line-height: 1.2; color: var(--muted); }
-.maps p { text-align: center; }
-.address { display: flex; flex-direction: column; justify-content: space-between; }
-.r { display: flex; gap: 22px; white-space: nowrap; }
-footer { margin-top: 6px; font-size: 21px; color: var(--muted); white-space: nowrap; }
+.name small { display: block; margin-top: 3px; font-size: 20px; font-weight: 400; line-height: 1.25; color: var(--muted); }
+.maps { display: grid; grid-template-columns: repeat(4, 162px); column-gap: 14px; }
+.maps p { text-align: center; margin-top: 4px; font-size: 20px; line-height: 1.2; color: var(--muted); }
+footer { margin-top: 16px; font-size: 21px; color: var(--muted); white-space: nowrap; }
 .ramp { display: flex; align-items: center; gap: 12px; } .ramp i { width: 150px; height: 14px; border-radius: 3px; background: linear-gradient(90deg, #23507c, #9bb4d2, #f5f5f3, #dba2b5, #992d59); } .ramp :last-child { margin-left: 28px; }
 .katex { font-size: 1.12em; line-height: 1; }
 
 /* Paper size: same drawing, slightly larger small text, no outer margin. paper.html is the page with this class. */
-.paper { width: 1824px; } .paper .figure { padding: 6px 8px 10px; }
-.paper .name { font-size: 25px; } .paper .name small { font-size: 21px; } .paper .key, .paper .maps p, .paper .r { font-size: 22px; }
-.paper .lead, .paper .columns { font-size: 26px; } .paper .columns { margin-top: 14px; } .paper h1 { font-size: 34px; } .paper h1 small { font-size: 28px; }
+.paper { width: 1656px; } .paper .figure { padding: 6px 8px 10px; }
+.paper .name { font-size: 25px; } .paper .name small { font-size: 21px; } .paper .maps p, .paper footer { font-size: 23px; }
+.paper .columns { margin-top: 14px; font-size: 26px; } .paper h1 { font-size: 34px; } .paper h1 small { font-size: 28px; }

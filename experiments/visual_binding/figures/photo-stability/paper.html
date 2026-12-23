@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Position functions and spectra from synthetic scenes to photographs</title>
+<link rel="stylesheet" href="../vendor/fonts/fonts.css">
+<link rel="stylesheet" href="../mode-steering/figure.css">
+<link rel="stylesheet" href="figure.css">
+<script src="../vendor/d3/d3.min.js"></script>
+<script src="data.js"></script>
+<script src="../export.js"></script>
+</head>
+<body class="paper">
+<div class="figure">
+  <header class="grid">
+    <h1><span class="tag">a</span>Transfer<small>Score energy captured, 48 photos</small></h1>
+    <h1><span class="tag">b</span>Spectrum<small>Score energy at each smoothness mode</small><span class="keys"><i style="background:#9dc0e6"></i><i class="pair" style="background:#c3ccd5"></i>synthetic keys<i style="background:#1f66b3"></i><i class="pair" style="background:#66798b"></i>photo keys</span></h1>
+  </header>
+  <div class="grid heads">
+    <p><i style="background:#1f66b3"></i>from synthetic scenes<i style="background:#8496a8"></i>refit to each photo</p>
+    <p><b>horizontal</b></p>
+    <p><b>vertical</b></p>
+  </div>
+  <div class="card grid model"></div>
+  <div class="card grid model"></div>
+</div>
+<script src="figure.js"></script>
+</body>
+</html>

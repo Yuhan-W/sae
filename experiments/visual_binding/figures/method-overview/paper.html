@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Queries from one scene, keys from another</title>
+<link rel="stylesheet" href="../vendor/fonts/fonts.css">
+<link rel="stylesheet" href="../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="figure.css">
+<script src="../vendor/katex/katex.min.js"></script>
+<script src="../vendor/d3/d3.min.js"></script>
+<script src="data.js"></script>
+<script src="../export.js"></script>
+</head>
+<body class="paper">
+<div class="figure">
+  <section class="method">
+    <h1><span class="tag">a</span>Spatial response kernel<small>Queries from one scene, keys from another</small><em>Qwen2-VL-7B</em></h1>
+    <p>“What color is the <b class="blue">star</b>?” We record <span data-tex="q"></span> with the star at each position. <span class="key">scores <span data-tex="S_I=F_I\,Q"></span> <i></i> lower <i class="up"></i> higher</span></p>
+    <div class="chain">
+      <div class="card tiles"><figure><h3>queries <span data-tex="q(p)"></span></h3><svg id="positions" viewBox="0 0 448 448"></svg><figcaption>81 positions of the star</figcaption></figure></div>
+      <b class="op">×</b>
+      <div class="card tiles"><figure><h3>keys <span data-tex="K_I"></span></h3><img src="../circuit-overview/scene.png" alt=""><figcaption>one fixed image, no star</figcaption></figure></div>
+      <b class="op">=</b>
+      <div class="card tiles">
+        <figure><h3><span data-tex="S_I(\cdot,p_1)"></span></h3><img src="field-0.png" alt=""><figcaption>favors the cube</figcaption></figure>
+        <figure><h3><span data-tex="S_I(\cdot,p_2)"></span></h3><img src="field-1.png" alt=""><figcaption>favors the sphere</figcaption></figure>
+        <figure><h3><span data-tex="S_I(\cdot,p_3)"></span></h3><img src="field-2.png" alt=""><figcaption>favors the cylinder</figcaption></figure>
+        <figure><h3><span data-tex="S_I(\cdot,p_4)"></span></h3><img src="field-3.png" alt=""><figcaption>favors the pyramid</figcaption></figure>
+      </div>
+    </div>
+  </section>
+  <section>
+    <h1><span class="tag">b</span>Addressability<small>Can we aim <span data-tex="q"></span> ourselves?</small></h1>
+    <p>“What color is the <b class="red">cube</b>?” <span class="answer" data-answer="0"></span> We add <span data-tex="\Delta q"></span> to <span data-tex="q"></span>.</p>
+    <div class="chain">
+      <div class="card tiles">
+        <figure><h3><span data-tex="F_I\,\Delta q_x"></span></h3><img src="../circuit-overview/score-right.png" alt=""><figcaption>a move right<br>lifts the right</figcaption></figure>
+        <b class="op">+</b>
+        <figure><h3><span data-tex="F_I\,\Delta q_y"></span></h3><img src="../circuit-overview/score-down.png" alt=""><figcaption>a move down<br>lifts the bottom</figcaption></figure>
+        <b class="op">≈</b>
+        <figure><h3><span data-tex="F_I\,\Delta q"></span></h3><img src="../circuit-overview/score-both.png" alt=""><figcaption>together, they<br>lift the pyramid</figcaption></figure>
+      </div>
+      <b class="op">→</b>
+      <figure class="result"><h3>attention</h3><svg data-attention="edited" viewBox="0 0 208 208"></svg><span class="answer" data-answer="1"></span></figure>
+    </div>
+  </section>
+  <section>
+    <h1><span class="tag">c</span>Native use<small>Does the model move <span data-tex="q"></span> the same way?</small></h1>
+    <p>“What color is the <s>cube</s> <b class="green">pyramid</b>?” We leave <span data-tex="q"></span> alone.</p>
+    <div class="chain">
+      <div class="card tiles">
+        <figure><h3><span data-tex="F_I\,q_{\text{pyramid}}"></span></h3><img src="../circuit-overview/score-pyramid.png" alt=""><figcaption>asked about<br>the pyramid</figcaption></figure>
+        <b class="op">−</b>
+        <figure><h3><span data-tex="F_I\,q_{\text{cube}}"></span></h3><img src="../circuit-overview/score-cube.png" alt=""><figcaption>asked about<br>the cube</figcaption></figure>
+        <b class="op">=</b>
+        <figure><h3><span data-tex="F_I\,\Delta q_{\text{model}}"></span></h3><img src="../circuit-overview/score-own.png" alt=""><figcaption>a pattern close<br>to our <span data-tex="\Delta q"></span></figcaption></figure>
+      </div>
+      <b class="op">→</b>
+      <figure class="result"><h3>attention</h3><svg data-attention="pyramid" viewBox="0 0 208 208"></svg><span class="answer" data-answer="2"></span></figure>
+    </div>
+  </section>
+</div>
+<script src="figure.js"></script>
+</body>
+</html>

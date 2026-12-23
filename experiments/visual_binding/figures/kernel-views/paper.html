@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Two views of a spatial response kernel</title>
+<link rel="stylesheet" href="../vendor/fonts/fonts.css">
+<link rel="stylesheet" href="../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../mode-steering/figure.css">
+<link rel="stylesheet" href="figure.css">
+<script src="../vendor/katex/katex.min.js"></script>
+<script src="../vendor/d3/d3.min.js"></script>
+<script src="data.js"></script>
+<script src="../export.js"></script>
+</head>
+<body class="paper">
+<div class="figure">
+  <section class="wide">
+    <h1><span class="tag">a</span><span>Two views of <span data-tex="S_I"></span></span><small>Fix the target <span data-tex="p"></span> or the patch <span data-tex="r"></span></small><span class="model">LLaVA-1.5, motion queries on a photo</span></h1>
+    <div class="columns"><span>nine positions for <span data-tex="p"></span> and <span data-tex="r"></span></span><span>response field over <span data-tex="r"></span>, fixed <span data-tex="p"></span></span><span>tuning function over <span data-tex="p"></span>, fixed <span data-tex="r"></span></span></div>
+    <div class="card views"><div class="photo"><img src="photo.jpg" alt=""></div><div class="nine fields"></div><div class="nine tuning"></div></div>
+    <p class="key">score<i></i>lower<i class="up"></i>higher<svg class="same" width="22" height="22"><rect x="2" y="2" width="18" height="18"/></svg><span>the same entry of <span data-tex="S_I"></span></span><em><span data-tex="x,y,x^2,y^2"></span> of <span data-tex="p"></span> capture 96% of the energy of <span data-tex="S_I"></span></em></p>
+  </section>
+  <section>
+    <h1><span class="tag">b</span>Main modes<small>Functions of the target position <span data-tex="p"></span></small><span class="model">crossed scores <span data-tex="C"></span> on the moving object</span></h1>
+    <div class="columns"><span>random initialization</span><span>trained</span></div>
+    <div class="card modes"></div>
+    <div class="card modes"></div>
+  </section>
+  <section>
+    <h1><span class="tag">c</span>Concentration<small>Energy of <span data-tex="C"></span></small></h1>
+    <p class="legend"><span class="x">trained</span><span class="y">random, 3 seeds</span></p>
+    <div class="card plot"></div>
+    <div class="card plot"></div>
+  </section>
+</div>
+<script src="figure.js"></script>
+</body>
+</html>

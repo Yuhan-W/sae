@@ -40,4 +40,4 @@ Look at the PNG at full size, and at the PDF at least once.
 - Legends: every legend entry appears in the figure, and every encoding in the figure is explained by the legend or a direct label. Inline math inside a flex legend item needs its own text wrapper, or flex splits the sentence into columns.
 - Layout: grid columns that hold wide content use `minmax(0, 1fr)`, or one panel can push its neighbor off the page.
 - Numbers: every count or rate shown traces to the subfolder's `prepare_data.py` output, and values new to the figure (bootstraps, interpolations) are said to be new in a note or the subfolder README.
-- A white halo (`paint-order: stroke`) does not reliably separate a label from a line running through it; move the label instead.
+- A white halo (`paint-order: stroke`) does not reliably separate a label from a line running through it; move the label instead. Chrome also writes the outline to the PDF as a second copy of the text, which some viewers paint in the text color. Our previews did not show it. If a grid line must be cleared, put a plain block behind the label, as in `photo-stability`.

@@ -1,0 +1,42 @@
+/* Colors, cards and answer chips follow ../circuit-overview. */
+:root {
+  --ink: #14212e; --muted: #5a6b7c; --line: #dfe6ed; --red: #b8352b; --blue: #1f66b3; --green: #2b7a3a;
+  --tile: 184px; --title: 30px; --text: 20px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { width: 1920px; background: #fff; color: var(--ink); font: 400 var(--text)/1.25 "Schibsted Grotesk", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+.figure { display: grid; grid-template-columns: 1fr 1fr; gap: 40px 48px; padding: 52px 56px; }
+.method { grid-column: 1 / -1; --tile: 254px; }
+.method .tiles { gap: 13px; }
+
+h1 { display: flex; align-items: center; gap: 13px; font-size: var(--title); font-weight: 600; line-height: 40px; white-space: nowrap; }
+h1 small { margin-left: 10px; font-size: .8em; font-weight: 400; color: var(--muted); }
+h1 em { margin-left: auto; font: 400 var(--text)/1 "Schibsted Grotesk", sans-serif; color: var(--muted); }
+.tag { flex: none; display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 8px; font-size: 23px; line-height: 1; color: #fff; background: var(--ink); }
+section > p { height: 40px; line-height: 40px; margin-top: 10px; font-size: 1.1em; white-space: nowrap; }
+b { font-weight: 600; } .red { color: var(--red); } .green { color: var(--green); } .blue { color: var(--blue); } s { color: #8b99a7; }
+
+/* Slide 1's soft shadow as unblurred layers: blurred shadows turn into gray boxes in macOS PDF viewers. */
+.card { --shadow: 0 6px 0 -22px rgb(20 33 46 / 0.0034), 0 6px 0 -21px rgb(20 33 46 / 0.0041), 0 6px 0 -20px rgb(20 33 46 / 0.0047), 0 6px 0 -19px rgb(20 33 46 / 0.0055), 0 6px 0 -18px rgb(20 33 46 / 0.0062), 0 6px 0 -17px rgb(20 33 46 / 0.0070), 0 6px 0 -16px rgb(20 33 46 / 0.0078), 0 6px 0 -15px rgb(20 33 46 / 0.0085), 0 6px 0 -14px rgb(20 33 46 / 0.0092), 0 6px 0 -13px rgb(20 33 46 / 0.0099), 0 6px 0 -12px rgb(20 33 46 / 0.0104), 0 6px 0 -11px rgb(20 33 46 / 0.0109), 0 6px 0 -10px rgb(20 33 46 / 0.0112), 0 6px 0 -9px rgb(20 33 46 / 0.0114), 0 6px 0 -8px rgb(20 33 46 / 0.0115), 0 6px 0 -7px rgb(20 33 46 / 0.0114), 0 6px 0 -6px rgb(20 33 46 / 0.0112), 0 6px 0 -5px rgb(20 33 46 / 0.0109), 0 6px 0 -4px rgb(20 33 46 / 0.0104), 0 6px 0 -3px rgb(20 33 46 / 0.0099), 0 6px 0 -2px rgb(20 33 46 / 0.0092), 0 6px 0 -1px rgb(20 33 46 / 0.0085), 0 6px 0 0px rgb(20 33 46 / 0.0078), 0 6px 0 1px rgb(20 33 46 / 0.0070), 0 6px 0 2px rgb(20 33 46 / 0.0062), 0 6px 0 3px rgb(20 33 46 / 0.0055), 0 6px 0 4px rgb(20 33 46 / 0.0047), 0 6px 0 5px rgb(20 33 46 / 0.0041), 0 6px 0 6px rgb(20 33 46 / 0.0034), 0 6px 0 7px rgb(20 33 46 / 0.0029), 0 6px 0 8px rgb(20 33 46 / 0.0024); background: #fff; border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow); }
+.chain { display: flex; justify-content: space-between; margin-top: 8px; }
+.tiles { display: flex; gap: 14px; padding: 11px 16px 13px; }
+.tiles .op { margin: 34px -7px 0; }
+.tiles img { display: block; width: var(--tile); height: var(--tile); border-radius: 6px; }
+h3 { height: 34px; font-size: 1.05em; font-weight: 600; line-height: 26px; white-space: nowrap; }
+figcaption { width: var(--tile); margin-top: 8px; color: var(--muted); }
+.op { font-weight: 400; font-size: 30px; line-height: var(--tile); }
+.chain > .op { margin-top: 46px; }
+.point { display: grid; place-items: center; height: 100%; font-size: 36px; }
+#positions { display: block; width: var(--tile); height: var(--tile); border-radius: 6px; }
+.method figcaption { white-space: nowrap; }
+.result { padding-top: 12px; } .result svg { display: block; width: var(--tile); height: var(--tile); }
+.answer { margin: 0 .25em; padding: 2px 12px 3px; font-weight: 600; border: 1.5px solid; border-radius: 9px; }
+.answer.red { background: #fbeeeb; border-color: #efcfc8; } .answer.green { background: #eaf5ec; border-color: #c3dfc8; }
+.result .answer { display: block; width: max-content; margin: 12px auto 0; font-size: 1.25em; }
+.key { float: right; font-size: var(--text); color: var(--muted); }
+.key i { display: inline-block; width: 18px; height: 18px; margin: 0 3px 0 12px; vertical-align: -2px; background: rgb(150 164 180); } .key .up { background: rgb(242 148 52); }
+.katex { font-size: 1.12em; line-height: 1; } h3 .katex { font-size: 1.16em; }
+
+/* Paper size: larger text, no outer margin. paper.html is method-overview.html with this class. */
+.paper { width: 1812px; --text: 23px; --title: 32px; }
+.paper .figure { padding: 4px 4px 12px; row-gap: 28px; }

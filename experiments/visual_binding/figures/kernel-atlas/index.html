@@ -1,0 +1,35 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Spatial response kernels</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6f9;color:#172d42;font:15px -apple-system,BlinkMacSystemFont,Arial,sans-serif}
+main{max-width:1500px;margin:auto;padding:22px 3%;background:white}
+header,.flex,nav{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+header{border-bottom:1px solid #ccd6df;padding-bottom:14px}
+nav{margin:0 0 20px;gap:10px}select,button{font:inherit;background:#f6f9fb;border:1px solid #cfdbe4;border-radius:6px;padding:7px;color:#16324b}
+h1,h2,h3,p{margin:0}h1{font-size:26px;letter-spacing:-.7px}h2{font-size:19px}h3{font-size:16px;margin-bottom:7px}
+p,small,span{color:#536779;line-height:1.45}p{margin-top:5px}small{font-size:14px}
+#thumb{width:84px;height:84px;border:1px solid #d4dee7;border-radius:4px}
+#metric{margin-left:auto;text-align:right}b{font-size:27px;color:#155e73}
+.group{margin:18px 0 8px;justify-content:space-between;gap:5px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+canvas{width:100%;display:block;cursor:crosshair;image-rendering:pixelated}
+.legend{display:inline-block;width:126px;height:11px;background:linear-gradient(90deg,#164d87,#91bad5,#fcfcfa,#f5b67a,#ad3826)}
+#detail{position:sticky;bottom:0;background:white;box-shadow:0 -4px 18px #2947601f;display:flex;align-items:center;gap:15px;padding:10px;flex-wrap:wrap;margin-top:12px}
+#detail canvas{width:114px}#detail div{text-align:center}#detail small{display:block}
+#info{max-width:295px;text-align:left!important}footer{padding:12px 0;font-size:14px;color:#455f72}
+.print nav,.print #detail,.print details{display:none}
+.print{max-width:none;padding:26px 32px 15px}.print h3{font-size:18px}.print small,.print footer{font-size:16px}
+@media(max-width:760px){.grid{gap:6px}h3{font-size:12px}#detail{position:static}#detail canvas{width:80px}#metric{margin-left:0;text-align:left}header{gap:8px}h1{font-size:21px}}
+</style>
+<main class="figure">
+<nav><select aria-label="Model" id="model"></select><select aria-label="Image" id="scene"></select><select id="mode" aria-label="Queries"></select><select id="amp" aria-label="Residual amplification"><option value="1">Residual ×1</option><option value="4">Residual ×4</option></select><button id="lock">Freeze probe</button></nav>
+<header><img id="thumb" alt="Receiving image"><div><h1 id="title"></h1><p id="desc"></p><p id="scale"></p></div><div id="metric"></div></header>
+<div id="maps"></div>
+<section id="detail"><div id="info"></div></section>
+<footer id="foot"></footer>
+<details><summary>Reading the atlas</summary>
+<p>Hover over any small map to inspect the same entry in both views. Click to freeze or release. The probe outlines the selected location in each slice. Coordinates increase to the right and down. Image padding is included.</p>
+<p>The held-out mean uses 16 centered synthetic motion trajectories. One trajectory uses scene 600. The single head is selected once by raw energy on B0. Frozen donors uses the mean query fit on eight different scenes. Other fits are orthogonal projections on the target grid. Scores are averaged across heads before display unless a head is selected. The head-stacked statistic measures coverage before averaging.</p>
+<p>In the moving-object view, each receiver is the object footprint in a different render. Queries and object keys are crossed within each trajectory before averaging. No native photo questions are used.</p></details>
+</main>
+<script src="data.js"></script><script src="../export.js"></script><script src="atlas.js"></script></html>
