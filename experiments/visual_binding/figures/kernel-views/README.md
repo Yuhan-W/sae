@@ -19,11 +19,11 @@ WIDTH=1920 experiments/visual_binding/figures/render.sh kernel-views/kernel-view
 - Panel b shows seed 1 as the random network. Mode signs are arbitrary; gradients are drawn rising to the right or the top. Height and color are scaled within each mode.
 - Panel c sums eigenvalues of the held-out position Gram, so each curve is the best possible coverage at that rank. All three seeds are drawn.
 
-`paper.html` is generated for `reports/visual-addressing/draft.tex`: the same page with class `paper` (larger text, no outer margin).
+`paper.html` is generated for `reports/spatial-representations/draft.tex`: the same page with class `paper` (larger text, no outer margin).
 
 ```sh
 cd experiments/visual_binding/figures
 sed 's/<body>/<body class="paper">/' kernel-views/kernel-views.html > kernel-views/paper.html
 WIDTH=1824 ./render.sh kernel-views/paper.html
-cp kernel-views/paper.pdf ../../../reports/visual-addressing/figures/kernel-views.pdf
+cp kernel-views/paper.pdf ../../../reports/spatial-representations/figures/kernel-views.pdf
 ```

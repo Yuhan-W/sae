@@ -1,6 +1,6 @@
 # Polished figures
 
-Figures made for presentation and embedding. Result plots live under `../results/`. The exports column lists render targets, including local builds. The paper uses the selected PDFs in [the report](../../../reports/visual-addressing/figures/).
+Figures made for presentation and embedding. Result plots live under `../results/`. The exports column lists render targets, including local builds. The paper uses the selected PDFs in [the report](../../../reports/spatial-representations/figures/).
 
 | Folder | Source data | Exports |
 |---|---|---|

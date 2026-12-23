@@ -10,7 +10,7 @@ cd experiments/visual_binding/figures
 WIDTH=1920 ./render.sh method-overview/method-overview.html
 sed 's/<body>/<body class="paper">/' method-overview/method-overview.html > method-overview/paper.html
 WIDTH=1812 ./render.sh method-overview/paper.html
-cp method-overview/paper.pdf ../../../reports/visual-addressing/figures/overview.pdf
+cp method-overview/paper.pdf ../../../reports/spatial-representations/figures/overview.pdf
 ```
 
 - No new model run. Queries are the archived Qwen2-VL motion queries (`functional-geometry/paired-trained.npz`) and keys are those stored for overview scene 00. `prepare_data.py` checks that the keys reproduce a recorded score field.

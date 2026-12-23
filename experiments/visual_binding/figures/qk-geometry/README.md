@@ -14,10 +14,10 @@ WIDTH=1920 experiments/visual_binding/figures/render.sh qk-geometry/qk-geometry.
 - **b.** Score components: the joint modes from `results/joint-modes`, not refit. They diagonalize query covariance under the mean key Gram; percentages are donor score energy. Top: coefficient by object position. Bottom: score field on held-out mean keys. Five modes are shown because Qwen needs the fifth to cover the four functions (weakest canonical cosine .416 with four, .968 with five).
 - Map signs are arbitrary and set toward the best-matching function. Each map has its own scale. Curved components are expected for smooth one-dimensional variation and do not by themselves show a spatial code.
 
-`paper.html` is generated for `reports/visual-addressing/draft.tex`; edit `qk-geometry.html` and rebuild from `figures/`:
+`paper.html` is generated for `reports/spatial-representations/draft.tex`; edit `qk-geometry.html` and rebuild from `figures/`:
 
 ```sh
 sed 's/<body>/<body class="paper">/' qk-geometry/qk-geometry.html > qk-geometry/paper.html
 WIDTH=1824 ./render.sh qk-geometry/paper.html
-cp qk-geometry/paper.pdf ../../../reports/visual-addressing/figures/qk-geometry.pdf
+cp qk-geometry/paper.pdf ../../../reports/spatial-representations/figures/qk-geometry.pdf
 ```

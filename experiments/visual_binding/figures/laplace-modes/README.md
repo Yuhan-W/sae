@@ -13,15 +13,15 @@ python3 prepare_data.py
 WIDTH=1760 ../render.sh laplace-modes/laplace-modes.html
 ```
 
-Paper versions, used in `reports/visual-addressing/` (Section 5.1 and the spectral appendix): `paper-fields.html` draws a and b, `paper-gain.html` draws c, both with larger text and no outer margin. They are generated from `laplace-modes.html`; edit that page, not these.
+Paper versions, used in `reports/spatial-representations/` (Section 5.1 and the spectral appendix): `paper-fields.html` draws a and b, `paper-gain.html` draws c, both with larger text and no outer margin. They are generated from `laplace-modes.html`; edit that page, not these.
 
 ```sh
 sed 's/<body>/<body data-part="fields">/' laplace-modes.html > paper-fields.html
 sed 's/<body>/<body data-part="gain">/' laplace-modes.html > paper-gain.html
 WIDTH=1176 ../render.sh laplace-modes/paper-fields.html
 WIDTH=412 ../render.sh laplace-modes/paper-gain.html
-cp paper-fields.pdf ../../../../reports/visual-addressing/figures/modes-smoothness.pdf
-cp paper-gain.pdf ../../../../reports/visual-addressing/figures/modes-gain.pdf
+cp paper-fields.pdf ../../../../reports/spatial-representations/figures/modes-smoothness.pdf
+cp paper-gain.pdf ../../../../reports/spatial-representations/figures/modes-gain.pdf
 ```
 
 `prepare_data.py` asserts the smoothness and gain peak ranks and the band shares quoted in both run READMEs, and that every DCT peak is the expected harmonic for motion and referent fits. SHA-256 hashes of the inputs are in `DATA.inputs`.

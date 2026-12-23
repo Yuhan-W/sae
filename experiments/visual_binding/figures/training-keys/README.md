@@ -14,10 +14,10 @@ WIDTH=1752 experiments/visual_binding/figures/render.sh training-keys/training-k
 - The checkerboards in LLaVA are probably patch phase (one step is 1.5 patches). This was not tested.
 - These are principal components ordered by variance. They are neither the gain nor the smoothness modes of the paper, which are defined per head on the keys of a fixed image.
 
-`paper.html` is generated for `reports/visual-addressing/draft.tex`; edit `training-keys.html` and rebuild from `figures/`:
+`paper.html` is generated for `reports/spatial-representations/draft.tex`; edit `training-keys.html` and rebuild from `figures/`:
 
 ```sh
 sed 's/<body>/<body class="paper">/' training-keys/training-keys.html > training-keys/paper.html
 WIDTH=1656 ./render.sh training-keys/paper.html
-cp training-keys/paper.pdf ../../../reports/visual-addressing/figures/training-keys.pdf
+cp training-keys/paper.pdf ../../../reports/spatial-representations/figures/training-keys.pdf
 ```

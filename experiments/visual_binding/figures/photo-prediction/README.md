@@ -17,11 +17,11 @@ WIDTH=1920 experiments/visual_binding/figures/render.sh photo-prediction/photo-p
 - **Panel b** has one dot per pair and layout, averaged over its two photographs. Zero means copying the source attention. Shading marks predictions better than that. Vertical offsets only separate dots.
 - **Panel c** splits centered score energy, unlike the attention rates elsewhere in the figure. "Best fit" uses the best four coefficients for each image, given the observed change. It is an in-sample ceiling, not a prediction. The part outside may still contain spatial structure.
 
-`paper.html` is generated for `reports/visual-addressing/draft.tex`: the same page with class `paper` (larger text, no outer margin).
+`paper.html` is generated for `reports/spatial-representations/draft.tex`: the same page with class `paper` (larger text, no outer margin).
 
 ```sh
 cd experiments/visual_binding/figures
 sed 's/<body>/<body class="paper">/' photo-prediction/photo-prediction.html > photo-prediction/paper.html
 WIDTH=1824 ./render.sh photo-prediction/paper.html
-cp photo-prediction/paper.pdf ../../../reports/visual-addressing/figures/photo-prediction.pdf
+cp photo-prediction/paper.pdf ../../../reports/spatial-representations/figures/photo-prediction.pdf
 ```

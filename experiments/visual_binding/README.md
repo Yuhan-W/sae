@@ -1,6 +1,6 @@
 # Visual binding and spatial addressing
 
-Start with the [paper](../../reports/visual-addressing/draft.pdf), the [phase report](reports/phase-report/visual-binding-phase-report.pdf) or the [result archive](results/). The paper's main experiments are indexed below. Run commands in the result notes from the repository root.
+Start with the [paper](../../reports/spatial-representations/draft.pdf), the [phase report](reports/phase-report/visual-binding-phase-report.pdf) or the [result archive](results/). The paper's main experiments are indexed below. Run commands in the result notes from the repository root.
 
 | Question | Code | Experiment notes |
 |---|---|---|
@@ -18,7 +18,7 @@ Start with the [paper](../../reports/visual-addressing/draft.pdf), the [phase re
 
 The root modules provide the shared dataset, model, collection, patching, analysis and Modal interfaces. Keep their import paths stable for the Stroop and SAE experiments. Use module paths such as `python -m experiments.visual_binding.geometry.matched_qk` for analysis. See [Modal instructions](MODAL.md) for remote jobs. Run `python -m pytest -q experiments/visual_binding` for local tests.
 
-Result folders retain their original names. Git contains the summaries, trial records, plots and selected compact arrays. The [checksum inventory](results/local-artifacts.sha256) lists local arrays, synthetic model weights and the generated rank browser excluded from this snapshot. To verify restored files run `shasum -a 256 -c results/local-artifacts.sha256` from this directory. Checksums identify the original bytes. Recreating files from the linked experiment instructions can require raw captures, Modal volumes or GPU runs and can produce different bytes. Run `tectonic draft.tex` in `reports/visual-addressing` to build the manuscript with the checked-in figure PDFs.
+Result folders retain their original names. Git contains the summaries, trial records, plots and selected compact arrays. The [checksum inventory](results/local-artifacts.sha256) lists local arrays, synthetic model weights and the generated rank browser excluded from this snapshot. To verify restored files run `shasum -a 256 -c results/local-artifacts.sha256` from this directory. Checksums identify the original bytes. Recreating files from the linked experiment instructions can require raw captures, Modal volumes or GPU runs and can produce different bytes. Run `tectonic draft.tex` in `reports/spatial-representations` to build the manuscript with the checked-in figure PDFs.
 
 The collection pipeline fingerprints the Python source tree. Use a new run name after changing the package layout. For exact historical collection environments use the original revision. The circuit analyses recognize the old flat driver imports as well as their package-qualified equivalents.
 

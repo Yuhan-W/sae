@@ -16,10 +16,10 @@ WIDTH=1920 experiments/visual_binding/figures/render.sh photo-stability/photo-st
 - Not drawn: the centered squares. Their peaks move from modes 2 and 2 to 6 and 5 in Qwen, and from 9 and 2 to 6 and 2 in LLaVA.
 - `prepare_data.py` checks means, gaps and peaks against the values in the draft, and the synthetic spectrum against the archived Laplace runs.
 
-`paper.html` is generated for `reports/visual-addressing/draft.tex`; edit `photo-stability.html` and rebuild from `figures/`:
+`paper.html` is generated for `reports/spatial-representations/draft.tex`; edit `photo-stability.html` and rebuild from `figures/`:
 
 ```sh
 sed 's/<body>/<body class="paper">/' photo-stability/photo-stability.html > photo-stability/paper.html
 WIDTH=1824 ./render.sh photo-stability/paper.html
-cp photo-stability/paper.pdf ../../../reports/visual-addressing/figures/photo-stability.pdf
+cp photo-stability/paper.pdf ../../../reports/spatial-representations/figures/photo-stability.pdf
 ```

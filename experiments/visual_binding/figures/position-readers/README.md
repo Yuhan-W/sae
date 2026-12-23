@@ -7,7 +7,7 @@ Can a probe read a position that the model's own queries read differently (Secti
 WIDTH=1920 ./render.sh position-readers/position-readers.html
 sed 's/<body>/<body class="paper">/' position-readers/position-readers.html > position-readers/paper.html
 WIDTH=1824 ./render.sh position-readers/paper.html
-cp position-readers/paper.pdf ../../../reports/visual-addressing/figures/position-readers.pdf
+cp position-readers/paper.pdf ../../../reports/spatial-representations/figures/position-readers.pdf
 ```
 
 - "probe" is ridge regression from the moving object's keys to its coordinates, fitted separately before and after the current rotary operation at the four axial donor sites. "query" applies the last prompt token's query differences at the same sites to the keys after rotation.

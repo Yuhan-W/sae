@@ -13,11 +13,11 @@ WIDTH=1920 experiments/visual_binding/figures/render.sh mode-steering/mode-steer
 - Rings give the probability of the answer shown, from a softmax over the six color candidates' first tokens, not the whole vocabulary. For the rightward edit red rises from 4% to 11%, 44% and 56%.
 - Panel a is one scene. Panel b pools both directions of an axis (96 commands) for the linear motion command at equal centered field norm. Dotted lines are donor score energy in the first k smoothness ranks, a different quantity measured on other images.
 
-`paper.html` is generated for `reports/visual-addressing/draft.tex`: the same page with class `paper` (larger text, no outer margin).
+`paper.html` is generated for `reports/spatial-representations/draft.tex`: the same page with class `paper` (larger text, no outer margin).
 
 ```sh
 cd experiments/visual_binding/figures
 sed 's/<body>/<body class="paper">/' mode-steering/mode-steering.html > mode-steering/paper.html
 WIDTH=1824 ./render.sh mode-steering/paper.html
-cp mode-steering/paper.pdf ../../../reports/visual-addressing/figures/mode-steering.pdf
+cp mode-steering/paper.pdf ../../../reports/spatial-representations/figures/mode-steering.pdf
 ```

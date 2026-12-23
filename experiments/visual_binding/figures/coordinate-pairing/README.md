@@ -16,10 +16,10 @@ WIDTH=1920 experiments/visual_binding/figures/render.sh coordinate-pairing/coord
 - The functions were chosen from the donor query components (Section 4.2). Each is centered and scaled on the grid, stated once in the text, so the squares carry no extra mark here or in any other figure.
 - `prepare_data.py` checks coverage and diagonal shares against the values in the draft.
 
-`paper.html` is generated for `reports/visual-addressing/draft.tex`; edit `coordinate-pairing.html` and rebuild from `figures/`:
+`paper.html` is generated for `reports/spatial-representations/draft.tex`; edit `coordinate-pairing.html` and rebuild from `figures/`:
 
 ```sh
 sed 's/<body>/<body class="paper">/' coordinate-pairing/coordinate-pairing.html > coordinate-pairing/paper.html
 WIDTH=1824 ./render.sh coordinate-pairing/paper.html
-cp coordinate-pairing/paper.pdf ../../../reports/visual-addressing/figures/coordinate-pairing.pdf
+cp coordinate-pairing/paper.pdf ../../../reports/spatial-representations/figures/coordinate-pairing.pdf
 ```
