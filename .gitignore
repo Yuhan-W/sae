@@ -34,6 +34,7 @@ build/
 /checkpoints/
 /data/
 /tmp/
+/reports/tmp/
 /wandb/
 /archive/
 
