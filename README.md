@@ -18,6 +18,8 @@ When a model answers “What color is the star?”, how does it know where to lo
 
 ## Reproducibility
 
+The [paper reproduction guide](reports/spatial-representations/REPRODUCIBILITY.md) links each core claim to its key result and the experiment page that supports it.
+
 **Run the local visual binding tests** with Python 3.12 and a compatible PyTorch and torchvision pair. See the [environment notes](experiments/visual_binding/README.md#local-setup-and-tests) for details.
 
 ```bash

@@ -2,6 +2,22 @@
 
 [All nine plates](initialization.pdf) · [Metrics as fractions](summary.csv) · [Cache provenance](../initialization/README.md)
 
+## Main result
+
+In both trained checkpoints, four coordinate functions capture most of the variation in crossed scores, and queries and keys pair corresponding coordinates. Neither holds in freshly initialized networks.
+
+| Share of energy | Qwen2-VL trained | Qwen2-VL initial | LLaVA-1.5 trained | LLaVA-1.5 initial |
+|---|---:|---:|---:|---:|
+| x, y, x², y² in keys | 93.8% | 97.8% | 53.3% | 40.4% |
+| x, y, x², y² in queries | 91.1% | 16.4% | 79.6% | 22.3% |
+| x, y, x², y² in crossed scores | 97.3% | 16.5% | 92.0% | 22.3% |
+| Best four functions in crossed scores | 98.2% | 16.7% | 96.3% | 37.3% |
+| Matched coordinate pairs | 88.8% | 8.4% | 81.9% | 4.7% |
+
+Initial columns average three seeds. Keys alone can mislead: the four functions describe nearly all key variation in initialized Qwen2-VL but only about one sixth of its score variation. Values come from the `object` rows of [summary.csv](summary.csv), with definitions under [Measurements](#measurements).
+
+## Run
+
 Run from the repository root with the local analysis environment and the original caches.
 
 ```sh

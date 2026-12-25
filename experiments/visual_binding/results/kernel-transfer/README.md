@@ -1,5 +1,28 @@
 # Spatial matching across key ensembles
 
+## Main result
+
+**Position functions transfer to photographs.** Four functions learned on synthetic scenes come within half a percentage point of the best four fitted to each of 48 COCO photographs, on average.
+
+| Mean share of score energy on photographs | Qwen2-VL | LLaVA-1.5 |
+|---|---:|---:|
+| Four functions learned on synthetic scenes | 95.21% | 92.95% |
+| Best four functions for each photograph | 95.49% | 93.41% |
+| Mean gap, percentage points | 0.28 | 0.45 |
+| x, y, x², y² | 94.63% | 90.35% |
+
+**Responses are approximately additive in target position.** Interactions between the axes carry a small share of score energy.
+
+| Share of score energy | Qwen2-VL, synthetic | Qwen2-VL, photographs | LLaVA-1.5, synthetic | LLaVA-1.5, photographs |
+|---|---:|---:|---:|---:|
+| xy | 0.71% | 0.55% | 0.94% | 0.97% |
+| Other interactions | 3.06% | 2.43% | 4.38% | 4.22% |
+| All interactions | 3.8% | 3.0% | 5.3% | 5.2% |
+
+The first table uses `stacked`, which pools trajectories within each photograph. The second uses `parts`, which averages ratios over the 16 test trajectories. Both are defined under [Definitions and output keys](#definitions-and-output-keys).
+
+## Run
+
 The two NPZ files are local intermediates. The first command below that runs Python regenerates them for plotting and the kernel atlas. Checksums are in [the local inventory](../local-artifacts.sha256).
 
 Run from the repository root with the [joint spectrum](../joint-modes/README.md) and [pilot](../natural-pilot/README.md) caches present.

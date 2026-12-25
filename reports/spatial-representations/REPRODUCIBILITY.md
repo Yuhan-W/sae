@@ -1,0 +1,19 @@
+# Reproducing Spatial Representations in Multimodal Attention
+
+[Paper (PDF)](draft.pdf) · [Experiment archive](../../experiments/visual_binding/results/) · [Environment setup](../../experiments/visual_binding/README.md#local-setup-and-tests) · [Remote runs](../../experiments/visual_binding/MODAL.md)
+
+## Core claims and where to find the evidence
+
+Each result page reports the measurements and design, with links to the records behind them. Raw activations are too large for this repository and are not included. Results are listed as Qwen2-VL / LLaVA-1.5 unless stated otherwise.
+
+| Claim | Key result | Result page | In the paper |
+| --- | --- | --- | --- |
+| **Trained queries carry position along both axes.** | Off-axis correlations of query-difference addresses are **.984/.983** and **.935/.993** (horizontal/vertical). | [Addresses at initialization and after training](../../experiments/visual_binding/results/initialization/README.md) | Figure 2a |
+| **Trained queries and keys pair corresponding coordinates in a low-dimensional score space.** | Four coordinate functions capture **97.3% / 92.0%** of crossed-score energy, against 16.5% / 22.3% at initialization. Matched pairs hold **88.8% / 81.9%**, against 8.4% / 4.7%. | [Motion kernels at initialization](../../experiments/visual_binding/results/init-kernels/README.md#main-result) | Figures 2b–c, 3b–c |
+| **Responses are approximately additive in target position.** | Interactions between the axes hold **3.8% / 5.3%** of score energy on synthetic scenes. | [Spatial matching across key ensembles](../../experiments/visual_binding/results/kernel-transfer/README.md#main-result) | Section 4, Appendix D |
+| **Position functions learned on synthetic scenes transfer to photographs.** | They come within **0.28 / 0.45 percentage points** of the best four functions for each of 48 photographs, on average. | [Spatial matching across key ensembles](../../experiments/visual_binding/results/kernel-transfer/README.md#main-result) | Figure 4a |
+| **The smoothness order of query directions changes on photographs.** | The horizontal command in LLaVA peaks at rank **12** on synthetic scenes and rank **5** on photographs. | [COCO pilot](../../experiments/visual_binding/results/natural-pilot/README.md) | Figure 4b |
+| **Two axial shifts combine to reach unseen diagonal targets.** | The sum reaches **561/566** corners in Qwen2-VL and **123/168** in LLaVA-1.5. Random controls reach none where tested. | [Corner steering tally](../../experiments/visual_binding/results/diagonal-tally/README.md) | Section 5, Appendix F |
+| **Horizontal control in LLaVA needs more modes than vertical control.** | From 8 to 16 modes, horizontal hits rise from **20/96 to 78/96** while vertical hits go from 79/96 to 74/96. | [Direct spectral steering](../../experiments/visual_binding/results/direct-spectrum/README.md), [address cutoffs](../../experiments/visual_binding/results/address-cutoffs/README.md) | Figure 5b |
+| **The same geometry predicts part of the native attention shift on photographs.** | The true layout beats the reversed one in **49/50** and **50/50** pairs. The frozen predictor explains **20.6% / 29.4%** of the score change. | [Natural-image confirmation](../../experiments/visual_binding/results/natural-p2/README.md#confirmation-results) | Figure 6b–c |
+| **Target selection and attribute readout can be separated in Qwen2-VL.** | Transferring the state of the referring word redirects the answer in **20/20** and **19/20** trials. Subtracting the projected axial shift leaves **5/20** and **1/20**. | [Selection and readout](../../experiments/visual_binding/results/2026-12-04-selection-readout/README.md), [rescue and the spatial plane](../../experiments/visual_binding/results/2026-12-06-rescue-spatial-plane/README.md) | Appendix G |
